@@ -32,7 +32,7 @@ test('9枚の能力値・本文・生成専用登録と管理ログ表示情報�
     expect(c.text.replaceAll('\n','')).toBe(raw.replace('提出したとき','[提出]したとき').replaceAll('\n',''));
     expect(ledger.find(card=>card.id===c.id).effect).toBe(raw);
     if(i>=3&&c.id!=='wonton_graduation'){expect(c.text).toMatch(/^\[提出\]\n自分の万豚記カウントを1増やす。その後、/);}
-    if(c.id==='wonton_graduation')expect(c.text).toBe('[提出]\n相手本体に、自分の万豚記カウントの2倍のダメージを与える（最大10）。その後、自分の万豚記カウントを0にする。');
+    if(c.id==='wonton_graduation')expect(c.text).toBe('[提出]\n相手の気力に、自分の万豚記カウントの2倍のダメージを与える（最大10）。その後、自分の万豚記カウントを0にする。');
   }
 });
 test('提出を持たない通常カードでは出席・使用・手札捨て・装備をしても提出しない', async ({ page }) => {
@@ -223,53 +223,33 @@ for(const id of ids)test(`実際のカードテスト開始状態で使える ${
   if(id==='wonton_ki'){
     expect(await page.evaluate(()=>[state.players.player.will,wontonCount('player'),state.players.player.hand.filter(c=>c.baseId==='wonton_greeting').length])).toEqual([0,0,1]);
     await page.locator('#endTurnButton').click({force:true});
+    await expect.poll(()=>page.evaluate(()=>state.pendingCardChoice?.context?.kind)).toBe('wonton_exchange');
+    await page.locator('#threeGesturesConfirmButton').click();
     await expect.poll(()=>page.evaluate(()=>state.currentSide)).toBe('opponent');
-    expect(await page.evaluate(()=>state.players.player.hand.some(c=>['female_highball','male_highball'].includes(c.baseId)))).toBe(true);
+    expect(await page.evaluate(()=>state.players.player.hand.some(c=>['female_highball','male_highball'].includes(c.baseId)))).toBe(false);
     await page.evaluate(()=>endTurn({fromAi:true}));
     await expect.poll(()=>page.evaluate(()=>state.currentSide)).toBe('player');
-    expect(await page.evaluate(()=>state.players.opponent.hand.some(c=>c.baseId==='onigiri_draw'))).toBe(true);
+    expect(await page.evaluate(()=>state.players.opponent.trash.length)).toBe(0);
   }
   else expect(await page.evaluate(()=>state.players.player.submissionCounters['万豚記カウント'])).toBe(id==='wonton_graduation'?0:1);
 });
 
-test('万豚記は手番側の元の戦意3の持ち物だけを引き、提出は起きない',async({page})=>{
-  const result=await page.evaluate(()=>{
-    state.environment=createCardFromBase('wonton_ki','player');
-    const [player,opponent]=['player','opponent'].map(side=>state.players[side]);
-    player.hand=[createCardFromBase('wonton_stall','player')];
-    const reduced=createCardFromBase('female_highball','player');reduced.cost=1;
-    const falseMatch=createCardFromBase('ruler','player');falseMatch.cost=3;
-    player.deck=[falseMatch,createCardFromBase('wonton_ki','player'),reduced];
-    opponent.deck=[createCardFromBase('onigiri_draw','opponent'),createCardFromBase('general_student','opponent')];
-    const snapshot=()=>[player,opponent].map(p=>p.hand.map(c=>c.baseId));
-    resolveEnvironmentEndTurnEffects('player');
-    const afterPlayer=snapshot();
-    resolveEnvironmentEndTurnEffects('opponent');
-    const afterOpponent=snapshot();
-    const handChoice=needsMeguroHandChoice('player');
-    const noTargetBefore=player.deck.map(c=>c.instanceId);
-    resolveEnvironmentEndTurnEffects('player');
-    const noTargetUnchanged=JSON.stringify(noTargetBefore)===JSON.stringify(player.deck.map(c=>c.instanceId));
-    player.deck.push(createCardFromBase('male_highball','player'));
-    state.kashikashiActionTurn=state.actionTurn;
-    resolveEnvironmentEndTurnEffects('player');
-    state.kashikashiActionTurn=null;
-    state.environment=createCardFromBase('classroom','opponent');
-    resolveEnvironmentEndTurnEffects('player');
-    return {afterPlayer,afterOpponent,handChoice,noTargetUnchanged,final:snapshot(),count:wontonCount('player')};
-  });
-  expect(result).toEqual({
-    afterPlayer:[['wonton_stall','female_highball'],[]],
-    afterOpponent:[['wonton_stall','female_highball'],['onigiri_draw']],
-    handChoice:false,noTargetUnchanged:true,
-    final:[['wonton_stall','female_highball'],['onigiri_draw']],count:0
-  });
+test('万豚記は手番側だけが任意で手札を交換し、普通のカードでは提出しない',async({page})=>{
+ const result=await page.evaluate(async()=>{
+  isCpuControlledBattleSide=()=>true;state.environment=createCardFromBase('wonton_ki','player');
+  for(const side of ['player','opponent']){state.players[side].hand=[createCardFromBase('extra_student',side)];state.players[side].deck=[createCardFromBase('ruler',side),createCardFromBase('female_highball',side)];}
+  await resolveEnvironmentEndTurnEffects('player');
+  const first=['player','opponent'].map(side=>state.players[side].hand.map(c=>c.baseId));
+  await resolveEnvironmentEndTurnEffects('opponent');
+  return{first,final:['player','opponent'].map(side=>state.players[side].hand.map(c=>c.baseId)),count:wontonCount('player')};
+ });
+ expect(result).toEqual({first:[['ruler'],['extra_student']],final:[['ruler'],['ruler']],count:0});
 });
 test('無能力コピー・出席時効果禁止では配置による提出をしない',async({page})=>{
   await page.evaluate(()=>{const c=createCardFromBase('wonton_stall','player');c.generatedWithoutEffects=true;state.players.player.hand=[c];moveHandCardToTrash('player',c,{effectDiscard:true});state.players.player.effectUseLockTurnsRemaining=1;attendCard('player',makeBoardCard(createCardFromBase('wonton_greeting','player')),'environment',null,{attendanceSource:ATTENDANCE_SOURCE.HAND});});
   await settle(page);expect(await page.evaluate(()=>state.players.player.submissionCounters)).toEqual({});
 });
-test('ゲストのハイボールの提出と万豚記のターン終了時ドローが同期する',async({page:host,browser})=>{
+test('ゲストのハイボールの提出と万豚記の手札交換を使わない選択が同期する',async({page:host,browser})=>{
   const guest=await browser.newPage();
   async function relay(from,to){for(const message of await from.evaluate(()=>outbox.splice(0)))await to.evaluate(message=>onlineHandleMessage({...message,type:message.command?'command':message.type,protocol:ONLINE_PROTOCOL_VERSION}),message);}
   try{
@@ -296,10 +276,12 @@ test('ゲストのハイボールの提出と万豚記のターン終了時ド�
     expect(await guest.evaluate(()=>[state.players.player.life,state.players.player.submissionCounters['万豚記カウント'],listBoardRefs("opponent").map(getBoardCardFromRef)[0].currentHp])).toEqual([12,1,3]);
     await expect.poll(()=>guest.evaluate(()=>battlePresentationBusy())).toBe(false);
     await guest.evaluate(()=>endTurn());await relay(guest,host);
+    await expect.poll(()=>host.evaluate(()=>state.pendingRemoteHandTrim?.mode)).toBe('fusion_effect_choice');
+    await relay(host,guest);await guest.locator('#threeGesturesConfirmButton').click();await relay(guest,host);
     await expect.poll(()=>host.evaluate(()=>state.currentSide)).toBe('player');
     await relay(host,guest);
-    expect(await host.evaluate(()=>state.players.opponent.hand.map(c=>c.baseId))).toContain('onigiri_draw');
-    expect(await guest.evaluate(()=>state.players.player.hand.map(c=>c.baseId))).toContain('onigiri_draw');
+    expect(await host.evaluate(()=>state.players.opponent.hand.map(c=>c.baseId))).toEqual(['wonton_fever']);
+    expect(await guest.evaluate(()=>state.players.player.hand.map(c=>c.baseId))).toEqual(['wonton_fever']);
   }finally{await guest.close();}
 });
 

@@ -48,7 +48,8 @@ test('提出編は生成・効果での手札捨て・場に出す提出を通�
   await drag(p,'female_highball',p.locator('#environmentSlot'));
   await choose(p,'万豚記～挨拶シリーズ～');await idle(p);
   expect((await data(p)).count).toBe(1);expect((await data(p)).hand).toContain('wonton_stall');
-  await nextTo(p,'万豚記で持ち物を引こう');await p.locator('#endTurnButton').click();
+  await nextTo(p,'万豚記の手札交換を確認しよう');await p.locator('#endTurnButton').click();
+  await expect.poll(()=>p.evaluate(()=>state.pendingCardChoice?.context?.kind)).toBe('wonton_exchange');await p.locator('#threeGesturesConfirmButton').click();await idle(p);
   await expect.poll(()=>p.evaluate(()=>state.currentSide==='player'&&!state.aiThinking&&!state.lectureRoomCheck)).toBe(true);
   expect((await data(p)).hand).toContain('onigiri_draw');
   await nextTo(p,'場に出して提出しよう');await play(p,'wonton_stall');
