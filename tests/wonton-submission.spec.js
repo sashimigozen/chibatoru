@@ -234,7 +234,7 @@ for(const id of ids)test(`実際のカードテスト開始状態で使える ${
   else expect(await page.evaluate(()=>state.players.player.submissionCounters['万豚記カウント'])).toBe(id==='wonton_graduation'?0:1);
 });
 
-test('万豚記は手番側だけが任意で手札を交換し、普通のカードでは提出しない',async({page})=>{
+test('AIは提出効果のない通常の手札を無駄に捨てない',async({page})=>{
  const result=await page.evaluate(async()=>{
   isCpuControlledBattleSide=()=>true;state.environment=createCardFromBase('wonton_ki','player');
   for(const side of ['player','opponent']){state.players[side].hand=[createCardFromBase('extra_student',side)];state.players[side].deck=[createCardFromBase('ruler',side),createCardFromBase('female_highball',side)];}
@@ -243,13 +243,13 @@ test('万豚記は手番側だけが任意で手札を交換し、普通のカ�
   await resolveEnvironmentEndTurnEffects('opponent');
   return{first,final:['player','opponent'].map(side=>state.players[side].hand.map(c=>c.baseId)),count:wontonCount('player')};
  });
- expect(result).toEqual({first:[['ruler'],['extra_student']],final:[['ruler'],['ruler']],count:0});
+ expect(result).toEqual({first:[['extra_student'],['extra_student']],final:[['extra_student'],['extra_student']],count:0});
 });
 test('無能力コピー・出席時効果禁止では配置による提出をしない',async({page})=>{
   await page.evaluate(()=>{const c=createCardFromBase('wonton_stall','player');c.generatedWithoutEffects=true;state.players.player.hand=[c];moveHandCardToTrash('player',c,{effectDiscard:true});state.players.player.effectUseLockTurnsRemaining=1;attendCard('player',makeBoardCard(createCardFromBase('wonton_greeting','player')),'environment',null,{attendanceSource:ATTENDANCE_SOURCE.HAND});});
   await settle(page);expect(await page.evaluate(()=>state.players.player.submissionCounters)).toEqual({});
 });
-test('ゲストのハイボールの提出と万豚記の手札交換を使わない選択が同期する',async({page:host,browser})=>{
+test('ゲストのハイボールの提出と万豚記の校外送りを使わない選択が同期する',async({page:host,browser})=>{
   const guest=await browser.newPage();
   async function relay(from,to){for(const message of await from.evaluate(()=>outbox.splice(0)))await to.evaluate(message=>onlineHandleMessage({...message,type:message.command?'command':message.type,protocol:ONLINE_PROTOCOL_VERSION}),message);}
   try{

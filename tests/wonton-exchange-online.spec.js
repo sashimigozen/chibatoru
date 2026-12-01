@@ -24,7 +24,7 @@ test.beforeAll(async () => {
 test.afterAll(() => server?.kill("SIGTERM"));
 
 
-for(const actorSide of ['player','opponent'])for(const selected of ['extra_student',null,'wonton_greeting'])test(`万豚記の任意交換と提出をオンライン双方・観戦へ同期 ${actorSide}/${selected||'skip'}`,async({browser})=>{
+for(const actorSide of ['player','opponent'])for(const selected of ['extra_student',null,'wonton_greeting'])test(`万豚記の任意の校外送りと提出をオンライン双方・観戦へ同期 ${actorSide}/${selected||'skip'}`,async({browser})=>{
  test.setTimeout(90000);const contexts=await Promise.all(Array.from({length:3},()=>browser.newContext({viewport:{width:1440,height:900}})));const [host,guest,spectator]=await Promise.all(contexts.map(c=>c.newPage()));const errors=[];
  try{
   for(const p of [host,guest,spectator]){p.on('pageerror',e=>errors.push(e.message));await p.goto(gameUrl.href);await p.locator('#homeNavBattleButton').click();}
@@ -46,9 +46,9 @@ for(const actorSide of ['player','opponent'])for(const selected of ['extra_stude
   await actor.locator('#threeGesturesConfirmButton').click();
   for(const p of [host,guest,spectator]){
    const own=p===guest?(actorSide==='player'?'opponent':'player'):actorSide;
-   await expect.poll(()=>p.evaluate(own=>({side:state.currentSide,own,trash:state.players[own].trash.map(c=>c.baseId),count:wontonCount(own),deck:state.players[own].deck.length}),own),{timeout:15000}).toEqual({side:own==='player'?'opponent':'player',own,trash:selected?[selected]:[],count:selected==='wonton_greeting'?1:0,deck:selected==='wonton_greeting'?1:selected?2:3});
+   await expect.poll(()=>p.evaluate(own=>({side:state.currentSide,own,trash:state.players[own].trash.map(c=>c.baseId),count:wontonCount(own),deck:state.players[own].deck.length}),own),{timeout:15000}).toEqual({side:own==='player'?'opponent':'player',own,trash:selected?[selected]:[],count:selected==='wonton_greeting'?1:0,deck:selected==='wonton_greeting'?2:3});
   }
-  const expected=selected==='wonton_greeting'?['strong_student','ruler','wonton_stall','general_student']:selected?['strong_student','ruler']:['extra_student','strong_student'];
+  const expected=selected==='wonton_greeting'?['strong_student','wonton_stall','ruler']:selected?['strong_student']:['extra_student','strong_student'];
   expect(await actor.evaluate(()=>state.players.player.hand.map(c=>c.baseId))).toEqual(expected);expect(errors).toEqual([]);
  }finally{await Promise.all(contexts.map(c=>c.close()));}
 });

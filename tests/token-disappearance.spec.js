@@ -28,13 +28,13 @@ test.beforeEach(async ({ page }) => {
   await expect.poll(() => page.evaluate(() => battlePresentationBusy())).toBe(false);
 });
 
-test("生成トークンは両プレイヤーの破壊・手札破棄で校外と復活履歴に残る", async ({ page }) => {
+test("進化元・融合素材のない生成トークンは両プレイヤーの破壊・手札破棄で校外と復活履歴に残る", async ({ page }) => {
   const result = await page.evaluate(() => {
     const api = window.__chibattle;
     const { state } = api;
     const ids = Object.keys(api.CARD_BASES).filter(id => api.CARD_BASES[id].token);
-    // 融合完成品の素材生成は専用テストで確認する。
-    const generatedIds = ids.filter(id => !horseFusionMaterialEntries(api.createCardFromBase(id, "player")).length);
+    // 進化・融合の完成品の分解は、それぞれの専用テストで確認する。
+    const generatedIds = ids.filter(id => !horseFusionMaterialEntries(api.createCardFromBase(id, "player")).length && !isEvolutionToken(api.createCardFromBase(id, "player")));
     const checks = [];
     for (const side of ["player", "opponent"]) {
       for (const id of generatedIds) {
