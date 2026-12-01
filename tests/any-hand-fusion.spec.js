@@ -13,7 +13,7 @@ test('2枚融合で解禁し、左右に1人出席、分解は1回',async({page}
  expect(await page.evaluate(()=>{destroyBoardCard({owner:'player',zone:'seat',index:4});return state.players.player.trash.map(c=>c.baseId).sort();})).toEqual(['chugidesu','general_student','ruler']);
 });
 for(const death of [true,false])test(`爆発は破壊時のみ、効果出席は融合不要 ${death}`,async({page})=>{
- expect(await page.evaluate(death=>{const c=makeBoardCard(createCardFromBase('exploding_student','player'));attendCard('player',c,'seat',4,{attendanceSource:ATTENDANCE_SOURCE.GENERATED});const jolly=hasKeyword(c,'陽気');destroyBoardCard({owner:'player',zone:'seat',index:4},{isDestruction:death});return[jolly,state.players.opponent.life,state.players.player.trash.length];},death)).toEqual([true,death?8:10,0]);
+ expect(await page.evaluate(death=>{const c=makeBoardCard(createCardFromBase('exploding_student','player'));attendCard('player',c,'seat',4,{attendanceSource:ATTENDANCE_SOURCE.GENERATED});const jolly=hasKeyword(c,'陽気');destroyBoardCard({owner:'player',zone:'seat',index:4},{isDestruction:death});return[jolly,state.players.opponent.life,state.players.player.trash.length];},death)).toEqual([true,death?8:10,1]);
 });
 for(const [will,materialCount,expected] of [[4,0,2],[4,1,2],[4,3,2],[8,0,4],[8,5,4]])test(`友よ、もうは素材不足でも固定人数 ${will}/${materialCount}`,async({page})=>{
  await page.evaluate(({will,materialCount})=>{const p=state.players.opponent;state.currentSide='opponent';p.will=will;p.hand=[createCardFromBase('tomoyo_mou','opponent'),...Array.from({length:materialCount},(_,i)=>createCardFromBase(i?'strong_student':'general_student','opponent'))];castImmediateItem('opponent',p.hand[0],false);},{will,materialCount});await settle(page);
@@ -61,6 +61,6 @@ test('融合素材の詳細と手札の印、本文と台帳を同期する',asy
  await expect(page.locator('#battleCardPreview')).toContainText('融合済み：定規');
 });
 
-test('融合で生成されたカードも素材にでき、校外で内側の素材まで分解する',async({page})=>{
- expect(await page.evaluate(()=>{const p=state.players.player,c=createCardFromBase('rear_queen','player');p.hand=[c,createCardFromBase('umaibo','player')];fuseAnyHandCards('player',c.instanceId,[p.hand[1].instanceId],false);moveHandCardToTrash('player',c,{effectDiscard:true});return p.trash.map(c=>c.baseId).sort();})).toEqual(['fusion_maibo','fusion_uma','rear_queen']);
+test('融合完成品も素材にでき、内側の素材は戻るが完成品は再利用できない',async({page})=>{
+ expect(await page.evaluate(()=>{const p=state.players.player,c=createCardFromBase('rear_queen','player');p.hand=[c,createCardFromBase('umaibo','player')];fuseAnyHandCards('player',c.instanceId,[p.hand[1].instanceId],false);moveHandCardToTrash('player',c,{effectDiscard:true});return {ids:p.trash.map(c=>c.baseId).sort(),finishedRecoverable:p.trash.filter(c=>c.baseId==='umaibo').some(canRecoverTrashCard)};})).toEqual({ids:['fusion_maibo','fusion_uma','rear_queen','umaibo'],finishedRecoverable:false});
 });

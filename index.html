@@ -19994,7 +19994,7 @@
       past_campus: {"name": "過去のキャンパス", "type": "environment", "cost": 2, "attack": 0, "hp": 0, "allowedZones": ["environment"], "category": "common"},
       private_teacher: { name: "二等兵講師", type: "teacher", cost: 4, attack: 2, hp: 2, allowedZones: ["teacher"], category: "common", handFusionLimit: 2 },
       chugidesu: {"name": "チュギデス", "type": "student", "cost": 7, "keywords": ["陽気"], "attack": 3, "hp": 5, "allowedZones": ["seat"], "category": "common", "handFusionRequired": 2, "handFusionLimit": 3},
-      exploding_student: {"name": "爆発する学生", "type": "student", "cost": 2, "attack": 3, "hp": 3, "allowedZones": ["seat"], "category": "common", "handFusionRequired": 1, "keywords": ["陽気"], "generated": true, "token": true},
+      exploding_student: {"name": "爆発する学生", "type": "student", "cost": 2, "attack": 3, "hp": 3, "allowedZones": ["seat"], "category": "common", "handFusionRequired": 1, "keywords": ["陽気"], "generated": true, "token": false},
       sports_spectator_student: {"name": "スポーツを観戦する学生", "type": "student", "cost": 3, "attack": 1, "hp": 1, "category": "common", "hasPoint": true, "allowedZones": ["seat", "teacher"]},
       secretly_mocked_student: {"name": "謎多き女学生", "type": "student", "cost": 4, "attack": 1, "hp": 1, "category": "common", "hasPoint": true, "allowedSeatIndex": 8, "allowedZones": ["seat"]},
       short_sleeve_student: {"name": "半袖の学生", "type": "student", "cost": 2, "attack": 1, "hp": 1, "category": "common", "hasPoint": true, "allowedZones": ["seat", "teacher"]},
@@ -20475,7 +20475,7 @@
 
     const UPDATE_READ_STORAGE_KEY = "chibattle-read-updates-v3";
     const UPDATE_HISTORY = [
-      {"version": "ver.0.46.4", "versioning": "semver", "date": "2026年12月1日", "summary": "対戦終了時の演出順と万豚記を調整し、進化トークンの校外送りを変更しました。", "changes": [{"category": "カード調整", "title": "万豚記", "before": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。このカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。", "after": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。\nこのカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。", "beforeHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。"], "afterHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。"]}, {"category": "システム", "title": "進化トークンの分解", "after": "ミジンコ・生物・完全変異体など、進化元を持つトークンを校外エリアへ送るとき、最初の進化元まで分解し、完成品を残さないようにしました。進化時にすでに校外へ送った素材は増やしません。元のカードがないトークンは、そのまま校外エリアに残ります。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "進化元と校外エリアの動作確認", "after": "破壊・体力0・手札破棄、進化元の枚数、装備の解除、回収・復活履歴、オンライン双方と観戦の同期を確認するテストを追加しました。"}, {"category": "システム", "title": "対戦終了時の動作確認", "after": "ダメージ表示と結果表示の順番、対戦切り替え、連続AI対戦を確認するテストを追加しました。カードの能力値・本文・勝敗の判定は変更していません。"}, {"category": "システム", "title": "万豚記の任意の校外送りと提出編", "after": "手札を送らない選択、万豚記自体ではドローしないこと、高負荷の除外、提出との併用、AIとオンライン双方・観戦の処理を確認しました。カードテストと提出編も新しい効果に合わせて更新しました。戦意と、環境マスに置いたときのシリーズ生成は変更していません。"}, {"category": "不具合修正", "title": "気力0と勝敗演出の表示順", "after": "負荷・高負荷やカードの効果で気力が0になったとき、最後のダメージ表示が終わり、気力0を表示してから勝利・敗北の演出を始めるようにしました。オンライン対戦・観戦・Ultimate U太の勝利演出にも適用します。"}]},
+      {"version": "ver.0.46.4", "versioning": "semver", "date": "2026年12月1日", "summary": "対戦終了時の演出順と万豚記を調整し、トークンの分解・再利用のルールを変更しました。", "changes": [{"category": "カード調整", "title": "万豚記", "before": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。このカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。", "after": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。\nこのカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。", "beforeHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。"], "afterHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。"]}, {"category": "システム", "title": "校外エリアのトークンの再利用", "after": "TA・エキストラ学生などのトークンは校外エリアに残りますが、通常の回収・復活・デッキ戻しでは対象にできなくなりました。進化・融合の分解後の素材と、万豚記シリーズ・爆発する学生などトークンではない生成専用カードは、各効果の条件を満たせば再利用できます。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "トークンの表示と対象選択", "after": "校外エリアの一覧・枚数・ログにはトークンを表示したまま、再利用の対象選択・AI・オンラインで同じ判定を使うようにしました。カードテストを整備し、素材の再利用と対象外のカードを指定した場合の動作を確認するテストを追加しました。"}, {"category": "システム", "title": "爆発する学生の生成専用分類", "after": "爆発する学生はトークンと区別する生成専用カードとして整理し、条件を満たす回収・復活・デッキ戻しを引き続き使えるようにしました。古い対戦データでも同じ扱いになります。通常デッキへの直接編成はできず、手札から出席するための融合条件・能力値・本文は変更していません。"}, {"category": "システム", "title": "進化トークンの分解", "after": "ミジンコ・生物・完全変異体など、進化元を持つトークンを校外エリアへ送るとき、最初の進化元まで分解し、完成品を残さないようにしました。進化時にすでに校外へ送った素材は増やしません。元のカードがないトークンは、そのまま校外エリアに残ります。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "進化元と校外エリアの動作確認", "after": "破壊・体力0・手札破棄、進化元の枚数、装備の解除、回収・復活履歴、オンライン双方と観戦の同期を確認するテストを追加しました。"}, {"category": "システム", "title": "対戦終了時の動作確認", "after": "ダメージ表示と結果表示の順番、対戦切り替え、連続AI対戦を確認するテストを追加しました。カードの能力値・本文・勝敗の判定は変更していません。"}, {"category": "システム", "title": "万豚記の任意の校外送りと提出編", "after": "手札を送らない選択、万豚記自体ではドローしないこと、高負荷の除外、提出との併用、AIとオンライン双方・観戦の処理を確認しました。カードテストと提出編も新しい効果に合わせて更新しました。戦意と、環境マスに置いたときのシリーズ生成は変更していません。"}, {"category": "不具合修正", "title": "気力0と勝敗演出の表示順", "after": "負荷・高負荷やカードの効果で気力が0になったとき、最後のダメージ表示が終わり、気力0を表示してから勝利・敗北の演出を始めるようにしました。オンライン対戦・観戦・Ultimate U太の勝利演出にも適用します。"}]},
       {"version": "ver.0.46.2", "versioning": "semver", "date": "2026年11月27日", "summary": "複数の効果を選ぶ操作を改善しました。", "changes": [{"category": "表示・操作改善", "title": "効果選択の自動決定", "after": "効果を指定された数だけ選ぶと、確定ボタンを押さずに決定するようにしました。1つ選ぶ能力は、その効果を選ぶと発動します。必要数を選ぶまでは、選択の解除と盤面の確認ができます。"}, {"category": "システム", "title": "効果選択の動作確認", "after": "1つ・複数の効果選択、選択解除、連打時の二重発動防止、画面切り替え、画面サイズとオンライン双方の操作を確認するテストを更新しました。カードの能力値・本文・効果の処理順は変更していません。"}]},
       {"version": "ver.0.46.1", "versioning": "semver", "date": "2026年11月26日", "summary": "アグロボスの攻撃力を0に調整しました。", "changes": [{"category": "カード調整", "title": "アグロボス", "before": "アグロボス／学生／共通カード／戦意4／攻撃力1／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "after": "アグロボス／学生／共通カード／戦意4／攻撃力0／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "beforeHighlights": ["攻撃力1"], "afterHighlights": ["攻撃力0"]}, {"category": "システム", "title": "アグロボスの表示とカードテスト", "after": "カードテストの案内と管理ログの能力値表示を更新しました。攻撃力0からの攻撃時の強化、アグロドーム・アグロキングダムとの併用、AIの打点予測、オンライン双方と観戦の同期を確認するテストを更新しました。効果本文・発動条件・処理順は変更していません。"}]},
       {"version": "ver.0.46.0", "versioning": "semver", "date": "2026年11月25日", "summary": "新カード「アグロボス」を追加しました。", "changes": [{"category": "新カード", "title": "アグロボス", "after": "アグロボス／学生／共通カード／戦意4／攻撃力1／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。"}, {"category": "カード調整", "title": "アグロボス", "before": "アグロボス／学生／共通カード／戦意3／攻撃力0／体力2\n[超陽気]\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "after": "アグロボス／学生／共通カード／戦意4／攻撃力1／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "beforeHighlights": ["戦意3／攻撃力0"], "afterHighlights": ["戦意4／攻撃力1", "このカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。"]}, {"category": "システム", "title": "アグロボスの対戦対応とカードテスト", "after": "手札からの出席時に、左右の空き席を直接選び、アグロキングとアグロプリンセスを出席させられます。空き席が1つ・0の場合、効果による出席、無効化、複数体の強化、ターン終了時の解除と既存の強化との併用を確認するテストを追加・更新しました。カードテスト、AIの配置・攻撃順、オンライン双方と観戦の同期にも対応しました。"}]},
@@ -24753,6 +24753,8 @@
     }
 
     function isTokenCard(card) {
+      // An explicit current classification also applies to cards loaded from old saves.
+      if (card && CARD_BASES[card.baseId]?.token === false) return false;
       return Boolean(card && (card.token === true || CARD_BASES[card.baseId]?.token === true));
     }
 
@@ -24768,13 +24770,17 @@
       return cards.flatMap(card => card?.trashDecomposition || (card ? [card] : []));
     }
 
-    function canRecoverTrashCard(card) {
+    function isPresentTrashCard(card) {
       return Boolean(card && !card.tokenVanished);
+    }
+
+    function canRecoverTrashCard(card) {
+      return isPresentTrashCard(card) && !isTokenCard(card);
     }
 
     function removeLegacyTrashTokens() {
       ["player", "opponent"].forEach((side) => {
-        state.players[side].trash = state.players[side].trash.filter(canRecoverTrashCard);
+        state.players[side].trash = state.players[side].trash.filter(isPresentTrashCard);
       });
       state.recentBoardTrash = (state.recentBoardTrash || []).filter((entry) => canRecoverTrashCard(entry.card));
     }
@@ -32228,7 +32234,7 @@
       if (card.baseId === "yoyu_announce") plan.incoming = 1 + draw(1);
       if (card.baseId === "information_tired_student") plan.incoming = Math.min(1, horseMaterialCandidates(side).length);
       if (card.baseId === "corridor_student") plan.incoming = Math.min(2, horseMaterialCandidates(side).length);
-      if (card.baseId === "water_2l") plan.incoming = Math.min(2, own.trash.filter(c => CRAB_SET_IDS.includes(c.baseId)).length);
+      if (card.baseId === "water_2l") plan.incoming = Math.min(2, own.trash.filter(c => canRecoverTrashCard(c) && CRAB_SET_IDS.includes(c.baseId)).length);
       if (card.baseId === "go_home") plan.incoming = 1;
       if (card.baseId === "chugidesu" && (card.handFusionStored || []).length >= 3) plan.incoming = draw(2);
       if (["female_highball", "male_highball"].includes(card.baseId)) {
@@ -32781,7 +32787,7 @@
         ? 48 + crabSearchBonus + deckOutDrawBonus
         : -Infinity;
       if (item.baseId === "water_2l") {
-        const recoverableCrabs = ai.trash.filter((card) => CRAB_SET_IDS.includes(card.baseId)).length;
+        const recoverableCrabs = ai.trash.filter((card) => canRecoverTrashCard(card) && CRAB_SET_IDS.includes(card.baseId)).length;
         return recoverableCrabs > 0 ? 60 + recoverableCrabs * 6 : -Infinity;
       }
       if (item.baseId === "fluid_pasta") return ai.life < currentLifeCap(side)
@@ -34231,7 +34237,7 @@
       const handValue = owner => state.players[owner].hand
         .filter(card => card.instanceId !== source.instanceId && isEndlessTalkerAttendee(card)).length * 3;
       const own = state.players[side], enemy = state.players[other];
-      const deckOutRescue = own.deck.length <= 2 && (own.trash.some(isEndlessTalkerAttendee) || boardValue(side) > 0) ? 18 : 0;
+      const deckOutRescue = own.deck.length <= 2 && (own.trash.some(card => canRecoverTrashCard(card) && isEndlessTalkerAttendee(card)) || boardValue(side) > 0) ? 18 : 0;
       // A 1/1 is not a reason to erase a winning board. Favor resets when
       // behind, while accounting for both players losing attendee hands.
       return boardValue(other) - boardValue(side) + handValue(other) - handValue(side)
@@ -34698,8 +34704,8 @@
         const value = owner => state.players[owner].hand.filter(c=>c.late && (owner===side || c.publicHandAddition)).reduce((sum,c)=>sum+Math.min(4,c.late),0);
         return (value(side)-value(targetSide))*3 + replacementBonus - replacementRiskPenalty;
       }
-      if (card.baseId === "raptor_temple") return (countCards(ownCards,c=>isDesignTeacher(c)) * Math.min(3,state.players[side].trash.filter(c=>isDesignTeacher(c)&&!c.evolutionFrom).length)
-        - countCards(otherCards,c=>isDesignTeacher(c)) * Math.min(3,state.players[targetSide].trash.filter(c=>isDesignTeacher(c)&&!c.evolutionFrom).length)) * 4 + replacementBonus - replacementRiskPenalty;
+      if (card.baseId === "raptor_temple") return (countCards(ownCards,c=>isDesignTeacher(c)) * Math.min(3,state.players[side].trash.filter(c=>canRecoverTrashCard(c)&&isDesignTeacher(c)&&!c.evolutionFrom).length)
+        - countCards(otherCards,c=>isDesignTeacher(c)) * Math.min(3,state.players[targetSide].trash.filter(c=>canRecoverTrashCard(c)&&isDesignTeacher(c)&&!c.evolutionFrom).length)) * 4 + replacementBonus - replacementRiskPenalty;
       if (card.baseId === "dorm_council") {
         const ownValue = state.players[side].deck.some(c=>hasKeyword(c,"注目")) ? 3 : 0;
         const enemyRisk = state.players[targetSide].deck.length > 0 ? 1.5 : 0;
@@ -35204,7 +35210,7 @@
       }
       if (item.baseId === "fluid_pasta") return opponent.life < 20 ? 5 + Math.min(6, 20 - opponent.life) : 0;
       if (item.baseId === "water_2l") {
-        const crabTrashCount = opponent.trash.filter((card) => CRAB_SET_IDS.includes(card.baseId)).length;
+        const crabTrashCount = opponent.trash.filter((card) => canRecoverTrashCard(card) && CRAB_SET_IDS.includes(card.baseId)).length;
         return crabTrashCount > 0 ? 4 + crabTrashCount * 3 : 0;
       }
       if (item.baseId === "night_pool_water") {
@@ -35287,7 +35293,7 @@
       if (item.baseId === "set_log") {
         return friendlyCards.some((card) => card.type === "student" && !hasKeyword(card, "陽気")) ? 7 : 0;
       }
-      if (item.baseId === "yutakun_yutakun") return opponent.trash.some(isUtaInTrash) ? 6 : 0;
+      if (item.baseId === "yutakun_yutakun") return opponent.trash.some(card => canRecoverTrashCard(card) && isUtaInTrash(card)) ? 6 : 0;
       if (item.baseId === "three_gestures") return opponent.deck.length >= 6 ? 8 : 0;
       if (item.baseId === "donguri") return canUseDonguri("opponent", item) ? 18 : 0;
       if (item.baseId === "music_detergent") {
@@ -37902,7 +37908,7 @@
         return true;
       }
       const canDraw = state.players.player.deck.some((card) => card.type === "environment");
-      const canReturn = state.players.player.trash.some((card) => card.type === "environment");
+      const canReturn = state.players.player.trash.some((card) => canRecoverTrashCard(card) && card.type === "environment");
       if (!canDraw && !canReturn) {
         addLog(`${item.name}は選べる環境カードがないため使えません。`);
         render();
@@ -37929,7 +37935,7 @@
       const player = state.players[side];
       let card = null;
       const deckCandidates = player.deck.filter((entry) => entry.type === "environment");
-      const trashCandidates = player.trash.filter((entry) => entry.type === "environment");
+      const trashCandidates = player.trash.filter((entry) => canRecoverTrashCard(entry) && entry.type === "environment");
       if ((choiceId === "environment_setup_deck" && deckCandidates.length === 0)
         || (choiceId !== "environment_setup_deck" && trashCandidates.length === 0)
         || !payForItem(side, item)) return false;
@@ -41100,7 +41106,7 @@
     function starbucksTeacherCandidates(side) {
       return state.players[side].trash.filter((card) => {
         const base = CARD_BASES[card.baseId];
-        return card.type === "teacher" && base?.type === "teacher"
+        return canRecoverTrashCard(card) && card.type === "teacher" && base?.type === "teacher"
           && Number.isFinite(base.cost) && base.cost <= 4
           && !base.variableCost && card.baseId !== "small_omata"
           && !base.evolutionFrom && base.allowedZones?.includes("teacher")
@@ -42275,6 +42281,8 @@
         fromHand: options.fromHand
       });
 
+      if (attendanceSource === ATTENDANCE_SOURCE.TRASH && !canRecoverTrashCard(card)) return null;
+
       if (!options.alreadyPlaced) {
         if (zone === "seat") {
           if (isMultiSeatCard(card)) {
@@ -42392,7 +42400,7 @@
     }
 
     function enemyReviveCandidates(side) {
-      return state.players[side].trash.filter((card) => card.baseId === "enemy_student");
+      return state.players[side].trash.filter((card) => canRecoverTrashCard(card) && card.baseId === "enemy_student");
     }
 
     function resolveEnemyReviveEffect(side, card, selectedIds) {
@@ -42977,9 +42985,9 @@
         player.will = Math.min(3, Math.max(0, player.will));
         player.padPresentNaturalMaxWill = null;
         const hand = player.hand.filter(isEndlessTalkerAttendee);
-        const trash = player.trash.filter(isEndlessTalkerAttendee);
+        const trash = player.trash.filter(card => canRecoverTrashCard(card) && isEndlessTalkerAttendee(card));
         player.hand = player.hand.filter(card => !isEndlessTalkerAttendee(card));
-        player.trash = player.trash.filter(card => !isEndlessTalkerAttendee(card));
+        player.trash = player.trash.filter(card => !canRecoverTrashCard(card) || !isEndlessTalkerAttendee(card));
         // Snapshot refs first: multi-seat attendees must leave exactly once.
         const board = listBoardRefs(owner).map(ref => ({ ref, card: getBoardCardFromRef(ref) }))
           .filter(({ card }) => card && card.instanceId !== source.instanceId && !isAibenNyoteiEffectImmune(card));
@@ -44103,7 +44111,7 @@
       const player = state.players[side];
       const selected = new Set(selectedIds || []);
       const discarded = player.hand.filter((card) => selected.has(card.instanceId) && !isHighLoadHandCard(card));
-      const trashIndex = player.trash.findIndex((card) => card.instanceId === dustInstanceId && card.baseId === "diamond_dust");
+      const trashIndex = player.trash.findIndex((card) => canRecoverTrashCard(card) && card.instanceId === dustInstanceId && card.baseId === "diamond_dust");
       if (discarded.length !== 2 || trashIndex < 0) return false;
       const [dust] = player.trash.splice(trashIndex, 1);
       const discardedIds = new Set(discarded.map((card) => card.instanceId));
@@ -44119,7 +44127,7 @@
     }
 
     function openDiamondDustRecoveryChoice(card) {
-      if (!card || card.baseId !== "diamond_dust") return false;
+      if (!canRecoverTrashCard(card) || card.baseId !== "diamond_dust") return false;
       const candidates = state.players.player.hand.filter((handCard) => !isHighLoadHandCard(handCard));
       if (candidates.length < 2) {
         state.message = "手札が2枚以上ないため、このカードを手札に戻せません。";
@@ -46229,7 +46237,7 @@
         if (renderAfter) render();
         return false;
       }
-      if (item.baseId === "yutakun_yutakun" && !state.players[side].trash.some(isUtaInTrash)) {
+      if (item.baseId === "yutakun_yutakun" && !state.players[side].trash.some(card => canRecoverTrashCard(card) && isUtaInTrash(card))) {
         addLog("U太くんU太くんは校外エリアに「U太」がないため使えません。");
         if (renderAfter) render();
         return false;
@@ -46788,7 +46796,7 @@
         resultText = "次の相手ターン終了時まで、自分の気力はダメージを受けません。";
       }
       if (item.baseId === "yutakun_yutakun") {
-        const trashIndex = state.players[side].trash.findIndex(isUtaInTrash);
+        const trashIndex = state.players[side].trash.findIndex(card => canRecoverTrashCard(card) && isUtaInTrash(card));
         const [yutaCard] = state.players[side].trash.splice(trashIndex, 1);
         yutaCard.owner = side;
         yutaCard.handTurns = 0;
@@ -47218,7 +47226,7 @@
       const player = state.players[side];
       const recovered = [];
       player.trash = player.trash.filter((card) => {
-        if (recovered.length >= maxCount || !CRAB_SET_IDS.includes(card.baseId)) return true;
+        if (recovered.length >= maxCount || !canRecoverTrashCard(card) || !CRAB_SET_IDS.includes(card.baseId)) return true;
         recovered.push(card);
         return false;
       });
@@ -49749,7 +49757,7 @@
         : detachPadlock(card);
       const detachedIllnesses = Array.isArray(card?.illnessEquipments) ? [...card.illnessEquipments] : [];
       const detachedStressHairs = stressHairEquipments(card);
-      const detachedEarphones = (isTokenCard(card) || card?.baseId === "dark_yuta") && isEarphoneEquipped(card)
+      const detachedEarphones = (isTokenCard(card) || ["dark_yuta", "exploding_student"].includes(card?.baseId)) && isEarphoneEquipped(card)
         ? { ...card.earphoneEquipment } : null;
       if (detachedEarphones) delete card.earphoneEquipment;
       if (decomposes) card.tokenVanished = true;
@@ -49873,7 +49881,7 @@
     }
 
     function createTrashDetailEvent(owner, cards, title = "校外エリアへ送られたカード", unit = "枚", includeVanished = false) {
-      const detailCards = resolvedTrashCards(cards).filter(includeVanished ? Boolean : canRecoverTrashCard).map((card) => ({ ...card }));
+      const detailCards = resolvedTrashCards(cards).filter(includeVanished ? Boolean : isPresentTrashCard).map((card) => ({ ...card }));
       if (detailCards.length === 0) return null;
       const id = `trash-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
       if (!Array.isArray(state.trashDetailEvents)) state.trashDetailEvents = [];
@@ -49891,14 +49899,14 @@
 
     function trashDetailCountText(owner, cards, title, unit = "枚", includeVanished = true) {
       // Log the full resolved count, including tokens sent to the trash.
-      const moved = resolvedTrashCards(cards).filter(includeVanished ? Boolean : canRecoverTrashCard);
+      const moved = resolvedTrashCards(cards).filter(includeVanished ? Boolean : isPresentTrashCard);
       if (moved.length === 0) return `0${unit}`;
       const eventId = createTrashDetailEvent(owner, moved, title, unit, includeVanished);
       return eventId ? `[[trash-detail:${eventId}]]${moved.length}${unit}` : `${moved.length}${unit}`;
     }
 
     function announceTrashMove(owner, card) {
-      if (!canRecoverTrashCard(card) || state.screen !== "battle") return;
+      if (!isPresentTrashCard(card) || state.screen !== "battle") return;
       if (typeof document === "undefined") return;
       let stack = document.querySelector(".trash-move-stack");
       if (!stack) {
@@ -52210,7 +52218,7 @@
       if (item.baseId === "aiben_vs_nyotei_title_match") return canUseTitleMatch("player", item);
       if (item.baseId === "dry_meal_ticket" && !isCafeteriaEnvironmentActive()) return false;
       if (item.baseId === "dont_worry" && state.actionTurn < 5) return false;
-      if (item.baseId === "yutakun_yutakun" && !state.players.player.trash.some(isUtaInTrash)) return false;
+      if (item.baseId === "yutakun_yutakun" && !state.players.player.trash.some(card => canRecoverTrashCard(card) && isUtaInTrash(card))) return false;
       if (item.baseId === "three_gestures" && state.players.player.deck.length < 6) return false;
       if (item.baseId === "deck_without" && state.players.player.deck.length < 2) return false;
       if (item.baseId === "dropped_cards" && state.players.player.deck.length <= 0) return false;
@@ -54032,8 +54040,8 @@
     }
 
     function raptorTempleTargetCandidates(side, sourceCard = null) {
-      const cards = state.players[side].trash.filter(isPreEvolutionDesignTeacher);
-      if (sourceCard && isPreEvolutionDesignTeacher(sourceCard) && !cards.some((card) => card.instanceId === sourceCard.instanceId)) {
+      const cards = state.players[side].trash.filter(card => canRecoverTrashCard(card) && isPreEvolutionDesignTeacher(card));
+      if (canRecoverTrashCard(sourceCard) && isPreEvolutionDesignTeacher(sourceCard) && !cards.some((card) => card.instanceId === sourceCard.instanceId)) {
         cards.push(sourceCard);
       }
       return cards;
@@ -57590,6 +57598,7 @@
       tomoyo_mou: {"hand": ["tomoyo_mou", "general_student", "ruler", "onigiri_draw", "shukii"], "will": 4, "life": 12, "deck": ["tomoyo_mou", "general_student", "tomoyo_mou", "past_campus"], "note": "戦意4で2人を出席させ、低戦意の手札から自動融合する様子を試せます。手札が空でも使用可能です。次のターン以降に戦意8で使うと4人になります。出席先は席マスを直接選びます。", "own": {"seats": [], "teacher": null}, "enemy": {"seats": [[0, "general_student"], [4, "strong_student"]], "teacher": null}},
       rear_queen: {"hand": ["general_student", "ruler", "tomoyo_mou"], "will": 12, "life": 12, "deck": ["rear_queen", "general_student", "shukii", "past_campus"], "note": "1枚ずつ融合でき、合計2枚で出席できます。カード確認の融合するか、手札同士のドラッグで融合します。中央列に出席させると左右の空き席から爆発する学生の出席先を選べます。", "own": {"seats": [], "teacher": null}, "enemy": {"seats": [[0, "general_student"], [4, "strong_student"]], "teacher": null}},
       illegal_cafeteria: {"hand": ["illegal_cafeteria", "cafeteria", "onigiri_draw"], "will": 12, "life": 12, "deck": ["cafeteria", "onigiri_draw", "cafeteria", "general_student"], "note": "持ち物として使用するとデッキの「食堂」1枚だけの戦意が1下がります。手札の食堂や他の食堂カテゴリーのカードには影響しません。", "own": {"seats": [], "teacher": null}, "enemy": {"seats": [[0, "general_student"], [4, "strong_student"]], "teacher": null}},
+      go_away: {"hand": ["reversal"], "will": 12, "own": {"seats": [], "teacher": null}, "enemy": {"seats": [[0, "general_student"]], "teacher": null}, "trash": ["ta", "extra_student", "single_cell", "general_student", "exploding_student", "general_teacher", "vampire"], "deck": ["ruler", "general_student", "onigiri_draw"], "note": "校外にはTA・エキストラ学生を含む7枚があります。行かれてはいかがですかでは、トークン以外の5枚だけを指名できます。単細胞生物や、トークンではない生成専用の爆発する学生は対象になります。トークンは校外の一覧と枚数には残ります。"},
       single_cell: {"hand": ["single_cell", "single_cell", "single_cell", "single_cell", "single_cell", "single_cell", "ittan", "go_away"], "will": 20, "own": {"seats": [], "teacher": null}, "enemy": {"seats": [[0, "general_student"]], "teacher": null}, "deck": ["general_student", "ruler", "onigiri_draw"], "note": "単細胞生物を2枚でミジンコ、4枚で生物、7枚で完全変異体に特殊進化させられます。一旦で破壊したあと、校外の単細胞生物が使用した枚数と一致し、進化完成品が残らないことを確認してください。行かれてはいかがですかで素材をデッキへ戻せます。"},
       midge: {"hand": ["ittan", "go_away"], "will": 20, "own": {"seats": [[4, "midge"]], "teacher": null}, "enemy": {"seats": [[0, "general_student"]], "teacher": null}, "deck": ["general_student", "ruler", "onigiri_draw"], "note": "一旦で出席者を破壊し、校外エリアに進化完成品が残らず、最初の進化元が置かれることを確認できます。この開始状態は生成した完成品のため、進化元は定義から1枚戻します。実際の進化に使った素材の総数は単細胞生物のテストで確認できます。"},
       organism: {"hand": ["ittan", "go_away"], "will": 20, "own": {"seats": [[4, "organism"]], "teacher": null}, "enemy": {"seats": [[0, "general_student"]], "teacher": null}, "deck": ["general_student", "ruler", "onigiri_draw"], "note": "一旦で出席者を破壊し、校外エリアに進化完成品が残らず、最初の進化元が置かれることを確認できます。この開始状態は生成した完成品のため、進化元は定義から1枚戻します。実際の進化に使った素材の総数は単細胞生物のテストで確認できます。"},

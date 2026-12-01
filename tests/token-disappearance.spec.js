@@ -28,7 +28,7 @@ test.beforeEach(async ({ page }) => {
   await expect.poll(() => page.evaluate(() => battlePresentationBusy())).toBe(false);
 });
 
-test("進化元・融合素材のない生成トークンは両プレイヤーの破壊・手札破棄で校外と復活履歴に残る", async ({ page }) => {
+test("進化元・融合素材のない生成トークンは両プレイヤーの破壊・手札破棄で校外に残り、復活履歴には残らない", async ({ page }) => {
   const result = await page.evaluate(() => {
     const api = window.__chibattle;
     const { state } = api;
@@ -60,7 +60,7 @@ test("進化元・融合素材のない生成トークンは両プレイヤー�
   expect(result.checks.every(Boolean)).toBe(true);
   expect(result.generatedCount).toBeGreaterThan(0);
   expect(result.trash).toEqual([result.generatedCount + result.boardCount, result.generatedCount + result.boardCount]);
-  expect(result.history).toBe(result.boardCount * 2);
+  expect(result.history).toBe(0);
   expect(result.snapshotHasVanishedCard).toBe(false);
 });
 
@@ -82,36 +82,23 @@ test("通常カードのコピー・生成専用カード・トークンとそ�
   expect(result.opponent).toEqual(["padlock"]);
 });
 
-test("旧データのトークンも回収・デッキ戻し・逆行の対象にできる", async ({ page }) => {
+test("旧データのトークンは校外に残し、回収・デッキ戻し・逆行では対象にしない", async ({ page }) => {
   const result = await page.evaluate(async () => {
-    const api = window.__chibattle;
-    const { state } = api;
-    const token = api.createCardFromBase("extra_student", "player");
-    delete token.token; // 古いデータでもカード定義から判定する。
-    const ordinary = Array.from({ length: 5 }, () => api.createCardFromBase("general_student", "player"));
-    state.players.player.trash = [token, ...ordinary];
-    const item = api.createCardFromBase("go_away", "player");
-    state.players.player.hand = [item];
-    const returned = api.resolveGoAwayChoice("player", item, state.players.player.trash.slice(0, 5).map(c => c.instanceId), false);
-    api.render();
-    await waitForBattlePresentation();
-    state.recentBoardTrash = [{ owner: "player", zone: "seat", index: 0, actionTurn: 1, card: { ...token, lastDamageSource: { baseId: "general_student" } } }];
-    const restored = api.restoreRecentBoardCard("player");
-    state.players.opponent.trash = [api.createCardFromBase("ta", "opponent"), api.createCardFromBase("key", "opponent")];
-    const picked = api.pickCardsFromDeckAndTrash("opponent", 3);
-    api.render();
-    return { returned, restored, picked, will: state.players.player.will,
-      playerTrash: state.players.player.trash.map(c => c.baseId), opponentTrash: state.players.opponent.trash.length,
-      hand: state.players.opponent.hand.map(c => c.baseId), history: state.recentBoardTrash.length };
+    const token = createCardFromBase("extra_student", "player"); delete token.token;
+    const p = state.players.player;
+    p.trash = [token, ...Array.from({length:5},()=>createCardFromBase('general_student','player'))];
+    removeLegacyTrashTokens();
+    const item=createCardFromBase('go_away','player');p.hand=[item];
+    const invalid=resolveGoAwayChoice('player',item,p.trash.slice(0,5).map(c=>c.instanceId),false);
+    const valid=resolveGoAwayChoice('player',item,goAwayCandidates('player').map(c=>c.instanceId),false);
+    render();await waitForBattlePresentation();
+    state.recentBoardTrash=[{owner:'player',zone:'seat',index:0,actionTurn:state.actionTurn-1,card:{...token,lastDamageSource:{baseId:'general_student'}}}];
+    const restored=restoreRecentBoardCard('player');
+    state.players.opponent.trash=['ta','key'].map(id=>createCardFromBase(id,'opponent'));
+    const picked=pickCardsFromDeckAndTrash('opponent',3);render();
+    return{invalid,valid,restored,picked,will:p.will,playerTrash:p.trash.map(c=>c.baseId),opponentTrash:state.players.opponent.trash.map(c=>c.baseId),hand:state.players.opponent.hand.map(c=>c.baseId)};
   });
-  expect(result.returned).toBe(true);
-  expect(result.restored).toBe(true);
-  expect(result.will).toBe(8);
-  expect(result.picked).toBe(2);
-  expect(result.hand).toEqual(["key", "ta"]);
-  expect(result.playerTrash).toEqual(["general_student", "go_away"]);
-  expect(result.opponentTrash).toBe(0);
-  expect(result.history).toBe(0);
+  expect(result).toEqual({invalid:false,valid:true,restored:false,picked:1,will:8,playerTrash:['extra_student','go_away'],opponentTrash:['ta'],hand:['key']});
 });
 
 test("幸せの青い鳥はトークンも通常カードも校外へ送ったら増殖する", async ({ page }) => {
