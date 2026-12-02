@@ -69,7 +69,7 @@ for (const locked of [false, true]) test(`候補なしでも余分に引かず�
   const after = await page.evaluate(() => ({ hand: state.players.player.hand.length, deck: state.players.player.deck.map(c => c.instanceId),
     events: state.deckVisualEvents.map(e => e.type) }));
   expect(after.hand).toBe(0); expect(after.deck.sort()).toEqual(before.sort());
-  expect(after.events).toEqual(locked ? [] : ['shuffle']);
+  expect(after.events).toEqual(['shuffle']);
 });
 
 test('解決時にも対象を再検証し、本文だけ一致するカードの不正な選択を通さない', async ({ page }) => {

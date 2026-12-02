@@ -20275,7 +20275,7 @@
       donguri: { name: "どんぐり", type: "item", cost: 0, target: "self" },
       smart_me: { name: "スマートミー", type: "item", cost: 3, target: "self" },
       greeting_3000: { name: "挨拶だけで3000字", type: "item", cost: 7, target: "self" },
-      yamanashi_minimum_wage: { name: "山梨最低賃金2円", type: "item", cost: 3, target: "self" },
+      yamanashi_minimum_wage: { name: "山梨最低賃金2円", type: "item", cost: 4, target: "self" },
       baka_mac: { name: "バカMac", type: "item", cost: 4, target: "self" },
       obon_mac: { name: "お盆mac", type: "item", cost: 3, target: "self", category: "cafeteria" },
       ikemasu: { name: "いけます", type: "item", cost: 1, target: "self" },
@@ -20475,6 +20475,7 @@
 
     const UPDATE_READ_STORAGE_KEY = "chibattle-read-updates-v3";
     const UPDATE_HISTORY = [
+      {"version": "ver.0.46.5", "versioning": "semver", "date": "2026年12月2日", "summary": "山梨最低賃金2円の戦意と、禁止する手札補充の範囲を調整しました。", "changes": [{"category": "カード調整", "title": "山梨最低賃金2円", "before": "山梨最低賃金2円／持ち物／共通カード／戦意3／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。", "after": "山梨最低賃金2円／持ち物／共通カード／戦意4／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引けない。", "beforeHighlights": ["戦意3", "次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。"], "afterHighlights": ["戦意4", "次の自分のターン開始時まで、お互いはデッキからカードを引けない。"]}, {"category": "システム", "title": "ドロー禁止中の手札への追加", "after": "「引く」と書かれた通常ドロー・サーチは引き続き禁止し、候補を見て選ぶ「手札に加える」は使えるようにしました。双方の操作・AI・継続効果の表示を揃え、カードテストと動作確認を整備しました。"}]},
       {"version": "ver.0.46.4", "versioning": "semver", "date": "2026年12月1日", "summary": "対戦終了時の演出順と万豚記を調整し、トークンの分解・再利用のルールを変更しました。", "changes": [{"category": "カード調整", "title": "万豚記", "before": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。このカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。", "after": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。\nこのカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。", "beforeHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。"], "afterHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。"]}, {"category": "システム", "title": "校外エリアのトークンの再利用", "after": "TA・エキストラ学生などのトークンは校外エリアに残りますが、通常の回収・復活・デッキ戻しでは対象にできなくなりました。進化・融合の分解後の素材と、万豚記シリーズ・爆発する学生などトークンではない生成専用カードは、各効果の条件を満たせば再利用できます。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "トークンの表示と対象選択", "after": "校外エリアの一覧・枚数・ログにはトークンを表示したまま、再利用の対象選択・AI・オンラインで同じ判定を使うようにしました。カードテストを整備し、素材の再利用と対象外のカードを指定した場合の動作を確認するテストを追加しました。"}, {"category": "システム", "title": "爆発する学生の生成専用分類", "after": "爆発する学生はトークンと区別する生成専用カードとして整理し、条件を満たす回収・復活・デッキ戻しを引き続き使えるようにしました。古い対戦データでも同じ扱いになります。通常デッキへの直接編成はできず、手札から出席するための融合条件・能力値・本文は変更していません。"}, {"category": "システム", "title": "進化トークンの分解", "after": "ミジンコ・生物・完全変異体など、進化元を持つトークンを校外エリアへ送るとき、最初の進化元まで分解し、完成品を残さないようにしました。進化時にすでに校外へ送った素材は増やしません。元のカードがないトークンは、そのまま校外エリアに残ります。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "進化元と校外エリアの動作確認", "after": "破壊・体力0・手札破棄、進化元の枚数、装備の解除、回収・復活履歴、オンライン双方と観戦の同期を確認するテストを追加しました。"}, {"category": "システム", "title": "対戦終了時の動作確認", "after": "ダメージ表示と結果表示の順番、対戦切り替え、連続AI対戦を確認するテストを追加しました。カードの能力値・本文・勝敗の判定は変更していません。"}, {"category": "システム", "title": "万豚記の任意の校外送りと提出編", "after": "手札を送らない選択、万豚記自体ではドローしないこと、高負荷の除外、提出との併用、AIとオンライン双方・観戦の処理を確認しました。カードテストと提出編も新しい効果に合わせて更新しました。戦意と、環境マスに置いたときのシリーズ生成は変更していません。"}, {"category": "不具合修正", "title": "気力0と勝敗演出の表示順", "after": "負荷・高負荷やカードの効果で気力が0になったとき、最後のダメージ表示が終わり、気力0を表示してから勝利・敗北の演出を始めるようにしました。オンライン対戦・観戦・Ultimate U太の勝利演出にも適用します。"}]},
       {"version": "ver.0.46.2", "versioning": "semver", "date": "2026年11月27日", "summary": "複数の効果を選ぶ操作を改善しました。", "changes": [{"category": "表示・操作改善", "title": "効果選択の自動決定", "after": "効果を指定された数だけ選ぶと、確定ボタンを押さずに決定するようにしました。1つ選ぶ能力は、その効果を選ぶと発動します。必要数を選ぶまでは、選択の解除と盤面の確認ができます。"}, {"category": "システム", "title": "効果選択の動作確認", "after": "1つ・複数の効果選択、選択解除、連打時の二重発動防止、画面切り替え、画面サイズとオンライン双方の操作を確認するテストを更新しました。カードの能力値・本文・効果の処理順は変更していません。"}]},
       {"version": "ver.0.46.1", "versioning": "semver", "date": "2026年11月26日", "summary": "アグロボスの攻撃力を0に調整しました。", "changes": [{"category": "カード調整", "title": "アグロボス", "before": "アグロボス／学生／共通カード／戦意4／攻撃力1／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "after": "アグロボス／学生／共通カード／戦意4／攻撃力0／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "beforeHighlights": ["攻撃力1"], "afterHighlights": ["攻撃力0"]}, {"category": "システム", "title": "アグロボスの表示とカードテスト", "after": "カードテストの案内と管理ログの能力値表示を更新しました。攻撃力0からの攻撃時の強化、アグロドーム・アグロキングダムとの併用、AIの打点予測、オンライン双方と観戦の同期を確認するテストを更新しました。効果本文・発動条件・処理順は変更していません。"}]},
@@ -30263,6 +30264,8 @@
       autoTrainingMulligan();
     }
 
+    // The legacy state/function names are retained for saved and online battles.
+    // This lock now blocks only 「引く」; revealed/selected 「手札に加える」 is allowed.
     function isDeckToHandLocked() {
       if (ongoingEffectsSuppressed()) return false;
       return Array.isArray(state.deckToHandLocks) && state.deckToHandLocks.length > 0;
@@ -31730,7 +31733,7 @@
       const openHand = Number.isFinite(state.battleHandLimit)
         ? Math.max(0, state.battleHandLimit - own.hand.length + 1) : Infinity;
       if (["triple_enemy", "true_enemy"].includes(card.baseId)) {
-        if (isDeckToHandLocked() || !own.deck.length) return 0;
+        if ((card.baseId === "true_enemy" && isDeckToHandLocked()) || !own.deck.length) return 0;
         const enemyShare = own.deck.filter(isEnemyNamedAttendee).length / own.deck.length;
         if (card.baseId === "true_enemy") return openHand > 0 ? 3 + enemyShare * (openSeats > 1 ? 8 : 3) : 0;
         const expectedHits = Math.min(3, own.deck.length) * enemyShare;
@@ -32224,9 +32227,9 @@
         search(c => c.baseId === "onigiri_draw") + search(c => c.baseId === "fluid_pasta");
       if (card.baseId === "pure_destruction") plan.incoming = search(c => c.type === "student" && effectiveCardCost(c) >= 6);
       if (card.baseId === "best_friend") plan.incoming = search(c => c.name.includes("バカでかい"));
-      if (card.baseId === "music_detergent") plan.incoming = Math.min(draw(1 + countFriendlyDesignTeachers(side)),
-        (uniqueDesignDeckCandidates(side).length ? 1 : 0) + draw(countFriendlyDesignTeachers(side)));
-      if (card.baseId === "three_gestures") plan.incoming = draw(3);
+      if (card.baseId === "music_detergent") plan.incoming = (uniqueDesignDeckCandidates(side).length ? 1 : 0)
+        + draw(countFriendlyDesignTeachers(side));
+      if (card.baseId === "three_gestures") plan.incoming = Math.min(3, own.deck.length);
       if (card.baseId === "scary_question" && effectTargetEntries(side, oppositeSide(side)).length) plan.incoming = draw(1);
       if (card.baseId === "aggro_army") plan.incoming = 3;
       if (["ikemasu", "enemy_horde", "wood_gitch", "wonton_ki"].includes(card.baseId)) plan.incoming = 1;
@@ -35313,8 +35316,8 @@
       if (item.baseId === "abyss") return enemyCards.length >= 2 ? 8 + enemyCards.length : 0;
       if (item.baseId === "yamanashi_minimum_wage") {
         if (isDeckToHandLocked()) return 0;
-        const enemySearchCards = state.players.player.hand.filter((card) => AI_DRAW_OR_SEARCH_CARD_IDS.has(card.baseId)).length;
-        const ownSearchCards = opponent.hand.filter((card) => AI_DRAW_OR_SEARCH_CARD_IDS.has(card.baseId)).length;
+        const enemySearchCards = state.players.player.hand.filter((card) => AI_DRAW_OR_SEARCH_CARD_IDS.has(card.baseId) && cardRulesText(card).includes("引く")).length;
+        const ownSearchCards = opponent.hand.filter((card) => AI_DRAW_OR_SEARCH_CARD_IDS.has(card.baseId) && cardRulesText(card).includes("引く")).length;
         return Math.max(0, 5 + enemySearchCards * 3 - ownSearchCards * 2);
       }
       if (item.baseId === "i_got_it") {
@@ -39551,7 +39554,7 @@
     function continueSageLegacyChoice(item, returnId) {
       const returned = sageLegacyReturnCandidates("player", item).find(card => card.instanceId === returnId);
       if (!returned) return false;
-      if (!isSageLegacyTurn("player") || isDeckToHandLocked()) {
+      if (!isSageLegacyTurn("player")) {
         if (onlineCanSendCommand()) {
           onlineSendCommand("sageLegacy", { instanceId: item.instanceId, returnId });
           clearSelections(); render(); return true;
@@ -39662,15 +39665,6 @@
         return false;
       }
       showCardPlayAnimation(item, "trash");
-      if (isDeckToHandLocked()) {
-        moveHandCardToTrash(side, item);
-        addLog(`${SIDES[side]}は3つジェスチャーを使いましたが、山梨最低賃金2円の効果によりデッキからカードを手札に加えられませんでした。`);
-        state.pendingThreeGestures = null;
-        state.selectionOverlayPeek = false;
-        clearSelections();
-        if (renderAfter) render();
-        return true;
-      }
       const revealed = state.players[side].deck.splice(0, 6);
       const keepSet = new Set(selectedIds);
       const fallbackIds = revealed
@@ -39808,7 +39802,7 @@
         if (renderAfter) render();
         return false;
       }
-      if (specialSearch && !isDeckToHandLocked()
+      if (specialSearch
         && ![...player.deck, returned].some(card => card.instanceId === selectedId)) return false;
       if (!payForItem(side, item)) {
         if (renderAfter) render();
@@ -39819,7 +39813,7 @@
       returned.handTurns = 0;
       insertCardsIntoDeck(side, [returned]);
       const pickedNames = [];
-      if (!isDeckToHandLocked()) {
+      if (specialSearch || !isDeckToHandLocked()) {
         const index = specialSearch ? player.deck.findIndex(card => card.instanceId === selectedId) : 0;
         const [picked] = player.deck.splice(index, 1);
         if (picked) {
@@ -40690,7 +40684,6 @@
     }
 
     function habayoseSearchCandidates(side) {
-      if (isDeckToHandLocked()) return [];
       return state.players[side].deck.filter(isHabayoseSearchCandidate);
     }
 
@@ -40728,7 +40721,7 @@
         required: true, message: "「U太」とつくカード1枚を選んでください。"
       });
       if (!active()) return;
-      if (searched && !isDeckToHandLocked()) {
+      if (searched) {
         const index = player.deck.findIndex(card => card.instanceId === searched.instanceId
           && isHabayoseSearchCandidate(card));
         if (index >= 0) {
@@ -40740,10 +40733,8 @@
           render();
         }
       }
-      if (!isDeckToHandLocked()) {
-        shuffleDeckAfterSearch(side);
-        render();
-      }
+      shuffleDeckAfterSearch(side);
+      render();
       if (!canPay()) return;
       const candidates = player.hand.filter(card => habayoseAttendanceChoices(side, card).length);
       const [chosen] = await chooseFusionEffectCards(side, source, candidates, 1, "attendance_optional", {
@@ -42462,12 +42453,6 @@
     function resolveTripleEnemyEffect(side, card, orderIds) {
       const deck = state.players[side].deck;
       const revealed = deck.splice(0, 3);
-      if (isDeckToHandLocked()) {
-        insertCardsIntoDeck(side, revealed, { position: "bottom", sourceZone: "deck" });
-        addLog(`${card.name}の効果：デッキから手札に加えられないため、見た3枚をデッキの下に置きました。`);
-        resumeTripleEnemySequences();
-        return;
-      }
       const matches = revealed.filter(isEnemyNamedAttendee);
       insertCardsIntoDeck(side, revealed.filter(entry => !isEnemyNamedAttendee(entry)), { position: "bottom", sourceZone: "deck" });
       const order = Array.isArray(orderIds) ? orderIds : matches.map((entry) => entry.instanceId);
@@ -43870,13 +43855,13 @@
       }
     }
 
-    function pullCardsFromDeck(side, baseId, count, { deferFinish = false } = {}) {
-      if (isDeckToHandLocked()) return 0;
+    function pullCardsFromDeck(side, baseId, count, { deferFinish = false, asDraw = true } = {}) {
+      if (asDraw && isDeckToHandLocked()) return 0;
       let pulled = 0;
       state.players[side].deck = state.players[side].deck.filter((deckCard) => {
         if (deckCard.baseId === baseId && pulled < count) {
           deckCard.handTurns = 0;
-          addHandCards(side, [deckCard], "deck");
+          addHandCards(side, [deckCard], asDraw ? "deck" : "generated");
           pulled += 1;
           return false;
         }
@@ -44559,9 +44544,7 @@
       }
       showCardPlayAnimation(item, "trash");
       const deck = state.players[side].deck;
-      const index = isDeckToHandLocked()
-        ? -1
-        : deck.findIndex((card) => card.instanceId === selectedCardKey || card.baseId === selectedCardKey);
+      const index = deck.findIndex((card) => card.instanceId === selectedCardKey || card.baseId === selectedCardKey);
       let pulled = 0;
       if (index >= 0) {
         const [picked] = deck.splice(index, 1);
@@ -46296,7 +46279,7 @@
           || null;
         return resolveSageLegacyChoice(side, item, selectedId, renderAfter, returned.instanceId);
       }
-      if (item.baseId === "three_gestures" && side === "player" && !isCpuControlledBattleSide(side) && !isDeckToHandLocked()) {
+      if (item.baseId === "three_gestures" && side === "player" && !isCpuControlledBattleSide(side)) {
         openThreeGesturesSelection(item);
         return true;
       }
@@ -46827,11 +46810,9 @@
         resultText = `自分の校外エリアにあるU太と裏U太の合計${utaCount}人分、相手の気力に${utaCount}ダメージを与えました。`;
       }
       if (item.baseId === "three_gestures") {
-        const revealed = isDeckToHandLocked() ? [] : state.players[side].deck.splice(0, 6);
+        const revealed = state.players[side].deck.splice(0, 6);
         let keepIndexes = [0, 1, 2];
-        if (revealed.length === 0) {
-          resultText = "山梨最低賃金2円の効果により、デッキからカードを手札に加えられませんでした。";
-        } else if (side === "player" && !isCpuControlledBattleSide(side) && typeof window !== "undefined") {
+        if (side === "player" && !isCpuControlledBattleSide(side) && typeof window !== "undefined") {
           const listText = revealed.map((card, index) => `${index + 1}: ${card.name}`).join("\n");
           const input = window.prompt(`手札に加えるカード番号を3つ、カンマ区切りで入力してください。\n${listText}`, "1,2,3");
           const parsed = String(input || "")
@@ -46873,7 +46854,7 @@
         if (candidates.length > 0) {
           const pickedBaseId = candidates
             .sort((a, b) => (effectiveCardCost(b) || 0) - (effectiveCardCost(a) || 0))[0].baseId;
-          pulled = pullCardsFromDeck(side, pickedBaseId, 1);
+          pulled = pullCardsFromDeck(side, pickedBaseId, 1, { asDraw: false });
         } else {
           shuffleDeckAfterSearch(side);
         }
@@ -46914,7 +46895,7 @@
       }
       if (item.baseId === "yamanashi_minimum_wage") {
         addDeckToHandLock(side);
-        resultText = "次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできません。";
+        resultText = "次の自分のターン開始時まで、お互いはデッキからカードを引けません。";
       }
       if (item.baseId === "baka_mac") {
         const targetSide = oppositeSide(side);
@@ -47010,7 +46991,7 @@
       if (!payForItem(side, item)) return false;
       showCardPlayAnimation(item, "trash");
       state.players[side].deck.splice(0, revealed.length);
-      const chosen = isDeckToHandLocked() ? [] : revealed.filter((card) => selectedIds.includes(card.instanceId));
+      const chosen = revealed.filter((card) => selectedIds.includes(card.instanceId));
       const added = addHandCards(side, [...chosen], "deck");
       if (added) queueAnimation("draw", side, added);
       insertCardsIntoDeck(side, revealed.filter(card => !chosen.includes(card)), { sourceZone: "deck" });
@@ -47160,8 +47141,7 @@
         ...player.deck.map((card, index) => ({ zone: "deck", index, card })),
         ...player.trash.map((card, index) => ({ zone: "trash", index, card }))
       ].filter((entry) => !entry.card.unusable
-        && (entry.zone !== "trash" || canRecoverTrashCard(entry.card))
-        && (entry.zone !== "deck" || !isDeckToHandLocked()));
+        && (entry.zone !== "trash" || canRecoverTrashCard(entry.card)));
       if (candidates.length === 0) return 0;
       let selectedEntries = [];
       if (side === "player" && !isCpuControlledBattleSide(side) && typeof window !== "undefined") {
@@ -54551,7 +54531,7 @@
         lines.push(`出席不可：席マス${blockedSeats}か所に出席できません。`);
       }
       if ((state.deckToHandLocks || []).some((lock) => lock.releaseAtActionTurn > state.actionTurn)) {
-        lines.push("山梨最低賃金2円：デッキからカードを引くことも、手札に加えることもできません。");
+        lines.push("山梨最低賃金2円：デッキからカードを引けません。");
       }
       const courseRegistrationTurns = courseRegistrationRemainingTurns(side);
       if (state.courseRegistration && courseRegistrationTurns > 0) {
@@ -57767,6 +57747,13 @@
         deck: ["window_snipe_student", "general_student", "ruler", "onigiri_draw", "general_teacher"],
         note: "自分の3行3列を空け、相手に学生と教師を用意しました。3行3列での出席時ダメージと、別の席に出した時の違いを2枚で試せます。"
       },
+      yamanashi_minimum_wage: {
+        hand: ["onigiri_draw", "environment_setup", "habayose"],
+        own: { seats: [], teacher: null }, enemy: { seats: [[4, "general_student"]], teacher: null },
+        enemyHand: ["onigiri_draw", "habayose"],
+        deck: ["yuta", "onigiri_draw", "general_student", "cafeteria", "general_teacher"],
+        note: "使用後はおにぎりドローと環境構築のドローが止まります。ハバヨセ!ではデッキを見てU太を手札に加えられ、次の自分のターン開始時にドロー禁止が終わります。"
+      },
       kashikashi: {
         hand: ["ruler", "hearty_grandma", "classroom"],
         own: { seats: [[0, "tissue_distributor"], [4, "cafeteria_lady"]], teacher: null },
@@ -60555,7 +60542,7 @@
         donguri: "このカードは、自分の手札に「どんぐり」が2枚あり、さらに「デザインデストロイファルコン」がある場合にのみ使える。自分の手札から「デザインデストロイファルコン」1枚を選び、自分の講義室の「デザインファルコン」1人を進化させる。この効果で進化する場合、進化のための戦意は消費せず、進化元を出席させたターンでも進化できる。",
         smart_me: "相手の遅刻ゾーンにいる学生1人をランダムに指名し、そのカードを校外エリアへ送る。",
         greeting_3000: "相手の気力に、自分の校外エリアにある「U太」と「裏U太」の合計人数分のダメージ。",
-        yamanashi_minimum_wage: "次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。",
+        yamanashi_minimum_wage: "次の自分のターン開始時まで、お互いはデッキからカードを引けない。",
         baka_mac: "次の自分のターン開始時まで、相手の手札にあるカードすべての戦意を+1する。",
         ikemasu: "陽気を持つ「一般学生」1枚を手札に生成する。",
         full_throttle: "自分の手札にある持ち物を好きな枚数だけ選び、校外エリアへ送る。選んだ枚数と同じダメージを、相手の出席者にランダムに割り振る。",

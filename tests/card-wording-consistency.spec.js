@@ -128,7 +128,7 @@ test('内容を見ずに取るサーチは引く、確認した候補からは�
   await page.goto(url);
   const text = await page.evaluate(() => Object.fromEntries(Object.keys(CARD_BASES)
     .map(id => [id, cardRulesText(createCardFromBase(id, 'player'))])));
-  for (const id of ['footkiri', 'wonton_ki', 'pinige', 'two_achievers', 'best_friend',
+  for (const id of ['footkiri', 'pinige', 'two_achievers', 'best_friend',
     'trpg_member', 'lightning_n', 'curry_treater', 'think_so', 'environment_setup',
     'iv_pack', 'dry_meal_ticket', 'pure_destruction', 'childhood_memory_tutuapp',
     'efficient_experiment_method', 'sexual_eye', 'dorm_council', 'shukii']) {
@@ -142,7 +142,7 @@ test('内容を見ずに取るサーチは引く、確認した候補からは�
   expect(text.habayose).toContain('カード1枚を選び、手札に加える。');
   expect(text.triple_enemy).toContain('残りをデッキの下に置く。');
   expect(text.course_registration_party).toContain('ターン開始時の通常ドローの代わりに');
-  expect(text.yamanashi_minimum_wage).toContain('引くことも、手札に加えることもできない。');
+  expect(text.yamanashi_minimum_wage).toBe('次の自分のターン開始時まで、お互いはデッキからカードを引けない。');
   expect(text.yutakun_yutakun).toContain('校外エリアから「U太」を1枚手札に加える。');
   expect(text.alpha).toContain('「ベータ」を手札に加え');
   expect(text.lightning_n).toContain('「定規」1枚を手札に生成する。');
