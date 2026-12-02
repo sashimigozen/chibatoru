@@ -26,6 +26,10 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768
     await expect(modal.locator('.item-confirm-card .card')).toHaveCount(1);
     await expect(modal.locator('#wontonExchangeConsentText')).toContainText('校外エリアへ送ってもよい。');
     await expect(modal.locator('[data-related-card]')).toHaveCount(0);
+    const peek = modal.getByRole('button', { name: '講義室を見る', exact: true });
+    await expect(peek).toHaveClass('selection-peek-button');
+    await expect(peek.locator('.eye-icon.closed')).toHaveCount(1);
+    await expect(peek).toHaveText('');
     await expect(page.locator('#threeGesturesStage')).toBeHidden();
     const box = await modal.locator('.item-confirm-dialog').boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);
