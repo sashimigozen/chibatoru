@@ -1,3 +1,12 @@
+# Triple King Coronation — 2026-12-02
+
+- Built-in ImageGen brief: the same centered three-point crown with a red jewel in two square panels, rusted iron on charcoal before fusion and polished gold in warm ceremonial light afterward, without text. The two card assets are `assets/triple-king-rust.jpg` and `assets/triple-king-crown.jpg`.
+- Checked actual card-test screenshots at 1440 × 900 and 390 × 844 in `/tmp/chibatoru-king-final/`. The existing card and detail surfaces keep the printed stats as キング. The finished crown gets a gold frame during the normal attendance reveal and keeps its distinct art on the board.
+- Compared with アグロボス: this is a four-card commitment without an added action or a face-damage trigger. The same-row heal/buff excludes the king itself, and counter interception has a one-use-per-own-turn limit with no redirect chain. アグロ軍 gives only one material at a time. This is a focused interaction test, not a win-rate study.
+- 44 focused Playwright cases passed, including the card-test flow, three distinct materials, off-row and second-counter behavior, AI placement, decomposition, catalogue/rules alignment, and guest/host/spectator synchronization over WebSocket. Broader card and server tests showed pre-existing failures reproduced at `fa31978`.
+
+---
+
 # Habayose Name-Only Search — 2026-11-23
 
 - Confirmed the intended change with the user: only card names containing U太 are eligible. Replaced the former name-or-rules-text search and the resolution-time recheck with one shared predicate. A Habayose in the deck is excluded even though its rules mention U太 and it counts as U太 while in trash. Red Happi, Sexual Eye and Accelerate are likewise excluded; U太の傘 and U太くんU太くん remain eligible by name.

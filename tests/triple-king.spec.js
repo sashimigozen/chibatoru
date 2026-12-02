@@ -1,0 +1,135 @@
+const { test, expect } = require("@playwright/test");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const catalog = require("../server/card-catalog.json");
+const url = pathToFileURL(path.join(__dirname, "../index.html")).href;
+const original = "[キング]\n(キング)「***キング***」キング一キングをキングしてキングする。このキングにキングする。キング、これは[超キング]を持つ。";
+
+async function waitForBoard(page) {
+  await expect.poll(() => page.evaluate(() => battlePresentationBusy())).toBe(false);
+}
+
+for (const width of [1440, 390]) {
+  test(`カード一覧から戴冠し、回復・肩代わりと金色の出席演出を確認 ${width}px`, async ({ page }, testInfo) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto(url);
+    await page.locator("#homeNavDeckButton").click();
+    await page.locator('[data-case-view="cards"]').click();
+    await page.locator("#cardsCatalogSearch").fill("キングキングキング");
+    await page.locator('[data-catalog-card="triple_king"]').click();
+    await page.locator("#cardTestStartButton").click();
+    await waitForBoard(page);
+    const king = page.locator('.hand-card[data-base-id="triple_king"]');
+    await expect(king.locator(".card-art-panel")).toHaveCSS("background-image", /triple-king-rust\.jpg/);
+    await king.click();
+    const preview = page.locator("#battleCardPreview");
+    await expect(preview.locator(".battle-card-preview-rules strong em")).toHaveText("キング");
+    await expect(preview.locator(".triple-king-detail")).toContainText("戦意3／攻撃力3／体力3/3");
+    await expect(preview.locator(".card-effect-panel .stat-attack")).toHaveText("キング");
+    await page.screenshot({ path: testInfo.outputPath("rust.png") });
+    await preview.locator("[data-preview-any-hand-fusion]").click();
+    const choice = page.locator("#threeGesturesHand .mulligan-card");
+    await expect(choice).toHaveCount(3);
+    await expect(page.locator("#threeGesturesConfirmButton")).toBeDisabled();
+    for (const card of await choice.all()) await card.click();
+    await page.locator("#threeGesturesConfirmButton").click();
+    await waitForBoard(page);
+    await expect(king).toHaveClass(/crowned/);
+    await expect(king.locator(".card-art-panel")).toHaveCSS("background-image", /triple-king-crown\.jpg/);
+    await king.click();
+    await expect(preview.locator(".triple-king-detail")).toContainText("戦意6／攻撃力6／体力9/9");
+    await expect(preview.locator(".battle-card-preview-rules")).toContainText("[超キング]");
+    await page.locator('#playerSeatGrid .slot[data-index="4"]').click();
+    const reveal = page.locator("#playRevealOverlay.royal-reveal-active");
+    await expect(reveal).toBeVisible();
+    await expect(reveal.locator(".royal-crown-caption")).toHaveText("超キング");
+    await expect(reveal.locator(".royal-crown-caption")).toHaveCSS("opacity", "1");
+    await page.screenshot({ path: testInfo.outputPath("coronation.png") });
+    await waitForBoard(page);
+    await expect(reveal).toHaveCount(0);
+    await expect(page.locator('#playerSeatGrid .board-card.crowned[data-index="4"]')).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("crowned-board.png") });
+    expect(await page.evaluate(() => [1, 3, 4, 5].map(i => {
+      const c = state.players.player.board.seats[i];
+      return [c.name, c.attack, c.currentHp];
+    }))).toEqual([
+      ["一般学生", 2, 2], ["一般学生", 4, 4], ["キングキングキング", 6, 9], ["一般学生", 4, 4]
+    ]);
+    for (const i of [3, 5]) {
+      await page.locator(`#playerSeatGrid .board-card[data-index="${i}"]`).click();
+      await page.locator(`#opponentSeatGrid .board-card[data-index="${i}"]`).click();
+      await waitForBoard(page);
+    }
+    expect(await page.evaluate(() => [3, 4, 5].map(i => state.players.player.board.seats[i].currentHp))).toEqual([4, 7, 2]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("登録と本文、素材・戦意・ターンごとの制限、校外での分解を確認", async ({ page }) => {
+  await page.goto(url);
+  const result = await page.evaluate(() => {
+    startCardTest("triple_king");
+    state.training.skipAnimations = true;
+    const player = state.players.player;
+    const king = player.hand[0];
+    const ids = player.hand.slice(1, 4).map(c => c.instanceId);
+    const rules = cardRulesText(king);
+    const invalid = [
+      fuseAnyHandCards("player", king.instanceId, ids.slice(0, 2)),
+      fuseAnyHandCards("player", king.instanceId, [ids[0], ids[1], ids[1]]),
+      fuseAnyHandCards("player", king.instanceId, [ids[0], ids[1], player.hand[4].instanceId])
+    ];
+    const fused = fuseAnyHandCards("player", king.instanceId, ids);
+    player.will = 5;
+    const affordableAtFive = placeCardFromHand("player", king.instanceId, "seat", "player", 4, false);
+    player.will = 6;
+    const placed = placeCardFromHand("player", king.instanceId, "seat", "player", 4, false);
+    const kingOnBoard = player.board.seats[4];
+    const immediateAttack = canAttackSilently(kingOnBoard);
+    const ally = player.board.seats[3];
+    const target = state.players.opponent.board.seats[3];
+    const counter = [aiAttackCounterDamage(ally, target), findTripleKingProtector(player.board.seats[1], 2)];
+    resolveCardAttack(ally, target);
+    const afterUse = aiAttackCounterDamage(ally, target);
+    state.actionTurn += 2;
+    const nextTurn = aiAttackCounterDamage(ally, target);
+    destroyBoardCard({ owner: "player", zone: "seat", index: 4 });
+    return {
+      rules, invalid, fused, affordableAtFive, placed, counter, afterUse, nextTurn, immediateAttack,
+      trash: player.trash.map(c => [c.baseId, c.cost]),
+      catalogNeighbors: getDeckEditorIds("").slice(getDeckEditorIds("").indexOf("triple_king") - 1).slice(0, 3)
+    };
+  });
+  expect(result).toEqual({
+    rules: original, invalid: [false, false, false], fused: true, affordableAtFive: false, placed: true,
+    counter: [0, null], afterUse: 2, nextTurn: 0, immediateAttack: false,
+    trash: [["aggro_king", 1], ["aggro_king", 1], ["aggro_king", 1], ["triple_king", 3]],
+    catalogNeighbors: ["dream_park_student", "triple_king", "ta_squad"]
+  });
+  const content = readFileSync(path.join(__dirname, "../カード管理台帳.html"), "utf8");
+  const ledger = JSON.parse(content.match(/const CARDS = (\[[^\r\n]*\]);/)[1]);
+  expect(ledger.find(c => c.id === "triple_king")).toMatchObject({ effect: original, statLabel: "キング" });
+  expect(catalog.deckOrder.slice(catalog.deckOrder.indexOf("triple_king") - 1).slice(0, 3)).toEqual(result.catalogNeighbors);
+});
+
+test("CPUは必要戦意と同じ行の強化を評価し、3枚だけ融合する", async ({ page }) => {
+  await page.goto(url);
+  expect(await page.evaluate(() => {
+    startCardTest("triple_king");
+    state.training.skipAnimations = true;
+    state.currentSide = "opponent";
+    const own = state.players.opponent;
+    own.hand = ["triple_king", "aggro_king", "ruler", "aggro_king", "aggro_king"].map(id => createCardFromBase(id, "opponent"));
+    own.will = 5;
+    const atFive = tryFuseAnyHandCardForAi("opponent");
+    own.will = 6;
+    const atSix = tryFuseAnyHandCardForAi("opponent");
+    const king = own.hand[0];
+    const goodRow = scoreAiPlacementAuras("opponent", king, "seat", 4);
+    const emptyRow = scoreAiPlacementAuras("opponent", king, "seat", 1);
+    return [atFive, atSix, isCrownedTripleKing(king), own.hand.map(c => c.baseId), goodRow > emptyRow];
+  })).toEqual([false, true, true, ["triple_king", "ruler"], true]);
+});

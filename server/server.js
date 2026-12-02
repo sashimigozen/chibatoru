@@ -1072,11 +1072,11 @@ function renderAdminLogDecks(log) {
       const badge = (kind, value) => `<span class="card-stat stat-${kind}"${kind === "cost" ? ` aria-label="戦意${escapeHtml(value)}"` : ""}>${escapeHtml(value)}</span>`;
       const markup = CardFace.render({ nameHtml: escapeHtml(card.name),
         typeHtml: base ? `<div class="card-type" title="${type === "vampire" ? "ヴァンパイア" : type === "item" ? "持ち物" : typeLabels[type]}">${typeLabels[type]}</div>` : "",
-        costBadge: base && !base.noCost ? badge("cost", base.cost ?? 0) : "",
-        attackBadge: hasStats ? badge("attack", base.attack ?? 0) : "",
-        hpBadge: hasStats ? badge("hp", base.hp ?? 0) : "",
+        costBadge: base && !base.noCost ? badge("cost", base.statLabel ?? base.cost ?? 0) : "",
+        attackBadge: hasStats ? badge("attack", base.statLabel ?? base.attack ?? 0) : "",
+        hpBadge: hasStats ? badge("hp", base.statLabel ?? base.hp ?? 0) : "",
         defenseBadge: hasStats && base.defense > 0 ? badge("defense", `防${base.defense}`) : "" });
-      return `<div class="card deck-window-card ${type}" role="img" aria-label="${escapeHtml(card.name)} ${card.count}枚" data-card-id="${escapeHtml(card.id)}">${markup}<span class="deck-copy-badge">x${card.count}</span></div>`;
+      return `<div class="card deck-window-card ${type}${base?.statLabel ? " labeled-stats" : ""}" role="img" aria-label="${escapeHtml(card.name)} ${card.count}枚" data-card-id="${escapeHtml(card.id)}">${markup}<span class="deck-copy-badge">x${card.count}</span></div>`;
     }).join("");
     return `<dialog class="deck-dialog" id="deck-${side}" aria-label="${escapeHtml(deckName)}" data-deck-side="${side}">
       <div class="deck-view-host"><template>
@@ -1084,6 +1084,7 @@ function renderAdminLogDecks(log) {
         <style>
           :host { display:block; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
           .deck-window { box-sizing:border-box; max-width:96vw; }
+          .deck-window-card.labeled-stats .card-stat { font-size: 13px !important; white-space: nowrap; }
           .deck-window-head h2 { overflow-wrap:anywhere; }
           .deck-window-grid { min-height:0; }
           .card.deck-window-card { cursor:default; }
