@@ -19074,6 +19074,20 @@
       </div>
     </section>
   </div>
+  <div class="item-confirm-backdrop hidden" id="wontonExchangeConsentModal">
+    <section class="item-confirm-dialog" aria-modal="true" role="dialog" aria-labelledby="wontonExchangeConsentTitle">
+      <div class="item-confirm-card" id="wontonExchangeConsentCard"></div>
+      <div class="item-confirm-copy">
+        <h2 id="wontonExchangeConsentTitle">万豚記の効果を使いますか？</h2>
+        <div id="wontonExchangeConsentText"></div>
+        <div class="item-confirm-actions">
+          <button class="button secondary" id="wontonExchangeSkipButton" type="button">使わない</button>
+          <button class="button" id="wontonExchangeUseButton" type="button">使う</button>
+          <button class="button secondary" type="button" data-selection-peek="hide">講義室を見る</button>
+        </div>
+      </div>
+    </section>
+  </div>
   <div class="modal-backdrop hidden" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
     <section class="profile-dialog">
       <div class="profile-dialog-head">
@@ -20475,7 +20489,7 @@
 
     const UPDATE_READ_STORAGE_KEY = "chibattle-read-updates-v3";
     const UPDATE_HISTORY = [
-      {"version": "ver.0.47.0", "versioning": "semver", "date": "2026年12月2日", "summary": "山梨最低賃金2円の調整と、AIの手札・効果選択の判断を改善しました。", "changes": [{"category": "カード調整", "title": "山梨最低賃金2円", "before": "山梨最低賃金2円／持ち物／共通カード／戦意3／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。", "after": "山梨最低賃金2円／持ち物／共通カード／戦意4／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引けない。", "beforeHighlights": ["戦意3", "次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。"], "afterHighlights": ["戦意4", "次の自分のターン開始時まで、お互いはデッキからカードを引けない。"]}, {"category": "システム", "title": "ドロー禁止中の手札への追加", "after": "「引く」と書かれた通常ドロー・サーチは引き続き禁止し、候補を見て選ぶ「手札に加える」は使えるようにしました。双方の操作・AI・継続効果の表示を揃え、カードテストと動作確認を整備しました。"}, {"category": "不具合修正", "title": "AIの手札・効果選択", "after": "手札を校外エリアへ送るとき、提出で発動する効果と、使用後に残る戦意を考慮するようにしました。ドロー禁止中のピニゲは、発動できないサーチより除去や戦意回復を優先します。カードの能力値や効果内容は変更せず、双方のAIで動作を確認しました。"}]},
+      {"version": "ver.0.47.0", "versioning": "semver", "date": "2026年12月2日", "summary": "山梨最低賃金2円の調整、AIの判断と万豚記の効果確認を改善しました。", "changes": [{"category": "カード調整", "title": "山梨最低賃金2円", "before": "山梨最低賃金2円／持ち物／共通カード／戦意3／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。", "after": "山梨最低賃金2円／持ち物／共通カード／戦意4／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引けない。", "beforeHighlights": ["戦意3", "次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。"], "afterHighlights": ["戦意4", "次の自分のターン開始時まで、お互いはデッキからカードを引けない。"]}, {"category": "システム", "title": "ドロー禁止中の手札への追加", "after": "「引く」と書かれた通常ドロー・サーチは引き続き禁止し、候補を見て選ぶ「手札に加える」は使えるようにしました。双方の操作・AI・継続効果の表示を揃え、カードテストと動作確認を整備しました。"}, {"category": "表示・操作改善", "title": "万豚記の効果確認", "after": "ターン終了時にカードと効果説明を表示し、「使う」「使わない」を選べるようにしました。「使う」を選ぶと、校外エリアへ送る手札を選べます。講義室を確認して選択へ戻ることもできます。オンライン双方の操作と観戦、選択中の同期、画面切り替えを確認するテストを追加・更新しました。カードの能力値・本文・効果内容・処理順は変更していません。"}, {"category": "不具合修正", "title": "AIの手札・効果選択", "after": "手札を校外エリアへ送るとき、提出で発動する効果と、使用後に残る戦意を考慮するようにしました。ドロー禁止中のピニゲは、発動できないサーチより除去や戦意回復を優先します。カードの能力値や効果内容は変更せず、双方のAIで動作を確認しました。"}]},
       {"version": "ver.0.46.4", "versioning": "semver", "date": "2026年12月1日", "summary": "対戦終了時の演出順と万豚記を調整し、トークンの分解・再利用のルールを変更しました。", "changes": [{"category": "カード調整", "title": "万豚記", "before": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。このカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。", "after": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。\nこのカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。", "beforeHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。"], "afterHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。"]}, {"category": "システム", "title": "校外エリアのトークンの再利用", "after": "TA・エキストラ学生などのトークンは校外エリアに残りますが、通常の回収・復活・デッキ戻しでは対象にできなくなりました。進化・融合の分解後の素材と、万豚記シリーズ・爆発する学生などトークンではない生成専用カードは、各効果の条件を満たせば再利用できます。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "トークンの表示と対象選択", "after": "校外エリアの一覧・枚数・ログにはトークンを表示したまま、再利用の対象選択・AI・オンラインで同じ判定を使うようにしました。カードテストを整備し、素材の再利用と対象外のカードを指定した場合の動作を確認するテストを追加しました。"}, {"category": "システム", "title": "爆発する学生の生成専用分類", "after": "爆発する学生はトークンと区別する生成専用カードとして整理し、条件を満たす回収・復活・デッキ戻しを引き続き使えるようにしました。古い対戦データでも同じ扱いになります。通常デッキへの直接編成はできず、手札から出席するための融合条件・能力値・本文は変更していません。"}, {"category": "システム", "title": "進化トークンの分解", "after": "ミジンコ・生物・完全変異体など、進化元を持つトークンを校外エリアへ送るとき、最初の進化元まで分解し、完成品を残さないようにしました。進化時にすでに校外へ送った素材は増やしません。元のカードがないトークンは、そのまま校外エリアに残ります。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "進化元と校外エリアの動作確認", "after": "破壊・体力0・手札破棄、進化元の枚数、装備の解除、回収・復活履歴、オンライン双方と観戦の同期を確認するテストを追加しました。"}, {"category": "システム", "title": "対戦終了時の動作確認", "after": "ダメージ表示と結果表示の順番、対戦切り替え、連続AI対戦を確認するテストを追加しました。カードの能力値・本文・勝敗の判定は変更していません。"}, {"category": "システム", "title": "万豚記の任意の校外送りと提出編", "after": "手札を送らない選択、万豚記自体ではドローしないこと、高負荷の除外、提出との併用、AIとオンライン双方・観戦の処理を確認しました。カードテストと提出編も新しい効果に合わせて更新しました。戦意と、環境マスに置いたときのシリーズ生成は変更していません。"}, {"category": "不具合修正", "title": "気力0と勝敗演出の表示順", "after": "負荷・高負荷やカードの効果で気力が0になったとき、最後のダメージ表示が終わり、気力0を表示してから勝利・敗北の演出を始めるようにしました。オンライン対戦・観戦・Ultimate U太の勝利演出にも適用します。"}]},
       {"version": "ver.0.46.2", "versioning": "semver", "date": "2026年11月27日", "summary": "複数の効果を選ぶ操作を改善しました。", "changes": [{"category": "表示・操作改善", "title": "効果選択の自動決定", "after": "効果を指定された数だけ選ぶと、確定ボタンを押さずに決定するようにしました。1つ選ぶ能力は、その効果を選ぶと発動します。必要数を選ぶまでは、選択の解除と盤面の確認ができます。"}, {"category": "システム", "title": "効果選択の動作確認", "after": "1つ・複数の効果選択、選択解除、連打時の二重発動防止、画面切り替え、画面サイズとオンライン双方の操作を確認するテストを更新しました。カードの能力値・本文・効果の処理順は変更していません。"}]},
       {"version": "ver.0.46.1", "versioning": "semver", "date": "2026年11月26日", "summary": "アグロボスの攻撃力を0に調整しました。", "changes": [{"category": "カード調整", "title": "アグロボス", "before": "アグロボス／学生／共通カード／戦意4／攻撃力1／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "after": "アグロボス／学生／共通カード／戦意4／攻撃力0／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "beforeHighlights": ["攻撃力1"], "afterHighlights": ["攻撃力0"]}, {"category": "システム", "title": "アグロボスの表示とカードテスト", "after": "カードテストの案内と管理ログの能力値表示を更新しました。攻撃力0からの攻撃時の強化、アグロドーム・アグロキングダムとの併用、AIの打点予測、オンライン双方と観戦の同期を確認するテストを更新しました。効果本文・発動条件・処理順は変更していません。"}]},
@@ -23971,6 +23985,11 @@
       courseRegistrationConsentText: document.getElementById("courseRegistrationConsentText"),
       courseRegistrationAcceptButton: document.getElementById("courseRegistrationAcceptButton"),
       courseRegistrationRejectButton: document.getElementById("courseRegistrationRejectButton"),
+      wontonExchangeConsentModal: document.getElementById("wontonExchangeConsentModal"),
+      wontonExchangeConsentCard: document.getElementById("wontonExchangeConsentCard"),
+      wontonExchangeConsentText: document.getElementById("wontonExchangeConsentText"),
+      wontonExchangeUseButton: document.getElementById("wontonExchangeUseButton"),
+      wontonExchangeSkipButton: document.getElementById("wontonExchangeSkipButton"),
       deckModal: document.getElementById("deckModal"),
       deckModalClose: document.getElementById("deckModalClose"),
       deckWindowInfo: document.getElementById("deckWindowInfo"),
@@ -29303,6 +29322,8 @@
       if (battlePresentationBusy({ ignoreFusionTasks: choosingFusionEffect || placingEffectAttendee })) return false;
       if (placingEffectAttendee) return Boolean(target.closest(".slot, .multi-seat-board-card"));
       if (state.pendingCardChoice || state.pendingThreeGestures) {
+        if (isWontonExchangeConsentPending(state.pendingCardChoice)
+          && target.closest("#wontonExchangeConsentModal")) return true;
         if (isBoardSeatChoice() && target.closest(".slot.selection-candidate, #itemTargetConfirmButton")) return true;
         if (isBoardColumnChoice() && target.closest(".column-choice-button, #itemTargetConfirmButton")) return true;
         if (isBoardCardChoice() && target.closest(".board-card.selection-candidate, #itemTargetConfirmButton")) return true;
@@ -39986,7 +40007,7 @@
       if (kind === "destroy_columns") options.message = `破壊する列を${max}つ選んでください。教卓マスは対象に含みません。`;
       if (kind === "submission_discard") options.message = "校外エリアへ送る手札1枚を選んでください。";
       if (kind === "wonton_exchange") {
-        options.message = "校外エリアへ送る手札1枚を選んでください。送らない場合は、何も選ばず「使わない」を押してください。";
+        options.message = "校外エリアへ送る手札1枚を選んでください。";
         options.confirmLabel = "使わない";
       }
       if (kind === "point_modes") options.message = `異なる効果を${max}つ選んでください。番号順に処理します。`;
@@ -52830,16 +52851,53 @@
       }
     }
 
+    function isWontonExchangeConsentPending(choice) {
+      return Boolean(choice && ["fusion_effect_choice", "fusion_effect_online_response"].includes(choice.mode)
+        && choice.context?.kind === "wonton_exchange" && !choice.wontonConsentAccepted);
+    }
+
+    function renderWontonExchangeConsent(choice) {
+      const active = isWontonExchangeConsentPending(choice)
+        && state.screen === "battle" && state.phase === "battle" && !state.gameOver
+        && !state.selectionOverlayPeek && !isOnlineSpectator();
+      elements.wontonExchangeConsentModal.classList.toggle("hidden", !active);
+      if (!active) {
+        elements.wontonExchangeConsentCard.innerHTML = "";
+        elements.wontonExchangeConsentText.innerHTML = "";
+        return false;
+      }
+      const preview = state.environment?.baseId === "wonton_ki"
+        ? state.environment : makePreviewCard("wonton_ki", "player");
+      elements.wontonExchangeConsentCard.innerHTML = cardShellTemplate(preview);
+      elements.wontonExchangeConsentText.innerHTML = cardDetailTemplate(preview, { showRelatedCards: false });
+      return true;
+    }
+
+    function chooseWontonExchangeConsent(use) {
+      const choice = state.pendingCardChoice;
+      if (!isWontonExchangeConsentPending(choice) || state.screen !== "battle" || state.gameOver) return;
+      state.selectionOverlayPeek = false;
+      if (use) {
+        choice.wontonConsentAccepted = true;
+        render();
+      } else {
+        choice.selectedIds = [];
+        confirmCardChoiceSelection();
+      }
+    }
+
     function renderThreeGesturesStage() {
       if (!elements.threeGesturesStage) return;
       const pending = state.pendingThreeGestures;
       const choice = isThinItemCardChoice(state.pendingCardChoice) ? null : state.pendingCardChoice;
+      const wontonConsent = renderWontonExchangeConsent(choice);
       const boardChoice = isBoardCardChoice(choice);
       const peeking = state.selectionOverlayPeek && hasPeekableSelectionOverlay();
       const active = state.screen === "battle"
         && state.phase === "battle"
         && (Boolean(pending) || Boolean(choice))
         && !boardChoice
+        && !wontonConsent
         && !peeking
         && !isOnlineSpectator();
       elements.threeGesturesStage.classList.toggle("hidden", !active);
@@ -59938,7 +59996,7 @@
       termPanel?.classList.remove("visible");
     }
 
-    function cardDetailTemplate(card, { interactiveTerms = false } = {}) {
+    function cardDetailTemplate(card, { interactiveTerms = false, showRelatedCards = true } = {}) {
       const effectiveCost = effectiveCardCost(card);
       const detailLines = [
         `タイプ：${labelForType(card.type)}`,
@@ -59958,7 +60016,7 @@
         <div class="tooltip-meta">${detailLines.map(escapeHtml).join(" / ")}</div>
         <div class="tooltip-effect"><span class="tooltip-effect-label">効果：</span>${interactiveTerms ? battleCardRulesMarkup(card, { abilitiesOnly: true }) : escapeHtml(cardRulesText(card))}</div>
         ${interactiveTerms ? '<div class="battle-card-preview-term-description" data-preview-term-description role="status"></div>' : ""}
-        ${relatedCardsTemplate(card)}
+        ${showRelatedCards ? relatedCardsTemplate(card) : ""}
       `;
     }
 
@@ -61385,6 +61443,8 @@
     elements.cardTestStartButton.addEventListener("click", confirmCardTest);
     elements.courseRegistrationAcceptButton.addEventListener("click", acceptCourseRegistrationConsent);
     elements.courseRegistrationRejectButton.addEventListener("click", rejectCourseRegistrationConsent);
+    elements.wontonExchangeUseButton.addEventListener("click", () => chooseWontonExchangeConsent(true));
+    elements.wontonExchangeSkipButton.addEventListener("click", () => chooseWontonExchangeConsent(false));
     elements.cardTestModal.addEventListener("click", (event) => {
       if (event.target.closest("[data-related-card-back]")) {
         event.stopPropagation();

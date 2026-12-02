@@ -42,8 +42,17 @@ for(const actorSide of ['player','opponent'])for(const selected of ['extra_stude
   await expect.poll(()=>actor.evaluate(()=>state.pendingCardChoice?.context?.kind)).toBe('wonton_exchange');
   expect(await host.evaluate(()=>state.currentSide)).toBe(actorSide);
   expect(await other.evaluate(()=>state.pendingCardChoice?.context?.kind||null)).toBeNull();expect(await spectator.evaluate(()=>state.pendingCardChoice?.context?.kind||null)).toBeNull();
-  if(selected)await actor.evaluate(id=>toggleCardChoiceCard(state.pendingCardChoice.cards.find(c=>c.baseId===id).instanceId),selected);
-  await actor.locator('#threeGesturesConfirmButton').click();
+  await expect(actor.locator('#wontonExchangeConsentModal')).toBeVisible();
+  const resync = async () => {
+    if(actorSide!=='opponent')return;
+    const seq=await guest.evaluate(()=>state.online.lastSnapshotSeq);
+    await host.evaluate(()=>onlineBroadcastState(true));
+    await expect.poll(()=>guest.evaluate(()=>state.online.lastSnapshotSeq)).toBeGreaterThan(seq);
+  };
+  await resync();await expect(actor.locator('#wontonExchangeConsentModal')).toBeVisible();
+  await expect(other.locator('#wontonExchangeConsentModal')).toBeHidden();await expect(spectator.locator('#wontonExchangeConsentModal')).toBeHidden();
+  if(selected){await actor.locator('#wontonExchangeUseButton').click();await resync();await expect(actor.locator('#wontonExchangeConsentModal')).toBeHidden();await expect(actor.locator('#threeGesturesStage')).toBeVisible();await actor.evaluate(id=>toggleCardChoiceCard(state.pendingCardChoice.cards.find(c=>c.baseId===id).instanceId),selected);await actor.locator('#threeGesturesConfirmButton').click();}
+  else await actor.locator('#wontonExchangeSkipButton').click();
   for(const p of [host,guest,spectator]){
    const own=p===guest?(actorSide==='player'?'opponent':'player'):actorSide;
    await expect.poll(()=>p.evaluate(own=>({side:state.currentSide,own,trash:state.players[own].trash.map(c=>c.baseId),count:wontonCount(own),deck:state.players[own].deck.length}),own),{timeout:15000}).toEqual({side:own==='player'?'opponent':'player',own,trash:selected?[selected]:[],count:selected==='wonton_greeting'?1:0,deck:selected==='wonton_greeting'?2:3});

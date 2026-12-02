@@ -224,7 +224,7 @@ for(const id of ids)test(`実際のカードテスト開始状態で使える ${
     expect(await page.evaluate(()=>[state.players.player.will,wontonCount('player'),state.players.player.hand.filter(c=>c.baseId==='wonton_greeting').length])).toEqual([0,0,1]);
     await page.locator('#endTurnButton').click({force:true});
     await expect.poll(()=>page.evaluate(()=>state.pendingCardChoice?.context?.kind)).toBe('wonton_exchange');
-    await page.locator('#threeGesturesConfirmButton').click();
+    await page.locator('#wontonExchangeSkipButton').click();
     await expect.poll(()=>page.evaluate(()=>state.currentSide)).toBe('opponent');
     expect(await page.evaluate(()=>state.players.player.hand.some(c=>['female_highball','male_highball'].includes(c.baseId)))).toBe(false);
     await page.evaluate(()=>endTurn({fromAi:true}));
@@ -277,7 +277,7 @@ test('ゲストのハイボールの提出と万豚記の校外送りを使わ�
     await expect.poll(()=>guest.evaluate(()=>battlePresentationBusy())).toBe(false);
     await guest.evaluate(()=>endTurn());await relay(guest,host);
     await expect.poll(()=>host.evaluate(()=>state.pendingRemoteHandTrim?.mode)).toBe('fusion_effect_choice');
-    await relay(host,guest);await guest.locator('#threeGesturesConfirmButton').click();await relay(guest,host);
+    await relay(host,guest);await guest.locator('#wontonExchangeSkipButton').click();await relay(guest,host);
     await expect.poll(()=>host.evaluate(()=>state.currentSide)).toBe('player');
     await relay(host,guest);
     expect(await host.evaluate(()=>state.players.opponent.hand.map(c=>c.baseId))).toEqual(['wonton_fever']);

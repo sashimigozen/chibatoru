@@ -26,8 +26,11 @@ async function play(p,id,index=1){
   await idle(p);await closePreview(p);
 }
 async function choose(p,name){
-  await p.locator('#threeGesturesHand button').filter({hasText:name}).first().click();
-  await p.locator('#threeGesturesConfirmButton').click();
+  const option=p.locator('#threeGesturesHand button').filter({hasText:name}).first();
+  await expect(option).toBeVisible();
+  const automatic=await p.evaluate(()=>isEffectModeChoice(state.pendingCardChoice)&&state.pendingCardChoice.min===state.pendingCardChoice.max);
+  await option.click();
+  if(!automatic)await p.locator('#threeGesturesConfirmButton').click();
 }
 async function drag(p,id,target){
   await idle(p);const a=await hand(p,id).boundingBox(),b=await target.boundingBox();
@@ -49,7 +52,7 @@ test('提出編は生成・効果での手札捨て・場に出す提出を通�
   await choose(p,'万豚記～挨拶シリーズ～');await idle(p);
   expect((await data(p)).count).toBe(1);expect((await data(p)).hand).toContain('wonton_stall');
   await nextTo(p,'万豚記の任意の校外送りを確認しよう');await p.locator('#endTurnButton').click();
-  await expect.poll(()=>p.evaluate(()=>state.pendingCardChoice?.context?.kind)).toBe('wonton_exchange');await p.locator('#threeGesturesConfirmButton').click();await idle(p);
+  await expect.poll(()=>p.evaluate(()=>state.pendingCardChoice?.context?.kind)).toBe('wonton_exchange');await p.locator('#wontonExchangeSkipButton').click();await idle(p);
   await expect.poll(()=>p.evaluate(()=>state.currentSide==='player'&&!state.aiThinking&&!state.lectureRoomCheck)).toBe(true);
   expect((await data(p)).hand).toContain('onigiri_draw');
   await nextTo(p,'場に出して提出しよう');await play(p,'wonton_stall');
