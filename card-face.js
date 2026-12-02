@@ -1,7 +1,7 @@
 /* The normal game's front-face markup and artwork, shared with isolated previews. */
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.ChibattleCardFace=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
   'use strict';
-  const artworkNames = Object.freeze({tojirika:'トジリカ',footkiri:'フットキリ',yohabari:'ヨハバリ'});
+  const artworkNames = Object.freeze({tojirika:'トジリカ',footkiri:'フットキリ',yohabari:'ヨハバリ',habayose:'ハバヨセ!'});
   const defaultArtBase = root.document?.currentScript?.src
     ? new URL('assets/cards/', root.document.currentScript.src).href : 'assets/cards/';
   function artworkHtml(baseId, artBase=defaultArtBase){

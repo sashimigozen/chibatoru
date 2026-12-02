@@ -1283,7 +1283,7 @@ function handleAdminLogsImport(req, res) {
 function handleAdminLogsRequest(req, res, url) {
   if (!requireAdmin(req, res)) return;
   if (url.pathname.endsWith("/delete")) { handleDeleteLog(req, res, url); return; }
-  if (/^\/admin\/logs\/card-art\/(tojirika|footkiri|yohabari)-symbol\.png$/.test(url.pathname)) {
+  if (/^\/admin\/logs\/card-art\/(tojirika|footkiri|yohabari|habayose)-symbol\.png$/.test(url.pathname)) {
     const filename = path.basename(url.pathname);
     res.writeHead(200, { "content-type": "image/png", "cache-control": "private, max-age=86400" });
     res.end(fs.readFileSync(path.join(__dirname, "../assets/cards", filename)));
