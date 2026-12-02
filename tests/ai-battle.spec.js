@@ -26,7 +26,7 @@ async function prepare(page) {
 }
 const cp = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)).cp, C.KEY);
 
-test('all 45 legal decks remain selectable, but stale decks receive less weight', async ({ page }) => {
+test('all 48 legal decks remain selectable, but stale decks receive less weight', async ({ page }) => {
   const data = await page.evaluate(() => {
     const pool = ChibattleAiBattleDecks;
     const random = Math.random;
@@ -34,8 +34,8 @@ test('all 45 legal decks remain selectable, but stale decks receive less weight'
     const sample = (day) => {
       Date.now = () => Date.parse(day);
       const hits = Object.fromEntries(pool.map(deck => [deck.name, 0]));
-      for (let i = 0; i < 4500; i += 1) {
-        Math.random = () => (i + 0.5) / 4500;
+      for (let i = 0; i < 4800; i += 1) {
+        Math.random = () => (i + 0.5) / 4800;
         hits[__chibattle.chooseAiBattleDeck().name] += 1;
       }
       return hits;
@@ -43,11 +43,11 @@ test('all 45 legal decks remain selectable, but stale decks receive less weight'
     try {
       return {
         legal: pool.every(deck => __chibattle.validateOnlineDeckForRule({ format: 'normal' }, deck.counts, 'normal').valid),
-        current: sample('2026-11-06T00:00:00+09:00'),
-        sixDaysLater: sample('2026-11-12T00:00:00+09:00'),
-        sevenDaysLater: sample('2026-11-13T00:00:00+09:00'),
-        tenDaysLater: sample('2026-11-16T00:00:00+09:00'),
-        allDecksStale: sample('2026-11-21T00:00:00+09:00')
+        current: sample('2026-12-02T00:00:00+09:00'),
+        sixDaysLater: sample('2026-12-08T00:00:00+09:00'),
+        sevenDaysLater: sample('2026-12-09T00:00:00+09:00'),
+        tenDaysLater: sample('2026-12-12T00:00:00+09:00'),
+        allDecksStale: sample('2026-12-17T00:00:00+09:00')
       };
     } finally {
       Math.random = random;
@@ -55,9 +55,9 @@ test('all 45 legal decks remain selectable, but stale decks receive less weight'
     }
   });
   expect(data.legal).toBe(true);
-  expect(Object.keys(data.current)).toHaveLength(45);
+  expect(Object.keys(data.current)).toHaveLength(48);
   expect(Object.values(data.current).every(hits => hits > 0)).toBe(true);
-  expect(data.current['ワンパン記']).toBeGreaterThan(data.current['LO最終講義']);
+  expect(data.current['ワンパン記']).toEqual(data.current['LO最終講義']);
   expect(data.current['LO最終講義']).toBeGreaterThan(data.current['ガトリング講師']);
   const oldVsUpdated = hits => hits['ガトリング講師'] / hits['ワンパン記'];
   expect(oldVsUpdated(data.current)).toBeCloseTo(0.55 / 1.15, 1);
@@ -67,7 +67,7 @@ test('all 45 legal decks remain selectable, but stale decks receive less weight'
   expect(Object.values(data.allDecksStale).every(hits => hits === 100)).toBe(true);
 });
 
-for (const deckName of ['顔殴りのどこ骨', 'どこのウマの骨のマイボだよ！', 'コイントス研究会', '小細工はなしだ', '単位クリエイター', '爆発しちゃうー', '新生ヴァンパイア', 'ウマイボコピー', 'ワンパン記', '我が敵', 'デザイン', '俺らの場所に入り込むクイーン', '就活の代償']) {
+for (const deckName of ['顔殴りのどこ骨', 'どこのウマの骨のマイボだよ！', 'コイントス研究会', '小細工はなしだ', '単位クリエイター', '爆発しちゃうー', '新生ヴァンパイア', 'ウマイボコピー', 'ワンパン記', '我が敵', 'デザイン', '俺らの場所に入り込むクイーン', '就活の代償', '点数ヴァンパイア', '提出U太・万豚記', '参勤交代']) {
   test(`new AI deck starts with the supplied contents: ${deckName}`, async ({ page }) => {
     await prepare(page);
     const result = await page.evaluate(name => {

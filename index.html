@@ -20475,7 +20475,7 @@
 
     const UPDATE_READ_STORAGE_KEY = "chibattle-read-updates-v3";
     const UPDATE_HISTORY = [
-      {"version": "ver.0.46.5", "versioning": "semver", "date": "2026年12月2日", "summary": "山梨最低賃金2円の戦意と、禁止する手札補充の範囲を調整しました。", "changes": [{"category": "カード調整", "title": "山梨最低賃金2円", "before": "山梨最低賃金2円／持ち物／共通カード／戦意3／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。", "after": "山梨最低賃金2円／持ち物／共通カード／戦意4／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引けない。", "beforeHighlights": ["戦意3", "次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。"], "afterHighlights": ["戦意4", "次の自分のターン開始時まで、お互いはデッキからカードを引けない。"]}, {"category": "システム", "title": "ドロー禁止中の手札への追加", "after": "「引く」と書かれた通常ドロー・サーチは引き続き禁止し、候補を見て選ぶ「手札に加える」は使えるようにしました。双方の操作・AI・継続効果の表示を揃え、カードテストと動作確認を整備しました。"}]},
+      {"version": "ver.0.47.0", "versioning": "semver", "date": "2026年12月2日", "summary": "山梨最低賃金2円の調整と、AIの手札・効果選択の判断を改善しました。", "changes": [{"category": "カード調整", "title": "山梨最低賃金2円", "before": "山梨最低賃金2円／持ち物／共通カード／戦意3／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。", "after": "山梨最低賃金2円／持ち物／共通カード／戦意4／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引けない。", "beforeHighlights": ["戦意3", "次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。"], "afterHighlights": ["戦意4", "次の自分のターン開始時まで、お互いはデッキからカードを引けない。"]}, {"category": "システム", "title": "ドロー禁止中の手札への追加", "after": "「引く」と書かれた通常ドロー・サーチは引き続き禁止し、候補を見て選ぶ「手札に加える」は使えるようにしました。双方の操作・AI・継続効果の表示を揃え、カードテストと動作確認を整備しました。"}, {"category": "不具合修正", "title": "AIの手札・効果選択", "after": "手札を校外エリアへ送るとき、提出で発動する効果と、使用後に残る戦意を考慮するようにしました。ドロー禁止中のピニゲは、発動できないサーチより除去や戦意回復を優先します。カードの能力値や効果内容は変更せず、双方のAIで動作を確認しました。"}]},
       {"version": "ver.0.46.4", "versioning": "semver", "date": "2026年12月1日", "summary": "対戦終了時の演出順と万豚記を調整し、トークンの分解・再利用のルールを変更しました。", "changes": [{"category": "カード調整", "title": "万豚記", "before": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。このカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。", "after": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。\nこのカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。", "beforeHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。"], "afterHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。"]}, {"category": "システム", "title": "校外エリアのトークンの再利用", "after": "TA・エキストラ学生などのトークンは校外エリアに残りますが、通常の回収・復活・デッキ戻しでは対象にできなくなりました。進化・融合の分解後の素材と、万豚記シリーズ・爆発する学生などトークンではない生成専用カードは、各効果の条件を満たせば再利用できます。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "トークンの表示と対象選択", "after": "校外エリアの一覧・枚数・ログにはトークンを表示したまま、再利用の対象選択・AI・オンラインで同じ判定を使うようにしました。カードテストを整備し、素材の再利用と対象外のカードを指定した場合の動作を確認するテストを追加しました。"}, {"category": "システム", "title": "爆発する学生の生成専用分類", "after": "爆発する学生はトークンと区別する生成専用カードとして整理し、条件を満たす回収・復活・デッキ戻しを引き続き使えるようにしました。古い対戦データでも同じ扱いになります。通常デッキへの直接編成はできず、手札から出席するための融合条件・能力値・本文は変更していません。"}, {"category": "システム", "title": "進化トークンの分解", "after": "ミジンコ・生物・完全変異体など、進化元を持つトークンを校外エリアへ送るとき、最初の進化元まで分解し、完成品を残さないようにしました。進化時にすでに校外へ送った素材は増やしません。元のカードがないトークンは、そのまま校外エリアに残ります。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "進化元と校外エリアの動作確認", "after": "破壊・体力0・手札破棄、進化元の枚数、装備の解除、回収・復活履歴、オンライン双方と観戦の同期を確認するテストを追加しました。"}, {"category": "システム", "title": "対戦終了時の動作確認", "after": "ダメージ表示と結果表示の順番、対戦切り替え、連続AI対戦を確認するテストを追加しました。カードの能力値・本文・勝敗の判定は変更していません。"}, {"category": "システム", "title": "万豚記の任意の校外送りと提出編", "after": "手札を送らない選択、万豚記自体ではドローしないこと、高負荷の除外、提出との併用、AIとオンライン双方・観戦の処理を確認しました。カードテストと提出編も新しい効果に合わせて更新しました。戦意と、環境マスに置いたときのシリーズ生成は変更していません。"}, {"category": "不具合修正", "title": "気力0と勝敗演出の表示順", "after": "負荷・高負荷やカードの効果で気力が0になったとき、最後のダメージ表示が終わり、気力0を表示してから勝利・敗北の演出を始めるようにしました。オンライン対戦・観戦・Ultimate U太の勝利演出にも適用します。"}]},
       {"version": "ver.0.46.2", "versioning": "semver", "date": "2026年11月27日", "summary": "複数の効果を選ぶ操作を改善しました。", "changes": [{"category": "表示・操作改善", "title": "効果選択の自動決定", "after": "効果を指定された数だけ選ぶと、確定ボタンを押さずに決定するようにしました。1つ選ぶ能力は、その効果を選ぶと発動します。必要数を選ぶまでは、選択の解除と盤面の確認ができます。"}, {"category": "システム", "title": "効果選択の動作確認", "after": "1つ・複数の効果選択、選択解除、連打時の二重発動防止、画面切り替え、画面サイズとオンライン双方の操作を確認するテストを更新しました。カードの能力値・本文・効果の処理順は変更していません。"}]},
       {"version": "ver.0.46.1", "versioning": "semver", "date": "2026年11月26日", "summary": "アグロボスの攻撃力を0に調整しました。", "changes": [{"category": "カード調整", "title": "アグロボス", "before": "アグロボス／学生／共通カード／戦意4／攻撃力1／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "after": "アグロボス／学生／共通カード／戦意4／攻撃力0／体力2\n[超陽気]\nこのカードを手札から出席させたとき、左右に隣接する空いている席マスを1つずつ選び、そこに「アグロキング」と「アグロプリンセス」を1人ずつ出席させる。\n自分の「アグロ」とつく出席者が相手本体を攻撃するたび、ターン終了時まで、このカードの攻撃力を+1する。", "beforeHighlights": ["攻撃力1"], "afterHighlights": ["攻撃力0"]}, {"category": "システム", "title": "アグロボスの表示とカードテスト", "after": "カードテストの案内と管理ログの能力値表示を更新しました。攻撃力0からの攻撃時の強化、アグロドーム・アグロキングダムとの併用、AIの打点予測、オンライン双方と観戦の同期を確認するテストを更新しました。効果本文・発動条件・処理順は変更していません。"}]},
@@ -34861,7 +34861,14 @@
       if (arePlayedEffectsSuppressed(side)) return 0;
       const own=state.players[side];
       if(item.baseId==="tomoyo_mou")return Math.min(own.will>=8?4:2,PLAYER_SEAT_ORDER.filter(i=>isBoardSlotOpen(side,"seat",i)).length)*9;
-      if(item.baseId==="shukii")return own.hand.some(c=>c.instanceId!==item.instanceId&&!isHighLoadHandCard(c))&&own.deck.some(c=>c.evolutionFrom)?6:0;
+      if (item.baseId === "shukii") {
+        const candidates = own.hand.filter(c => c.instanceId !== item.instanceId && !isHighLoadHandCard(c));
+        if (!candidates.length) return 0;
+        const submission = Math.max(...candidates.map(card => submissionDiscardValue(side, card,
+          { availableWill: own.will - effectiveCardCost(item) })));
+        const draw = !isDeckToHandLocked() && own.deck.some(c => c.evolutionFrom) ? 6 : 0;
+        return submission > 0 ? draw + submission * 0.55 : draw;
+      }
       return own.deck.some(c=>c.baseId==="cafeteria"&&c.cost>0)?4:0;
     }
 
@@ -39718,7 +39725,13 @@
         addHandCards(side, [card], "deck");
       });
       queueAnimation("draw", side, drawn.length);
-      const selectedSet = new Set(selectedIds);
+      // Choose after drawing so the CPU only evaluates cards actually in hand.
+      const discardSelection = isCpuControlledBattleSide(side) && selectedIds.length === 0
+        ? player.hand.filter(card => card.instanceId !== item.instanceId && !isHighLoadHandCard(card))
+          .sort((a, b) => submissionDiscardValue(side, b) - submissionDiscardValue(side, a))
+          .slice(0, 2).map(card => card.instanceId)
+        : selectedIds;
+      const selectedSet = new Set(discardSelection);
       const discardCards = [];
       player.hand.forEach((card) => {
         if (card.instanceId !== item.instanceId && !isHighLoadHandCard(card) && selectedSet.has(card.instanceId) && discardCards.length < 2) {
@@ -40700,13 +40713,17 @@
           choiceScore: 1 + scoreAiPlacementAuras(side, probe, ref.zone, ref.index) }));
     }
 
-    function scoreAiHabayose(side, item) {
-      if (arePlayedEffectsSuppressed(side) || !canUsePrintedCardEffects(item)) return 0;
+    function aiHabayoseSubmissionValue(side, availableWill = state.players[side].will) {
       const player = state.players[side];
       const searches = habayoseSearchCandidates(side);
-      const canPay = state.currentSide === side && player.will - effectiveCardCost(item) >= 3;
+      const canPay = state.currentSide === side && availableWill >= 3;
       const canSummon = canPay && [...player.hand, ...searches].some(card => habayoseAttendanceChoices(side, card).length);
       return (searches.length ? 5 : 0) + (canSummon ? 15 : 0);
+    }
+
+    function scoreAiHabayose(side, item) {
+      if (arePlayedEffectsSuppressed(side) || !canUsePrintedCardEffects(item)) return 0;
+      return aiHabayoseSubmissionValue(side, state.players[side].will - effectiveCardCost(item));
     }
 
     async function resolveHabayoseSubmission(side, source) {
@@ -42705,8 +42722,8 @@
         pointMode:index+1, twoAchieversChoice:true, effect: effects[index],
         choiceScore: gecko ? (index === 0 ? pointAdjacentSeats(side,source).length * 8
           : isCpuControlledBattleSide(side) && aiGeckoCanFinishOnAttendance(side, source) ? 1000 : 7)
-          : index === 0 ? 2 : index === 1 ? Math.min(2,state.players[side].deck.filter(c=>c.type === "student" && c.hasPoint).length)*4
-          : index === 2 ? (state.players[side].deck.some(c=>c.baseId === "pinige") ? 3 : 0)
+          : index === 0 ? 2 : index === 1 ? (isDeckToHandLocked() ? 0 : Math.min(2,state.players[side].deck.filter(c=>c.type === "student" && c.hasPoint).length)*4)
+          : index === 2 ? (!isDeckToHandLocked() && state.players[side].deck.some(c=>c.baseId === "pinige") ? 3 : 0)
           : Math.max(0,...effectTargetEntries(side,oppositeSide(side)).map(e=>scoreAiNonCombatEffectTarget(side,source,e,{damage:3})))}));
     }
 
@@ -45931,7 +45948,7 @@
       const own = state.players[side];
       const enemySide = oppositeSide(side);
       const candidates = highballDiscardCandidates(side, item);
-      const values = candidates.map(card => submissionDiscardValue(side, card));
+      const values = candidates.map(card => submissionDiscardValue(side, card, { availableWill: own.will - effectiveCardCost(item) }));
       if (values.includes(100)) return 1000;
       if (values.every(value => value <= -100)) return 0;
       const bestDiscard = Math.max(...values);
@@ -45943,8 +45960,9 @@
         : effectValue - Math.max(3, -bestDiscard) - 3;
     }
 
-    function submissionDiscardValue(side, card) {
+    function submissionDiscardValue(side, card, { availableWill = state.players[side].will } = {}) {
       if (canUsePrintedCardEffects(card)) {
+        if (card?.baseId === "habayose") return aiHabayoseSubmissionValue(side, availableWill);
         if (card?.baseId === "tojirika") return 6;
         if (card?.baseId === "yohabari") return state.players[side].deck.length < 8 ? 10 : 3;
         if (card?.baseId === "footkiri") return isDeckToHandLocked() ? 0
@@ -45957,7 +45975,8 @@
           && !aiLifeFloorShieldActive(oppositeSide(side), side)) return 100;
         return damage && !aiShouldSaveWontonGraduation(side) ? damage * 1.8 : -100;
       }
-      return -trainingAiChoiceCardScore(side, card);
+      // A low-priority card is cheap to discard, but is not a 提出 payoff.
+      return -Math.max(0, trainingAiChoiceCardScore(side, card));
     }
 
     function triggerSubmission(side, card, cause, context = {}) {

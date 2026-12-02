@@ -211,6 +211,7 @@ test('万豚記は決闘フィールドを置いたターンの即勝利を見�
     const card = id => a.createCardFromBase(id, 'opponent');
     own.will = own.maxWill = 8;
     s.environment = card('wonton_ki');
+    own.hand = [card('wonton_greeting')];
     const keepsEngine = a.scoreAiEnvironment(card('wonton_greeting')) === 0;
     const highball = card('female_highball');
     const field = card('shogi_duel_field');

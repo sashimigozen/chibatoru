@@ -28,7 +28,7 @@ test("夏井先生を採用していた7デッキは枚数と通常ルールを�
     const expected = revisedDecks[deck.name];
     expect(deck.size, deck.name).toBe(expected.size);
     expect(deck.valid, deck.name).toBe(true);
-    expect(deck.updatedOn).toBe("2026-11-07");
+    expect(deck.updatedOn).toBe(["単位クリエイター", "新生ヴァンパイア", "爆発しちゃうー"].includes(deck.name) ? "2026-12-02" : "2026-11-07");
     expect(deck.counts, deck.name).toMatchObject(expected.required);
     if (expected.required.summer_teacher) {
       expect(deck.materials, deck.name).toBeGreaterThanOrEqual(deck.counts.summer_teacher);

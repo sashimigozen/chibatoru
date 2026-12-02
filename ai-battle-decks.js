@@ -3,47 +3,45 @@
 window.ChibattleAiBattleDecks = Object.freeze([
   {
     "name": "LO最終講義",
-    "updatedOn": "2026-11-05",
+    "updatedOn": "2026-12-02",
     "counts": {
-      "general_teacher": 2,
+      "aggro_army": 3,
       "king_ghidorah_bed": 3,
-      "fluid_pasta": 3,
       "onigiri_draw": 3,
-      "fire_touch": 3,
-      "handy_jet_engine": 3,
       "dos_attack": 3,
       "destroy_dos_attack": 3,
       "peaceful_mind": 3,
-      "dropped_cards": 2,
+      "sage_legacy": 2,
       "dont_worry": 3,
-      "scared_me": 3,
       "alpha": 3,
       "classroom": 1,
       "meguro_library": 2,
-      "ittan": 3
+      "confucius_says": 3,
+      "illness": 2,
+      "amphisbaena_sofa": 3,
+      "pinige": 3
     }
   },
   {
     "name": "U太ビート",
-    "updatedOn": "2026-11-05",
+    "updatedOn": "2026-12-02",
     "counts": {
       "yuta": 3,
-      "aggro_queen": 3,
       "dark_yuta": 3,
-      "general_teacher": 3,
-      "kyushu_info_c": 2,
+      "aggro_queen": 3,
       "king_ghidorah_bed": 3,
-      "go_away": 2,
-      "accelerate": 3,
-      "chameleon": 3,
+      "alpha": 3,
+      "habayose": 3,
+      "footkiri": 3,
+      "shukii": 3,
+      "plump_student": 3,
+      "illness": 2,
       "red_happi": 2,
       "earphones": 2,
-      "yoyu_announce": 1,
-      "ikemasu": 3,
+      "onigiri_draw": 2,
+      "efficient_experiment_method": 2,
       "scared_me": 2,
-      "alpha": 3,
-      "gangi_fortress": 1,
-      "stress_hair": 1
+      "environment_setup": 1
     }
   },
   {
@@ -142,25 +140,22 @@ window.ChibattleAiBattleDecks = Object.freeze([
   },
   {
     "name": "ハンデスエンドレス",
-    "updatedOn": "2026-11-05",
+    "updatedOn": "2026-12-02",
     "counts": {
-      "aggro_student": 2,
-      "aggro_king": 3,
-      "aggro_queen": 3,
-      "sniper": 2,
-      "cynical_student": 1,
-      "general_teacher": 2,
-      "logic_hunter": 3,
+      "yuta": 3,
+      "dark_yuta": 3,
       "king_ghidorah_bed": 3,
-      "onigiri_draw": 3,
-      "thin_item": 2,
+      "thin_item": 3,
       "handy_jet_engine": 3,
-      "chigauyo": 2,
       "yamanashi_minimum_wage": 3,
-      "scared_me": 1,
       "alpha": 3,
-      "classroom": 2,
-      "window_snipe_student": 2
+      "plump_student": 3,
+      "illness": 3,
+      "gecko_carrier_student": 1,
+      "two_achievers": 3,
+      "shukii": 3,
+      "habayose": 3,
+      "footkiri": 3
     }
   },
   {
@@ -189,25 +184,23 @@ window.ChibattleAiBattleDecks = Object.freeze([
   },
   {
     "name": "学生アグロ",
-    "updatedOn": "2026-11-05",
+    "updatedOn": "2026-12-02",
     "counts": {
-      "aggro_student": 3,
+      "aggro_student": 2,
       "aggro_king": 3,
-      "aggro_queen": 3,
-      "trpg_member": 1,
-      "student_comedy": 2,
-      "cursed_students": 3,
-      "aggro_army": 2,
-      "king_ghidorah_bed": 3,
-      "fire_touch": 3,
-      "scared_me": 1,
-      "furious_comeback": 1,
-      "alpha": 3,
-      "aggro_dome": 3,
       "aggro_princess": 3,
+      "aggro_queen": 3,
+      "trpg_member": 3,
+      "cursed_students": 3,
+      "aggro_boss": 3,
+      "student_comedy": 2,
+      "alpha": 3,
+      "aggro_army": 3,
       "aggro_walk": 3,
-      "suffix_sugi": 2,
-      "yakitori_harassment": 1
+      "yakitori_harassment": 1,
+      "onigiri_draw": 2,
+      "king_ghidorah_bed": 3,
+      "aggro_dome": 3
     }
   },
   {
@@ -477,23 +470,23 @@ window.ChibattleAiBattleDecks = Object.freeze([
   },
   {
     "name": "ワンパン記",
-    "updatedOn": "2026-11-06",
+    "updatedOn": "2026-12-02",
     "counts": {
-      "aggro_army": 3,
-      "king_ghidorah_bed": 3,
-      "environment_setup": 3,
-      "onigiri_draw": 3,
-      "thin_item": 3,
-      "deck_without": 3,
-      "ikemasu": 3,
-      "peaceful_mind": 3,
-      "sage_legacy": 3,
-      "dont_worry": 3,
-      "alpha": 3,
-      "shogi_duel_field": 3,
       "wonton_ki": 3,
       "female_highball": 3,
-      "male_highball": 3
+      "male_highball": 3,
+      "footkiri": 3,
+      "shukii": 2,
+      "tojirika": 2,
+      "alpha": 3,
+      "aggro_army": 3,
+      "king_ghidorah_bed": 3,
+      "sage_legacy": 3,
+      "dont_worry": 2,
+      "scared_me": 2,
+      "shogi_duel_field": 2,
+      "onigiri_draw": 3,
+      "amphisbaena_sofa": 3
     }
   },
   {
@@ -792,13 +785,13 @@ window.ChibattleAiBattleDecks = Object.freeze([
   },
   {
     "name": "単位クリエイター",
-    "updatedOn": "2026-11-07",
+    "updatedOn": "2026-12-02",
     "counts": {
-      "aggro_queen": 2,
+      "aggro_queen": 1,
       "king_ghidorah_bed": 3,
       "onigiri_draw": 3,
       "alpha": 3,
-      "classroom": 2,
+      "classroom": 1,
       "sports_spectator_student": 3,
       "short_sleeve_student": 3,
       "pinige": 3,
@@ -808,7 +801,8 @@ window.ChibattleAiBattleDecks = Object.freeze([
       "group_sniper": 3,
       "could_not_escape_student": 3,
       "ittan": 1,
-      "secretly_mocked_student": 2
+      "secretly_mocked_student": 2,
+      "tojirika": 2
     }
   },
   {
@@ -935,7 +929,7 @@ window.ChibattleAiBattleDecks = Object.freeze([
   },
   {
     "name": "新生ヴァンパイア",
-    "updatedOn": "2026-11-07",
+    "updatedOn": "2026-12-02",
     "counts": {
       "aggro_queen": 2,
       "tissue_distributor": 2,
@@ -944,7 +938,7 @@ window.ChibattleAiBattleDecks = Object.freeze([
       "obon_mac": 1,
       "king_ghidorah_bed": 3,
       "environment_setup": 3,
-      "onigiri_draw": 3,
+      "onigiri_draw": 2,
       "illegal_cafeteria": 2,
       "iv_pack": 2,
       "green_curry": 2,
@@ -952,28 +946,30 @@ window.ChibattleAiBattleDecks = Object.freeze([
       "cafeteria": 3,
       "hearty_grandma": 3,
       "window_eater": 2,
-      "jobs_woody": 3
+      "jobs_woody": 2,
+      "tojirika": 2
     }
   },
   {
     "name": "爆発しちゃうー",
-    "updatedOn": "2026-11-07",
+    "updatedOn": "2026-12-02",
     "counts": {
       "aggro_king": 3,
       "aggro_queen": 3,
       "trpg_member": 3,
-      "infight_shogi": 1,
       "aggro_army": 3,
       "king_ghidorah_bed": 3,
-      "chigauyo": 2,
+      "chigauyo": 1,
       "alpha": 3,
       "efficient_experiment_method": 2,
       "rear_queen": 3,
-      "private_teacher": 3,
+      "private_teacher": 2,
       "tomoyo_mou": 3,
       "past_campus": 3,
-      "chugidesu": 3,
-      "onigiri_draw": 2
+      "chugidesu": 2,
+      "onigiri_draw": 2,
+      "yohabari": 2,
+      "single_cell": 2
     }
   },
   {
@@ -1049,6 +1045,68 @@ window.ChibattleAiBattleDecks = Object.freeze([
       "green_curry": 3,
       "alpha": 3,
       "cafeteria": 3
+    }
+  },
+  {
+    "name": "点数ヴァンパイア",
+    "updatedOn": "2026-12-02",
+    "counts": {
+      "aggro_queen": 3,
+      "short_sleeve_student": 3,
+      "sports_spectator_student": 3,
+      "lucky_man": 3,
+      "group_sniper": 3,
+      "gecko_carrier_student": 3,
+      "could_not_escape_student": 2,
+      "fifty_ninth_paia": 3,
+      "alpha": 3,
+      "iv_pack": 2,
+      "tojirika": 3,
+      "pinige": 3,
+      "king_ghidorah_bed": 3,
+      "cafeteria": 3
+    }
+  },
+  {
+    "name": "提出U太・万豚記",
+    "updatedOn": "2026-12-02",
+    "counts": {
+      "aggro_king": 3,
+      "yuta": 3,
+      "aggro_queen": 2,
+      "dark_yuta": 3,
+      "king_ghidorah_bed": 3,
+      "environment_setup": 2,
+      "deck_without": 3,
+      "alpha": 3,
+      "wonton_ki": 3,
+      "female_highball": 3,
+      "male_highball": 3,
+      "habayose": 3,
+      "footkiri": 3,
+      "shukii": 3
+    }
+  },
+  {
+    "name": "参勤交代",
+    "updatedOn": "2026-12-02",
+    "counts": {
+      "pa_student_pa": 3,
+      "aggro_queen": 3,
+      "variable_student": 2,
+      "aki_helper": 2,
+      "trpg_member": 3,
+      "mini_test_star": 3,
+      "dream_park_student": 3,
+      "sudoku_queen": 3,
+      "alpha": 3,
+      "red_ideology": 1,
+      "contrarian_portal": 1,
+      "bakadekai_laziness": 2,
+      "onigiri_draw": 3,
+      "king_ghidorah_bed": 3,
+      "are_moshikashite": 2,
+      "physical_sky": 3
     }
   }
 ].map(deck => Object.freeze({ ...deck, counts: Object.freeze(deck.counts) })));

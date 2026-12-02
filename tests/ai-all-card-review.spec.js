@@ -119,7 +119,7 @@ test('環境は双方への利益を比較し、遅刻の解消・回復の損�
   expect(result.useful).toBeGreaterThan(0);expect(result.useless).toBe(0);
 });
 
-for(const side of ['player','opponent'])test(`${side}: 生成・手札破壊の新しいAI実行先は実際に効果を解決する`,async({page})=>{
+for(const side of ['player','opponent'])test(`${side}: 現行のU太サーチと負荷付与をAIの実行先で解決する`,async({page})=>{
   const result=await page.evaluate(side=>{
     state.currentSide=side;const p=state.players[side],enemy=state.players[oppositeSide(side)];
     p.deck=[createCardFromBase('yuta',side)];const generate=createCardFromBase('think_so',side);p.hand=[generate];
@@ -128,7 +128,8 @@ for(const side of ['player','opponent'])test(`${side}: 生成・手札破壊の�
     const discard=createCardFromBase('philosophy_cheating',side);p.hand.push(discard);
     enemy.hand=['ruler','seriously_hit','suspicious_document'].map(id=>createCardFromBase(id,oppositeSide(side)));
     const plan=planAiUtilityItem(side,discard),used=useAiUtilityItem(side,discard,plan);
-    return {generated,yutas,used,remaining:enemy.hand.map(c=>c.baseId),trash:enemy.trash.map(c=>c.baseId).sort()};
+    return {generated,yutas,used,remaining:enemy.hand.map(c=>c.baseId),trash:enemy.trash.map(c=>c.baseId).sort(),
+      loaded:enemy.hand.filter(c=>c.handLoadLevel>0).map(c=>c.baseId)};
   },side);
-  expect(result).toEqual({generated:true,yutas:[2,2],used:true,remaining:['suspicious_document'],trash:['ruler','seriously_hit']});
+  expect(result).toEqual({generated:true,yutas:[2],used:true,remaining:['ruler','seriously_hit','suspicious_document'],trash:[],loaded:['seriously_hit']});
 });
