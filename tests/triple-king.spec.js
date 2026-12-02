@@ -23,7 +23,9 @@ for (const width of [1440, 390]) {
     await page.locator("#cardTestStartButton").click();
     await waitForBoard(page);
     const king = page.locator('.hand-card[data-base-id="triple_king"]');
-    await expect(king.locator(".card-art-panel")).toHaveCSS("background-image", /triple-king-rust\.jpg/);
+    await expect(king.locator(".card-art-panel")).not.toHaveCSS("background-image", /triple-king-rust\.jpg/);
+    await expect(king.locator(".card-art-name")).toBeVisible();
+    await expect(king.locator(".card-art-panel")).toHaveCSS("box-shadow", /rgba\(131, 82, 53/);
     await king.click();
     const preview = page.locator("#battleCardPreview");
     await expect(preview.locator(".battle-card-preview-rules strong em")).toHaveText("キング");
@@ -36,21 +38,47 @@ for (const width of [1440, 390]) {
     await expect(page.locator("#threeGesturesConfirmButton")).toBeDisabled();
     for (const card of await choice.all()) await card.click();
     await page.locator("#threeGesturesConfirmButton").click();
+    const fusion = page.locator(".fusion-visual");
+    await expect(fusion.locator(".triple-king:not(.crowned) .card-art-panel")).toHaveCSS("background-image", /triple-king-rust\.jpg/);
+    await expect(fusion.locator(".triple-king.crowned .card-art-panel")).toHaveCSS("background-image", /triple-king-crown\.jpg/);
     await waitForBoard(page);
     await expect(king).toHaveClass(/crowned/);
-    await expect(king.locator(".card-art-panel")).toHaveCSS("background-image", /triple-king-crown\.jpg/);
+    await expect(king.locator(".card-art-panel")).not.toHaveCSS("background-image", /triple-king-crown\.jpg/);
+    await expect(king.locator(".card-art-name")).toBeVisible();
+    await expect(king.locator(".card-art-panel")).toHaveCSS("box-shadow", /rgba\(199, 152, 74/);
     await king.click();
     await expect(preview.locator(".triple-king-detail")).toContainText("戦意6／攻撃力6／体力9/9");
     await expect(preview.locator(".battle-card-preview-rules")).toContainText("[超キング]");
+    await expect(preview.locator(".battle-card-preview-rules")).toContainText("[陽気]");
     await page.locator('#playerSeatGrid .slot[data-index="4"]').click();
     const reveal = page.locator("#playRevealOverlay.royal-reveal-active");
     await expect(reveal).toBeVisible();
+    await expect(reveal.locator(".card-art-panel")).toHaveCSS("background-image", /triple-king-crown\.jpg/);
     await expect(reveal.locator(".royal-crown-caption")).toHaveText("超キング");
     await expect(reveal.locator(".royal-crown-caption")).toHaveCSS("opacity", "1");
+    const frame = await reveal.evaluate(overlay => {
+      const board = overlay.getBoundingClientRect();
+      const card = overlay.querySelector(".card-scale-stage").getBoundingClientRect();
+      const title = overlay.querySelector(".royal-crown-caption").getBoundingClientRect();
+      return {
+        offsetX: Math.abs(card.x + card.width / 2 - (board.x + board.width / 2)),
+        offsetY: Math.abs(card.y + card.height / 2 - (board.y + board.height / 2)),
+        titleGap: title.top - card.bottom,
+        titleFits: title.bottom <= board.bottom && title.left >= board.left && title.right <= board.right
+      };
+    });
+    expect(frame.offsetX).toBeLessThan(1.5);
+    expect(frame.offsetY).toBeLessThan(1.5);
+    expect(frame.titleGap).toBeGreaterThan(5);
+    expect(frame.titleFits).toBe(true);
     await page.screenshot({ path: testInfo.outputPath("coronation.png") });
     await waitForBoard(page);
     await expect(reveal).toHaveCount(0);
-    await expect(page.locator('#playerSeatGrid .board-card.crowned[data-index="4"]')).toBeVisible();
+    const placedKing = page.locator('#playerSeatGrid .board-card.crowned[data-index="4"]');
+    await expect(placedKing.locator(".field-card-art-name")).toHaveText("キングキングキング");
+    await expect(placedKing.locator(".field-card-art-name")).not.toHaveCSS("background-image", /triple-king-crown\.jpg/);
+    expect(await placedKing.locator(".field-card-art-name").evaluate(name =>
+      name.scrollHeight <= name.clientHeight && name.scrollWidth <= name.clientWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath("crowned-board.png") });
     expect(await page.evaluate(() => [1, 3, 4, 5].map(i => {
       const c = state.players.player.board.seats[i];
@@ -67,6 +95,30 @@ for (const width of [1440, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("動きを減らす設定では狭い画面でも戴冠を静止表示し、出席を完了する", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(url);
+  await page.evaluate(() => {
+    startCardTest("triple_king");
+    state.training.skipAnimations = true;
+    const [king, ...materials] = state.players.player.hand;
+    fuseAnyHandCards("player", king.instanceId, materials.slice(0, 3).map(card => card.instanceId));
+  });
+  await waitForBoard(page);
+  await page.evaluate(() => {
+    state.training.skipAnimations = false;
+    playCard(state.players.player.hand[0].instanceId, "seat", "player", 4);
+  });
+  const reveal = page.locator("#playRevealOverlay.royal-reveal-active");
+  await expect(reveal).toBeVisible();
+  await expect(reveal.locator(".play-reveal-card")).toHaveCSS("animation-name", "none");
+  expect(await reveal.locator(".royal-crown-caption").evaluate(title =>
+    title.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+  await waitForBoard(page);
+  await expect(page.locator('#playerSeatGrid .board-card.crowned[data-index="4"]')).toBeVisible();
+});
 
 test("登録と本文、素材・戦意・ターンごとの制限、校外での分解を確認", async ({ page }) => {
   await page.goto(url);
@@ -89,6 +141,7 @@ test("登録と本文、素材・戦意・ターンごとの制限、校外で�
     const placed = placeCardFromHand("player", king.instanceId, "seat", "player", 4, false);
     const kingOnBoard = player.board.seats[4];
     const immediateAttack = canAttackSilently(kingOnBoard);
+    const immediateFace = canSelectedAttackerTargetLife("opponent", { attacker: kingOnBoard, ignoreAttention: true });
     const ally = player.board.seats[3];
     const target = state.players.opponent.board.seats[3];
     const counter = [aiAttackCounterDamage(ally, target), findTripleKingProtector(player.board.seats[1], 2)];
@@ -98,14 +151,14 @@ test("登録と本文、素材・戦意・ターンごとの制限、校外で�
     const nextTurn = aiAttackCounterDamage(ally, target);
     destroyBoardCard({ owner: "player", zone: "seat", index: 4 });
     return {
-      rules, invalid, fused, affordableAtFive, placed, counter, afterUse, nextTurn, immediateAttack,
+      rules, invalid, fused, affordableAtFive, placed, counter, afterUse, nextTurn, immediateAttack, immediateFace,
       trash: player.trash.map(c => [c.baseId, c.cost]),
       catalogNeighbors: getDeckEditorIds("").slice(getDeckEditorIds("").indexOf("triple_king") - 1).slice(0, 3)
     };
   });
   expect(result).toEqual({
     rules: original, invalid: [false, false, false], fused: true, affordableAtFive: false, placed: true,
-    counter: [0, null], afterUse: 2, nextTurn: 0, immediateAttack: false,
+    counter: [0, null], afterUse: 2, nextTurn: 0, immediateAttack: true, immediateFace: false,
     trash: [["aggro_king", 1], ["aggro_king", 1], ["aggro_king", 1], ["triple_king", 3]],
     catalogNeighbors: ["dream_park_student", "triple_king", "ta_squad"]
   });

@@ -97,6 +97,11 @@ test("ゲストの融合・金の冠・出席・肩代わりがホストと観�
     for (const page of [host, guest, spectator]) {
       await expect(page.locator(".board-card.triple-king.crowned")).toBeVisible();
       await expect.poll(() => page.evaluate(() => battlePresentationBusy())).toBe(false);
+      const side = page === guest ? "player" : "opponent";
+      expect(await page.evaluate(owner => {
+        const king = state.players[owner].board.seats[4];
+        return [canAttackSilently(king), canSelectedAttackerTargetLife(oppositeSide(owner), { attacker: king, ignoreAttention: true })];
+      }, side)).toEqual([true, false]);
     }
     await guest.locator('#playerSeatGrid .board-card[data-index="3"]').click();
     await guest.locator('#opponentSeatGrid .board-card[data-index="3"]').click();

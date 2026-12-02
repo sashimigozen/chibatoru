@@ -1,27 +1,41 @@
 .triple-king {
   --king-crown: url("./assets/triple-king-rust.jpg");
-  --king-metal: #765445;
+  --king-metal: #7d6659;
+  --king-edge-wear: #83523545;
 }
 
 .triple-king.crowned {
   --king-crown: url("./assets/triple-king-crown.jpg");
-  --king-metal: #d69c32;
+  --king-metal: #a18554;
+  --king-edge-wear: #c7984a38;
 }
 
-.card.triple-king .card-face .card-art-panel,
+.card.triple-king:has(> .card-scale-stage) > .card-scale-stage {
+  border-color: var(--king-metal) !important;
+}
+
+.card.triple-king .card-face .card-art-panel {
+  box-shadow: inset 6px 0 9px var(--king-edge-wear), inset -4px -3px 7px var(--king-edge-wear);
+}
+
 .battle-screen .field-card.board-card.triple-king .field-card-art-name {
+  inset: 10px 4px 21px !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 1px !important;
+  font-size: 9px !important;
+  box-shadow: inset 2px 0 4px var(--king-edge-wear), inset -2px -2px 5px var(--king-edge-wear);
+}
+
+.fusion-visual .card.triple-king .card-face .card-art-panel,
+.royal-reveal-active .card.triple-king .card-face .card-art-panel {
   background: #272329 var(--king-crown) center / cover no-repeat !important;
   border-color: var(--king-metal) !important;
 }
 
-.card.triple-king .card-art-name {
+.fusion-visual .card.triple-king .card-art-name,
+.royal-reveal-active .card.triple-king .card-art-name {
   visibility: hidden;
-}
-
-.battle-screen .field-card.board-card.triple-king .field-card-art-name {
-  inset: 6px 4px 4px !important;
-  color: transparent !important;
-  text-shadow: none !important;
 }
 
 .card.triple-king .card-header .card-name {
@@ -30,14 +44,12 @@
 
 .card.triple-king:has(> .card-scale-stage) .card-stat:is(.stat-cost, .stat-attack, .stat-hp) {
   min-width: 68px !important;
-  border-radius: 12px !important;
   font-size: 20px !important;
   white-space: nowrap;
 }
 
 .battle-screen .player-hand .hand-card.triple-king .hand-card-stats .card-stat {
   font-size: 29px !important;
-  border-radius: 22px !important;
 }
 
 .battle-screen .field-card.board-card.triple-king .field-stat:is(.cost, .attack, .hp) {
@@ -45,11 +57,6 @@
   padding-inline: 2px !important;
   font-size: 7px !important;
   white-space: nowrap;
-}
-
-.triple-king.crowned .card-art-panel,
-.battle-screen .field-card.triple-king.crowned .field-card-art-name {
-  box-shadow: inset 0 0 12px #ffe39c65, 0 0 8px #ffcb4660 !important;
 }
 
 .triple-king-detail {
@@ -61,6 +68,8 @@
 }
 
 .play-reveal-overlay.royal-reveal-active {
+  --royal-duration: 1450ms;
+  z-index: 1430;
   isolation: isolate;
 }
 
@@ -70,61 +79,132 @@
   position: absolute;
   pointer-events: none;
   z-index: -1;
-  animation: royal-light 1.45s ease-out both;
 }
 
 .royal-reveal-active::before {
   inset: 0;
   background:
-    radial-gradient(ellipse at center, #ffd27183 0, #2c1626a8 40%, transparent 75%),
-    linear-gradient(90deg, #341021d0, transparent 28% 72%, #341021d0);
+    radial-gradient(ellipse at 50% 46%, #ffc97c85, #64293545 35%, #110915e8 83%),
+    repeating-linear-gradient(97deg, #361022 0%, #622439 7%, #2d101e 14%);
+  animation: royal-hall var(--royal-duration) ease-out both;
 }
 
 .royal-reveal-active::after {
   inset: 50% auto auto 50%;
-  width: min(65vw, 48vh, 440px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%) rotate(45deg);
-  border: 4px double #ffe3a6;
-  box-shadow: 0 0 24px #ffae40, inset 0 0 24px #ffae40;
+  width: min(100vw, 105dvh, 780px);
+  aspect-ratio: 11 / 9;
+  background: url("./assets/triple-king-insignia.svg") center / contain no-repeat;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 7px #e19b4a9c);
+  animation: royal-seal var(--royal-duration) ease-out both;
+}
+
+.royal-reveal-active .play-reveal-card {
+  width: min(240px, 57vw, calc((100dvh - 108px) * .65625));
+  aspect-ratio: 21 / 32;
+  filter: drop-shadow(0 8px 24px #0e050ceb) drop-shadow(0 0 18px #f6bc6775);
+}
+
+.royal-reveal-active .play-reveal-card > .card.triple-king {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+.royal-reveal-active .card.triple-king:has(> .card-scale-stage) > .card-scale-stage {
+  border-color: #f9dc96 !important;
+  background: #7a4b2a !important;
+}
+
+.royal-reveal-active .card.triple-king::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: 2;
+  border: 2px solid #ffe0a1;
+  border-radius: 8px;
+  background: linear-gradient(118deg, transparent 36%, #ffedb800 43%, #fff5c78c 49%, #fff2b624 54%, transparent 62%) -90% center / 240% 100% no-repeat;
+  box-shadow: inset 0 0 14px #ffd87d58, 0 0 12px #ffd17688;
+  animation: royal-gilding var(--royal-duration) ease-out both;
+}
+
+.royal-reveal-active .play-reveal-card.to-board {
+  animation: royal-card-arrival var(--royal-duration) ease both;
 }
 
 .royal-crown-caption {
   position: absolute;
-  inset: auto 0 4px;
-  padding-block: 5px;
-  color: #ffefbf;
-  background: #351325;
-  border-block: 1px solid #f8ce75;
+  inset: calc(100% + 12px) auto auto 50%;
+  width: min(76vw, 268px);
+  padding: 3px 14px;
+  background: linear-gradient(105deg, #9b602e, #fff2bb 22%, #b07737 52%, #ffdf8c 76%, #774522);
+  color: #fff0bf;
+  transform: translateX(-50%);
+  clip-path: polygon(0 50%, 9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%);
   text-align: center;
-  text-shadow: 0 1px 5px #7d4d10;
+  text-shadow: 0 2px 4px #180910;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
   font-weight: 800;
-  font-size: 17px;
-  animation: royal-light 1.45s ease-out both;
+  font-size: 24px;
+  animation: royal-title var(--royal-duration) ease-out both;
 }
 
-@keyframes royal-light {
-  0% { opacity: 0; }
-  18%, 61% { opacity: 1; }
-  100% { opacity: 0; }
+.royal-crown-caption > span {
+  display: block;
+  padding: 5px 8px 6px;
+  background: linear-gradient(180deg, #791e36, #2e0c1e);
+  clip-path: polygon(0 50%, 7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%);
+}
+
+@keyframes royal-hall {
+  0%, 100% { opacity: 0; }
+  17%, 69% { opacity: .96; }
+}
+
+@keyframes royal-seal {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.82); }
+  31%, 69% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+@keyframes royal-gilding {
+  0%, 19% { background-position: 115% center; }
+  54%, 100% { background-position: -85% center; }
+}
+
+@keyframes royal-title {
+  0%, 14%, 82%, 100% { opacity: 0; }
+  32%, 67% { opacity: 1; }
+}
+
+@keyframes royal-card-arrival {
+  0% { opacity: 0; transform: scale(.74); }
+  19% { opacity: 1; transform: scale(1.035); }
+  31%, 72% { opacity: 1; transform: scale(1); }
+  100% {
+    opacity: 0;
+    transform: translate(var(--play-target-x, 0px), var(--play-target-y, -16vh)) scale(.30);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .royal-reveal-active::before,
   .royal-reveal-active::after,
-  .royal-crown-caption {
-    animation: none;
-  }
-
+  .royal-crown-caption,
+  .royal-reveal-active .card.triple-king::after,
   .royal-reveal-active .play-reveal-card.to-board {
     animation: none;
   }
 }
 
 @media (max-width: 640px) {
+  .royal-crown-caption {
+    font-size: 20px;
+  }
+
   .battle-screen .player-hand .hand-card.triple-king .hand-card-stats .card-stat {
     min-width: 23px !important;
     font-size: 7px !important;
-    border-radius: 8px !important;
   }
 }

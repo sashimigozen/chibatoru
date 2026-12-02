@@ -1,3 +1,12 @@
+# Triple King Coronation and Shared Card Face — 2026-12-02
+
+- Compared the first and updated coronation and board frames at 390 × 844 in `/tmp/chibatoru-coronation-comparison.png`. The visible card now shares the viewport midpoint with the heraldic ornament, and the title has its own space below. Reviewed the 1440 × 900 capture as well.
+- The normal card face, board name, and action highlights match other students; only the copper or gold inner wear remains. The existing crown paintings appear during fusion and the presentation, with the new gold insignia and crimson backdrop reserved for attendance.
+- The original attendance duration and destination are unchanged. Reduced-motion mode shows a static coronation at 320 × 568. Confirmed the presentation exits, the seat is filled, and the full card name fits above its stats.
+- The fused form gains Cheerful and retains its other effects and stats. It can immediately attack an attendee, but it does not gain immediate access to the opposing player. Playwright passed 16 focused cases covering the visual states, exact rules, AI, and role-swapped WebSocket views.
+
+---
+
 # Triple King Coronation — 2026-12-02
 
 - Built-in ImageGen brief: the same centered three-point crown with a red jewel in two square panels, rusted iron on charcoal before fusion and polished gold in warm ceremonial light afterward, without text. The two card assets are `assets/triple-king-rust.jpg` and `assets/triple-king-crown.jpg`.
