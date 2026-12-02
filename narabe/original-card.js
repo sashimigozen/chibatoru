@@ -46,7 +46,7 @@
       const hasStats=!['item','environment'].includes(c.type);
       const attackBadge=hasStats?`<span class="card-stat stat-attack">${c.attack}</span>`:'';
       const hpBadge=hasStats?`<span class="card-stat stat-hp">${c.hp}</span>`:'';
-      const markup=window.ChibattleCardFace.render({nameHtml:escape(c.name),typeHtml:`<div class="card-type" title="${escape(label)}">${short}</div>`,costBadge,attackBadge,hpBadge});
+      const markup=window.ChibattleCardFace.render({baseId:c.baseId,nameHtml:escape(c.name),typeHtml:`<div class="card-type" title="${escape(label)}">${short}</div>`,costBadge,attackBadge,hpBadge});
       this.shadowRoot.adoptedStyleSheets=[sheet];
       this.shadowRoot.innerHTML=`<div class="card deck-window-card ${c.type}" data-base-id="${c.baseId}">${markup}</div>`;
       this.resize?.disconnect();

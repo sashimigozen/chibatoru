@@ -1,7 +1,14 @@
-/* The normal game's unchanged front-face markup, shared with isolated previews. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.ChibattleCardFace=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+/* The normal game's front-face markup and artwork, shared with isolated previews. */
+(function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.ChibattleCardFace=api;})(typeof globalThis!=='undefined'?globalThis:this,function(root){
   'use strict';
-  function render({nameHtml,typeHtml,costBadge='',attackBadge='',hpBadge='',defenseBadge='',mirrorSurface='',prismSurface='',privateCounter='',status=''}){
+  const artworkNames = Object.freeze({tojirika:'トジリカ',footkiri:'フットキリ',yohabari:'ヨハバリ'});
+  const defaultArtBase = root.document?.currentScript?.src
+    ? new URL('assets/cards/', root.document.currentScript.src).href : 'assets/cards/';
+  function artworkHtml(baseId, artBase=defaultArtBase){
+    if (!Object.hasOwn(artworkNames, baseId)) return '';
+    return `<img class="card-art-image" src="${artBase}${baseId}-symbol.png" alt="${artworkNames[baseId]}のシンボル" draggable="false">`;
+  }
+  function render({baseId,artBase,nameHtml,typeHtml,costBadge='',attackBadge='',hpBadge='',defenseBadge='',mirrorSurface='',prismSurface='',privateCounter='',status=''}){
     return `
           <div class="card-scale-stage">
             ${mirrorSurface}
@@ -13,7 +20,7 @@
                 ${typeHtml}
               </div>
               <div class="card-art-panel" aria-label="イラスト枠">
-                <div class="card-art-name">${nameHtml}</div>
+                <div class="card-art-name">${artworkHtml(baseId,artBase) || nameHtml}</div>
                 ${privateCounter}
                 ${status}
               </div>
