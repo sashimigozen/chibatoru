@@ -1,21 +1,24 @@
 .triple-king {
-  --king-crown: url("./assets/triple-king-rust.jpg");
-  --king-metal: #7d6659;
-  --king-edge-wear: #83523545;
+  --king-edge-wear: #83523571;
 }
 
 .triple-king.crowned {
-  --king-crown: url("./assets/triple-king-crown.jpg");
-  --king-metal: #a18554;
   --king-edge-wear: #c7984a38;
 }
 
-.card.triple-king:has(> .card-scale-stage) > .card-scale-stage {
-  border-color: var(--king-metal) !important;
+.card.hand-card.triple-king .card-face .card-art-panel {
+  box-shadow: inset 8px 0 11px var(--king-edge-wear), inset -6px -4px 8px var(--king-edge-wear);
 }
 
-.card.triple-king .card-face .card-art-panel {
-  box-shadow: inset 6px 0 9px var(--king-edge-wear), inset -4px -3px 7px var(--king-edge-wear);
+.card.hand-card.triple-king:not(.crowned) .card-face .card-art-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 0 16%, #8f3d235c, transparent 24%),
+    radial-gradient(ellipse at 4% 99%, #a95e3690, transparent 28%),
+    radial-gradient(ellipse at 100% 68%, #713a266d, transparent 19%);
 }
 
 .battle-screen .field-card.board-card.triple-king .field-card-art-name {
@@ -24,16 +27,13 @@
   height: auto !important;
   padding: 0 1px !important;
   font-size: 9px !important;
-  box-shadow: inset 2px 0 4px var(--king-edge-wear), inset -2px -2px 5px var(--king-edge-wear);
 }
 
-.fusion-visual .card.triple-king .card-face .card-art-panel,
 .royal-reveal-active .card.triple-king .card-face .card-art-panel {
-  background: #272329 var(--king-crown) center / cover no-repeat !important;
-  border-color: var(--king-metal) !important;
+  background: #272329 url("./assets/triple-king-crown.jpg") center / cover no-repeat !important;
+  border-color: #a18554 !important;
 }
 
-.fusion-visual .card.triple-king .card-art-name,
 .royal-reveal-active .card.triple-king .card-art-name {
   visibility: hidden;
 }
@@ -52,19 +52,59 @@
   font-size: 29px !important;
 }
 
-.battle-screen .field-card.board-card.triple-king .field-stat:is(.cost, .attack, .hp) {
-  min-width: 25px !important;
-  padding-inline: 2px !important;
-  font-size: 7px !important;
-  white-space: nowrap;
-}
-
 .triple-king-detail {
   margin-block: 6px;
   padding-inline-start: 8px;
   border-inline-start: 2px solid #d69c32;
   font-size: .85em;
   line-height: 1.5;
+}
+
+.royal-fusion .fusion-visual-card {
+  top: 50%;
+}
+
+.royal-fusion .fusion-visual-card > .card {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.royal-fusion .royal-fusion-anchor {
+  animation-name: royal-fusion-anchor;
+}
+
+.royal-fusion .fusion-visual-card:not(.fusion-result, .royal-fusion-anchor) {
+  animation-name: royal-fusion-gather;
+}
+
+.royal-fusion-crown {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  width: min(40vw, 156px, max(1px, calc(50dvh - 117px)));
+  aspect-ratio: 1;
+  object-fit: contain;
+  transform: translateX(-50%);
+  mask-image: radial-gradient(ellipse 53% 48%, #000 54%, transparent 100%);
+  animation: royal-fusion-crown 1500ms ease-out both;
+}
+
+@keyframes royal-fusion-anchor {
+  0%, 54% { opacity: 1; transform: none; }
+  65%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes royal-fusion-gather {
+  0%, 12% { opacity: 1; transform: translate(var(--fusion-x), var(--fusion-y)) scale(.72); }
+  54% { opacity: 1; transform: scale(.8); }
+  66%, 100% { opacity: 0; transform: scale(.7); }
+}
+
+@keyframes royal-fusion-crown {
+  0%, 52% { opacity: 0; transform: translate(-50%, 10px) scale(.86); }
+  67%, 84% { opacity: 1; transform: translateX(-50%) scale(1); }
+  97%, 100% { opacity: 0; transform: translateX(-50%) scale(1); }
 }
 
 .play-reveal-overlay.royal-reveal-active {
@@ -195,6 +235,10 @@
   .royal-reveal-active .card.triple-king::after,
   .royal-reveal-active .play-reveal-card.to-board {
     animation: none;
+  }
+
+  .royal-fusion-crown {
+    animation-name: royal-title;
   }
 }
 

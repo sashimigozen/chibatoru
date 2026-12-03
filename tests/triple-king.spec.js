@@ -38,9 +38,27 @@ for (const width of [1440, 390]) {
     await expect(page.locator("#threeGesturesConfirmButton")).toBeDisabled();
     for (const card of await choice.all()) await card.click();
     await page.locator("#threeGesturesConfirmButton").click();
-    const fusion = page.locator(".fusion-visual");
-    await expect(fusion.locator(".triple-king:not(.crowned) .card-art-panel")).toHaveCSS("background-image", /triple-king-rust\.jpg/);
-    await expect(fusion.locator(".triple-king.crowned .card-art-panel")).toHaveCSS("background-image", /triple-king-crown\.jpg/);
+    const fusion = page.locator(".royal-fusion");
+    const centerCard = fusion.locator(".royal-fusion-anchor");
+    await expect(centerCard.locator(".card-art-name")).toBeVisible();
+    await expect(fusion.locator(".fusion-visual-card:not(.royal-fusion-anchor, .fusion-result) .card-name"))
+      .toHaveText(["アグロキング", "アグロキング", "アグロキング"]);
+    expect(await centerCard.evaluate(card => {
+      const r = card.getBoundingClientRect();
+      return Math.abs(r.x + r.width / 2 - innerWidth / 2) + Math.abs(r.y + r.height / 2 - innerHeight / 2);
+    })).toBeLessThan(1.5);
+    const crown = fusion.locator(".royal-fusion-crown");
+    await expect.poll(() => crown.evaluate(image => Number(getComputedStyle(image).opacity)),
+      { intervals: [25, 40, 65] }).toBeGreaterThan(.95);
+    expect(await crown.evaluate(image => {
+      const picture = image.getBoundingClientRect();
+      const card = image.parentElement.querySelector(".card-scale-stage").getBoundingClientRect();
+      return image.naturalWidth > 0 && picture.top >= 0 && picture.bottom < card.top
+        && Math.abs(picture.x + picture.width / 2 - card.x - card.width / 2) < 1.5;
+    })).toBe(true);
+    await expect(fusion.locator(".fusion-result .card-art-name")).toBeVisible();
+    await expect(fusion.locator(".fusion-result .card-art-panel")).not.toHaveCSS("background-image", /triple-king-crown\.jpg/);
+    await page.screenshot({ path: testInfo.outputPath("fusion-crown.png") });
     await waitForBoard(page);
     await expect(king).toHaveClass(/crowned/);
     await expect(king.locator(".card-art-panel")).not.toHaveCSS("background-image", /triple-king-crown\.jpg/);
@@ -77,6 +95,11 @@ for (const width of [1440, 390]) {
     const placedKing = page.locator('#playerSeatGrid .board-card.crowned[data-index="4"]');
     await expect(placedKing.locator(".field-card-art-name")).toHaveText("キングキングキング");
     await expect(placedKing.locator(".field-card-art-name")).not.toHaveCSS("background-image", /triple-king-crown\.jpg/);
+    await expect(placedKing.locator(".field-stat.attack")).toHaveText("6");
+    await expect(placedKing.locator(".field-stat.hp")).toHaveText("9");
+    const studentBadgeSize = await page.locator('#playerSeatGrid .board-card[data-index="3"] .field-stat.hp')
+      .evaluate(badge => getComputedStyle(badge).fontSize);
+    await expect(placedKing.locator(".field-stat.hp")).toHaveCSS("font-size", studentBadgeSize);
     expect(await placedKing.locator(".field-card-art-name").evaluate(name =>
       name.scrollHeight <= name.clientHeight && name.scrollWidth <= name.clientWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath("crowned-board.png") });
@@ -92,9 +115,25 @@ for (const width of [1440, 390]) {
       await waitForBoard(page);
     }
     expect(await page.evaluate(() => [3, 4, 5].map(i => state.players.player.board.seats[i].currentHp))).toEqual([4, 7, 2]);
+    await expect(placedKing.locator(".field-stat.hp")).toHaveText("7");
     expect(errors).toEqual([]);
   });
 }
+
+test("融合していないキングも手札ではキング、盤面では3/3と表示する", async ({ page }) => {
+  await page.goto(url);
+  await page.evaluate(() => startCardTest("triple_king"));
+  await waitForBoard(page);
+  const hand = page.locator('.hand-card[data-base-id="triple_king"]');
+  await expect(hand.locator(".card-effect-panel .stat-attack")).toHaveText("キング");
+  await expect(hand.locator(".card-effect-panel .stat-hp")).toHaveText("キング");
+  await hand.click();
+  await page.locator('#playerSeatGrid .slot[data-index="4"]').click();
+  await waitForBoard(page);
+  const king = page.locator('#playerSeatGrid .board-card.triple-king:not(.crowned)[data-index="4"]');
+  await expect(king.locator(".field-stat.attack")).toHaveText("3");
+  await expect(king.locator(".field-stat.hp")).toHaveText("3");
+});
 
 test("動きを減らす設定では狭い画面でも戴冠を静止表示し、出席を完了する", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });

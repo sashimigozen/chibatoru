@@ -88,6 +88,8 @@ test("ゲストの融合・金の冠・出席・肩代わりがホストと観�
     await expect(materials).toHaveCount(3);
     for (const card of await materials.all()) await card.click();
     await guest.locator("#threeGesturesConfirmButton").click();
+    await Promise.all([host, guest, spectator].map(page =>
+      expect(page.locator(".royal-fusion .royal-fusion-crown")).toHaveCount(1)));
     await expect(guest.locator(".hand-card.triple-king")).toHaveClass(/crowned/);
     await expect.poll(() => guest.evaluate(() => battlePresentationBusy())).toBe(false);
     await guest.locator(".hand-card.triple-king").click();
@@ -95,7 +97,9 @@ test("ゲストの融合・金の冠・出席・肩代わりがホストと観�
     await Promise.all([host, guest, spectator].map(page =>
       expect(page.locator("#playRevealOverlay.royal-reveal-active")).toBeVisible()));
     for (const page of [host, guest, spectator]) {
-      await expect(page.locator(".board-card.triple-king.crowned")).toBeVisible();
+      const crowned = page.locator(".board-card.triple-king.crowned");
+      await expect(crowned.locator(".field-stat.attack")).toHaveText("6");
+      await expect(crowned.locator(".field-stat.hp")).toHaveText("9");
       await expect.poll(() => page.evaluate(() => battlePresentationBusy())).toBe(false);
       const side = page === guest ? "player" : "opponent";
       expect(await page.evaluate(owner => {
@@ -111,6 +115,7 @@ test("ゲストの融合・金の冠・出席・肩代わりがホストと観�
         const player = state.players[owner];
         return [player.will, player.board.seats[3]?.currentHp, player.board.seats[4]?.currentHp, player.board.seats[4]?.handFusionStored?.length];
       }, side)).toEqual([2, 4, 7, 3]);
+      await expect(page.locator(".board-card.triple-king.crowned .field-stat.hp")).toHaveText("7");
     }
     expect(errors).toEqual([]);
   } finally {
