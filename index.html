@@ -20505,7 +20505,7 @@
 
     const UPDATE_READ_STORAGE_KEY = "chibattle-read-updates-v3";
     const UPDATE_HISTORY = [
-      {"version": "ver.0.47.1", "versioning": "semver", "date": "2026年12月3日", "summary": "使用前のカード選択をキャンセルできるようにしました。", "changes": [{"category": "表示・操作改善", "title": "融合・使用前の選択のキャンセル", "after": "融合・出席・持ち物の使用前の選択で、選択範囲の外を押すと取り消せるように統一しました。出席・使用後の効果処理や、非公開のカードを確認済みの選択は対象外です。PC・スマートフォンで、対象の選択・確定を妨げず、手札・戦意を維持して再操作できることを確認するテストを更新しました。カードの能力値・本文・効果内容は変更していません。"}]},
+      {"version": "ver.0.47.1", "versioning": "semver", "date": "2026年12月3日", "summary": "使用前の選択のキャンセル、対戦ログ、AIの環境カードの判断を改善しました。", "changes": [{"category": "表示・操作改善", "title": "融合・使用前の選択のキャンセル", "after": "融合・出席・持ち物の使用前の選択で、選択範囲の外を押すと取り消せるように統一しました。出席・使用後の効果処理や、非公開のカードを確認済みの選択は対象外です。PC・スマートフォンで、対象の選択・確定を妨げず、手札・戦意を維持して再操作できることを確認するテストを更新しました。カードの能力値・本文・効果内容は変更していません。"}, {"category": "表示・操作改善", "title": "対戦ログの操作案内", "after": "出席・攻撃・指名・持ち物の使用など、実行できなかった操作の案内を対戦ログに記録しないようにしました。実際の行動・効果・ダメージの記録と、操作の可否は維持しています。"}, {"category": "不具合修正", "title": "同名の環境カードとAIの判断", "after": "AIが配置できない同名の環境カードを繰り返し使おうとする問題を修正しました。継続効果が無効な間も同名の上書きを禁止します。同名でも上書きできるカードの例外は維持しています。双方のAIの候補選びと、拒否した操作で手札・戦意・ログが変わらないことを確認するテストを追加しました。カードの能力値・本文・効果内容は変更していません。"}]},
       {"version": "ver.0.47.0", "versioning": "semver", "date": "2026年12月2日", "summary": "新カード「キングキングキング」を追加し、山梨最低賃金2円、AIの判断、万豚記の効果確認を更新しました。", "changes": [{"category": "新カード", "title": "キングキングキング", "after": "キングキングキング／学生／共通カード／戦意キング／攻撃力キング／体力キング\n[キング]\n(キング)「***キング***」キング一キングをキングしてキングする。このキングにキングする。キング、これは[超キング]を持つ。\n\n手札の「アグロキング」3枚をこのカードに融合できる。\n対戦時の戦意・攻撃力・体力は順に3・3・3です。融合後も名前は変わらず、対戦時の戦意・攻撃力・体力は6・6・9になります。\n[超キング]\n[陽気]\nこのカードを手札から出席させたとき、同じ行にいる他の自分の学生すべての攻撃力を+2、体力を+2する。その後、それらの体力を全回復する。\n自分のターンに1回、同じ行にいる他の自分の学生が攻撃で受ける反撃ダメージを、代わりにこのカードが受ける。"},{"category": "カード調整", "title": "山梨最低賃金2円", "before": "山梨最低賃金2円／持ち物／共通カード／戦意3／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。", "after": "山梨最低賃金2円／持ち物／共通カード／戦意4／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引けない。", "beforeHighlights": ["戦意3", "次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。"], "afterHighlights": ["戦意4", "次の自分のターン開始時まで、お互いはデッキからカードを引けない。"]},{"category": "カード調整", "title": "キングキングキング（融合後）", "before": "キングキングキング（融合後）／学生／共通カード／戦意キング／攻撃力キング／体力キング\n[超キング]\nこのカードを手札から出席させたとき、同じ行にいる他の自分の学生すべての攻撃力を+2、体力を+2する。その後、それらの体力を全回復する。\n自分のターンに1回、同じ行にいる他の自分の学生が攻撃で受ける反撃ダメージを、代わりにこのカードが受ける。", "after": "キングキングキング（融合後）／学生／共通カード／戦意キング／攻撃力キング／体力キング\n[超キング]\n[陽気]\nこのカードを手札から出席させたとき、同じ行にいる他の自分の学生すべての攻撃力を+2、体力を+2する。その後、それらの体力を全回復する。\n自分のターンに1回、同じ行にいる他の自分の学生が攻撃で受ける反撃ダメージを、代わりにこのカードが受ける。", "afterHighlights": ["[陽気]"]},{"category": "システム", "title": "ドロー禁止中の手札への追加", "after": "「引く」と書かれた通常ドロー・サーチは引き続き禁止し、候補を見て選ぶ「手札に加える」は使えるようにしました。双方の操作・AI・継続効果の表示を揃え、カードテストと動作確認を整備しました。"},{"category": "システム", "title": "キングキングキングのカードテスト", "after": "アグロキング3枚の融合、同じ行の強化と全回復、反撃の肩代わりに加え、融合後の陽気を試せるようにしました。出席したターンは出席者に攻撃でき、相手本体には攻撃できないことを確認しました。戦意・攻撃力・体力は変更していません。"},{"category": "表示・操作改善", "title": "万豚記の効果確認", "after": "ターン終了時にカードと効果説明を表示し、「使う」「使わない」を選べるようにしました。「使う」を選ぶと、校外エリアへ送る手札を選べます。講義室を確認するボタンは、既存の選択画面と同じ目のアイコンに統一しました。講義室を確認して選択へ戻ることもできます。オンライン双方の操作と観戦、選択中の同期、画面切り替えを確認するテストを追加・更新しました。カードの能力値・本文・効果内容・処理順は変更していません。"},{"category": "表示・操作改善", "title": "キングキングキングのカード枠と戴冠演出", "after": "手札・講義室・カード一覧は他の学生と同じデザインに揃え、融合前は枠のくすみ、融合後は金の縁で見分けられるようにしました。王冠の絵は融合・出席の演出に使います。出席演出ではカードを画面中央に揃え、深紅の幕、金の紋章と金縁の光を追加しました。PC・スマートフォンでの中央位置と余白、動きを減らす設定でも出席が完了することを確認しました。"},{"category": "表示・操作改善", "title": "4枚のシンボルイラスト", "after": "トジリカ・フットキリ・ヨハバリ・ハバヨセ!のイラスト欄に、それぞれのシンボルを追加しました。手札・カード詳細・デッキ表示で共通の絵を表示します。画像の読み込みと既存カードの表示を確認しました。カードの能力値・本文・効果内容は変更していません。"},{"category": "不具合修正", "title": "AIの手札・効果選択", "after": "手札を校外エリアへ送るとき、提出で発動する効果と、使用後に残る戦意を考慮するようにしました。ドロー禁止中のピニゲは、発動できないサーチより除去や戦意回復を優先します。カードの能力値や効果内容は変更せず、双方のAIで動作を確認しました。"}]},
       {"version": "ver.0.46.4", "versioning": "semver", "date": "2026年12月1日", "summary": "対戦終了時の演出順と万豚記を調整し、トークンの分解・再利用のルールを変更しました。", "changes": [{"category": "カード調整", "title": "万豚記", "before": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。このカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。", "after": "万豚記／環境／共通カード／戦意3／攻撃力0／体力0\nこのカードを環境マスに置いたとき、自分の手札に「万豚記～挨拶シリーズ～」1枚を生成する。\nこのカードが環境マスにあるかぎり、各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。", "beforeHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分のデッキから元の戦意が3の持ち物カード1枚をランダムに引く。"], "afterHighlights": ["各プレイヤーのターン終了時、そのプレイヤーは自分の手札1枚を選び、校外エリアへ送ってもよい。"]}, {"category": "システム", "title": "校外エリアのトークンの再利用", "after": "TA・エキストラ学生などのトークンは校外エリアに残りますが、通常の回収・復活・デッキ戻しでは対象にできなくなりました。進化・融合の分解後の素材と、万豚記シリーズ・爆発する学生などトークンではない生成専用カードは、各効果の条件を満たせば再利用できます。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "トークンの表示と対象選択", "after": "校外エリアの一覧・枚数・ログにはトークンを表示したまま、再利用の対象選択・AI・オンラインで同じ判定を使うようにしました。カードテストを整備し、素材の再利用と対象外のカードを指定した場合の動作を確認するテストを追加しました。"}, {"category": "システム", "title": "爆発する学生の生成専用分類", "after": "爆発する学生はトークンと区別する生成専用カードとして整理し、条件を満たす回収・復活・デッキ戻しを引き続き使えるようにしました。古い対戦データでも同じ扱いになります。通常デッキへの直接編成はできず、手札から出席するための融合条件・能力値・本文は変更していません。"}, {"category": "システム", "title": "進化トークンの分解", "after": "ミジンコ・生物・完全変異体など、進化元を持つトークンを校外エリアへ送るとき、最初の進化元まで分解し、完成品を残さないようにしました。進化時にすでに校外へ送った素材は増やしません。元のカードがないトークンは、そのまま校外エリアに残ります。カードの能力値・本文は変更していません。"}, {"category": "システム", "title": "進化元と校外エリアの動作確認", "after": "破壊・体力0・手札破棄、進化元の枚数、装備の解除、回収・復活履歴、オンライン双方と観戦の同期を確認するテストを追加しました。"}, {"category": "システム", "title": "対戦終了時の動作確認", "after": "ダメージ表示と結果表示の順番、対戦切り替え、連続AI対戦を確認するテストを追加しました。カードの能力値・本文・勝敗の判定は変更していません。"}, {"category": "システム", "title": "万豚記の任意の校外送りと提出編", "after": "手札を送らない選択、万豚記自体ではドローしないこと、高負荷の除外、提出との併用、AIとオンライン双方・観戦の処理を確認しました。カードテストと提出編も新しい効果に合わせて更新しました。戦意と、環境マスに置いたときのシリーズ生成は変更していません。"}, {"category": "不具合修正", "title": "気力0と勝敗演出の表示順", "after": "負荷・高負荷やカードの効果で気力が0になったとき、最後のダメージ表示が終わり、気力0を表示してから勝利・敗北の演出を始めるようにしました。オンライン対戦・観戦・Ultimate U太の勝利演出にも適用します。"}]},
       {"version": "ver.0.46.2", "versioning": "semver", "date": "2026年11月27日", "summary": "複数の効果を選ぶ操作を改善しました。", "changes": [{"category": "表示・操作改善", "title": "効果選択の自動決定", "after": "効果を指定された数だけ選ぶと、確定ボタンを押さずに決定するようにしました。1つ選ぶ能力は、その効果を選ぶと発動します。必要数を選ぶまでは、選択の解除と盤面の確認ができます。"}, {"category": "システム", "title": "効果選択の動作確認", "after": "1つ・複数の効果選択、選択解除、連打時の二重発動防止、画面切り替え、画面サイズとオンライン双方の操作を確認するテストを更新しました。カードの能力値・本文・効果の処理順は変更していません。"}]},
@@ -34015,6 +34015,7 @@
           return;
         }
         if (card.type === "environment") {
+          if (!canPlaceCard("opponent", card, "environment", null, null)) return;
           const score = scoreAiEnvironment(card);
           if (score > 0) moves.push({ card, zone: "environment", owner: null, index: null, score });
           return;
@@ -34691,6 +34692,7 @@
     }
 
     function scoreAiEnvironment(card, side = "opponent") {
+      if (!canPlaceCard(side, card, "environment", null, null)) return -100;
       if (card.baseId === "physical_sky") {
         const own = [...state.players[side].hand, ...movementEntries(side).map(entry => entry.card)];
         return own.filter(c => ["mini_test_star", "dream_park_student", "sudoku_queen", "aggro_queen", "aggro_king"].includes(c.baseId)).length * 3;
@@ -34718,7 +34720,6 @@
         }
         if (keepWonton && own.hand.some(c => WONTON_SERIES_IDS.includes(c.baseId))) return -100;
       }
-      if (ongoingEnvironmentBaseId() === card.baseId && card.baseId !== "seat_rules") return -100;
       if (card.baseId === "past_campus") return state.players[side].hand.length <= 4 ? 12 : 2;
       const targetSide = oppositeSide(side);
       const friendlySeats = state.players[side].board.seats;
@@ -36750,7 +36751,6 @@
       const entries = biologyRefs(side, baseId);
       if (entries.length < 2) return false;
       if (entries.slice(0, 2).some((entry) => isPadlocked(entry.card))) {
-        addLog(`${CARD_BASES[resultBaseId]?.name || "進化先"}への特殊進化：南京錠を装備した素材がいるため進化できません。`);
         return false;
       }
       const sourceRef = { ...entries[0].ref };
@@ -36769,7 +36769,6 @@
       const singleCell = biologyRefs(side, "single_cell")[0];
       if (!organism || !midge || !singleCell) return false;
       if ([organism, midge, singleCell].some((entry) => isPadlocked(entry.card))) {
-        addLog("完全変異体への特殊進化：南京錠を装備した素材がいるため進化できません。");
         return false;
       }
       const sourceRef = { ...organism.ref };
@@ -37526,7 +37525,6 @@
       if (card.type === "item") {
         if (card.unusable) {
           state.message = `${card.name}は使用できません。`;
-          addLog(`${card.name}は使用できないカードです。`);
           render();
           return;
         }
@@ -37968,7 +37966,6 @@
       const canDraw = state.players.player.deck.some((card) => card.type === "environment");
       const canReturn = state.players.player.trash.some((card) => canRecoverTrashCard(card) && card.type === "environment");
       if (!canDraw && !canReturn) {
-        addLog(`${item.name}は選べる環境カードがないため使えません。`);
         render();
         return true;
       }
@@ -38037,7 +38034,6 @@
       }
       const candidates = goAwayCandidates("player");
       if (candidates.length < 5) {
-        addLog(`${item.name}は校外エリアの学生・教師・ヴァンパイアが合計5枚未満のため使えません。`);
         render();
         return true;
       }
@@ -39524,7 +39520,6 @@
       if (!item || item.baseId !== "jailbreak_tutuapp") return false;
       const cards = jailbreakEligibleCards("player");
       if (cards.length === 0) {
-        addLog(`${item.name}は手札から出席させられる出席者カードがないため使えません。`);
         render();
         return true;
       }
@@ -39544,7 +39539,6 @@
       if (!item || item.baseId !== "dropped_cards") return false;
       const deck = state.players.player.deck;
       if (deck.length <= 0) {
-        addLog("カードを落としてしまったのですがはデッキがないため使えません。");
         render();
         return true;
       }
@@ -39588,7 +39582,6 @@
     function openSageLegacyChoice(item) {
       if (!item || item.baseId !== "sage_legacy") return false;
       if (!canUseSageLegacy("player", item)) {
-        addLog("賢者の遺産を使うには、デッキに戻せる手札が必要です。");
         render();
         return true;
       }
@@ -39632,7 +39625,6 @@
     function openDeckWithoutDiscardChoice(item) {
       if (!item || item.baseId !== "deck_without") return false;
       if (state.players.player.deck.length < 2) {
-        addLog("〇〇デッキ〇〇抜きはデッキが2枚以上ないと使えません。");
         render();
         return true;
       }
@@ -39662,7 +39654,6 @@
     function openThreeGesturesSelection(item) {
       if (!item || item.baseId !== "three_gestures") return;
       if (state.players.player.deck.length < 6) {
-        addLog("３つジェスチャーはデッキが6枚以上ないと使えません。");
         render();
         return;
       }
@@ -41453,29 +41444,23 @@
           choiceId = chooseCorneringLecturerEffectForAi(side);
         }
         if (!CORNERING_LECTURER_CHOICES[choiceId]) {
-          addLog(`${card.name}は選んだ効果を確認できないため出席できません。`);
           if (renderAfter) render();
           return false;
         }
         card.corneringLecturerChoiceId = choiceId;
       }
       if (side === "player" && !tutorialAllowsPlacement(card, zone, owner, index)) {
-        addLog("チュートリアル中は、光っているマスにだけ出席できます。");
         clearSelections();
         if (renderAfter) render();
         return false;
       }
       if (!canPlaceCard(side, card, zone, owner, index)) {
-        addLog(zone !== "environment" && isAttendanceLimited(side)
-          ? "アクティングアウトマンの効果で、このターンはこれ以上出席できません。"
-          : `${card.name}はそのマスには出席できません。`);
         clearSelections();
         if (renderAfter) render();
         return false;
       }
       const evolutionTarget = card.evolutionFrom ? findEvolveTarget(side, card, owner, zone, index) : null;
       if (card.evolutionFrom && !evolutionTarget) {
-        addLog(`${card.name}は進化元が見つからないため進化できません。`);
         clearSelections();
         if (renderAfter) render();
         return false;
@@ -41763,7 +41748,7 @@
         if (zone !== "environment") return false;
         if (card.baseId === "design_domain" && !hasDesignTeacherOnTeacherSlot(side)) return false;
         return !state.environment
-          || ongoingEnvironmentBaseId() !== card.baseId
+          || state.environment.baseId !== card.baseId
           || card.baseId === "seat_rules";
       }
       if (card.type === "item") return false;
@@ -44839,25 +44824,21 @@
         return;
       }
       if (attacker.type === "teacher" && target.baseId === "loud_student" && canUsePrintedCardEffects(target)) {
-        addLog("タイプ教師の出席者はバカでかい声の学生に攻撃できません。");
         clearSelections();
         render();
         return;
       }
       if (!canAibenNyoteiAttackTarget(attacker, target)) {
-        addLog(aibenNyoteiAttackRestrictionText(attacker, target));
         clearSelections();
         render();
         return;
       }
       if (isDesignDomainAttackBlocked(attacker, target)) {
-        addLog("デザイン領域の効果で、ヴァンパイアは「デザイン」とつく教師を攻撃できません。");
         clearSelections();
         render();
         return;
       }
       if (target.untargetableUntilTurn && target.untargetableUntilTurn >= state.actionTurn) {
-        addLog(`${target.name}は今、攻撃対象にできません。`);
         clearSelections();
         render();
         return;
@@ -44868,7 +44849,6 @@
         return;
       }
       if (!isAllowedAttackTarget(attacker.owner, target)) {
-        addLog(`${attackRestrictionKeywordText(target.owner)}を持つ出席者がいるため、ほかの出席者を攻撃できません。`);
         clearSelections();
         render();
         return;
@@ -44986,7 +44966,6 @@
         return;
       }
       if (targetSide === state.currentSide) {
-        addLog("自分自身は攻撃対象にできません。");
         clearSelections();
         render();
         return;
@@ -44998,31 +44977,26 @@
         return;
       }
       if (isAibenNyoteiAttackLifeBlocked(attacker, targetSide)) {
-        addLog(aibenNyoteiAttackRestrictionText(attacker));
         clearSelections();
         render();
         return;
       }
       if (attacker.baseId === "happy_blue_bird") {
-        addLog(`${attacker.name}は相手本体を攻撃できません。`);
         clearSelections();
         render();
         return;
       }
       if (ongoingEnvironmentBaseId() === "meguro_library") {
-        addLog("目黒区図書館があるため、プレイヤーを攻撃できません。");
         clearSelections();
         render();
         return;
       }
       if (listAttentionCards(targetSide).length > 0 && attacker.baseId !== "loud_student") {
-        addLog(`${attackRestrictionKeywordText(targetSide)}を持つ出席者がいるため、相手本体を攻撃できません。`);
         clearSelections();
         render();
         return;
       }
       if (attacker.playedOnTurn === state.actionTurn && hasKeyword(attacker, "陽気") && !hasKeyword(attacker, "超陽気")) {
-        addLog("陽気による出席ターンの攻撃では、相手本体を攻撃できません。超陽気は例外です。");
         clearSelections();
         render();
         return;
@@ -45348,7 +45322,6 @@
       const target = getBoardCard(targetOwner, targetZone, targetIndex);
       if (!target) return false;
       if (isAibenNyoteiEffectImmune(target)) {
-        addLog(`${target.name}はアイベン／にょていの効果で他のカードの効果を受けません。`);
         if (renderAfter) render();
         return false;
       }
@@ -45359,37 +45332,30 @@
       if (item.baseId === "earphones" && (isEarphoneEquipped(target) || !hasDarkYutaEquipmentSpace(target))) return false;
       if (item.baseId === "key" && !isPadlocked(target)) return false;
       if (item.baseId === "handmade_ctoc" && !hasOpposingSameNameAttendee(target)) {
-        addLog("お手製C to Cは、お互いの講義室に同名の出席者がいる場合だけ使えます。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "bust_suit" && target.type !== "student") {
-        addLog("胸像スーツは、お互いの講義室にいる学生だけを指名できます。");
         if (renderAfter) render();
         return false;
       }
       if ((item.target === "enemy" || item.baseId === "handmade_ctoc" || (item.baseId === "bust_suit" && targetOwner !== side)) && !isAllowedEffectTarget(side, target)) {
-        addLog("超注目を持つ出席者がいるため、その出席者以外を指名できません。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "quiet_please" && target.attack < 4) {
-        addLog("静かにしましょうね？は攻撃力4以上の出席者だけを指名できます。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "favorite_number_s" && !(targetZone === "teacher" && target.type === "teacher")) {
-        addLog("好きな数字は「S」は教卓マスにいる教師だけを指名できます。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "go_home" && target.type !== "student") {
-        addLog("帰っていいぞは自分の学生だけを指名できます。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "set_log" && target.type !== "student") {
-        addLog("セットするログは自分の学生だけを指名できます。");
         if (renderAfter) render();
         return false;
       }
@@ -45400,27 +45366,22 @@
       if (item.baseId === "yakitori_harassment" && target.type !== "student") return false;
       if (item.baseId === "attitude" && (target.type !== "student" || isMultiSeatCard(target) || state.players[targetOwner].board.teacher)) return false;
       if (UTA_EQUIPMENT_BASE_IDS.includes(item.baseId) && !isUtaEquipmentTarget(target)) {
-        addLog(`${item.name}は「U太」または「裏U太」にだけ使えます。`);
         if (renderAfter) render();
         return false;
       }
       if (UTA_EQUIPMENT_BASE_IDS.includes(item.baseId) && !canAttachUtaEquipment(target)) {
-        addLog(`${target.name}には装備カードを${utaEquipmentLimit(target)}枚までつけられます。`);
         if (renderAfter) render();
         return false;
       }
       if (target.untargetableUntilTurn && target.untargetableUntilTurn >= state.actionTurn && item.target === "enemy") {
-        addLog(`${target.name}は今、攻撃や敵の持ち物の対象にできません。`);
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "bust_suit" && targetOwner !== side && target.untargetableUntilTurn && target.untargetableUntilTurn >= state.actionTurn) {
-        addLog(`${target.name}は今、敵の持ち物の対象にできません。`);
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "vampirization" && !hasOpenBoardSlotForCard(side, target)) {
-        addLog("吸血鬼化で移せる自分の空きマスがありません。");
         if (renderAfter) render();
         return false;
       }
@@ -45647,14 +45608,10 @@
         ? owner === "player" && zone === "seat" && seatRow(index) === 1 && target.type === "student"
         : owner === "opponent" && zone === "seat" && seatRow(index) === 3 && target.type === "student";
       if (!validTarget) {
-        addLog(isBigWall
-          ? "バカでかい壁は自分の1行目にいる学生だけを指名できます。"
-          : "I GOT IT!!は相手の3行目にいる学生だけを指名できます。");
         render();
         return;
       }
       if (!isBigWall && !isAllowedEffectTarget("player", target)) {
-        addLog("超注目を持つ出席者がいるため、その出席者以外を指名できません。");
         render();
         return;
       }
@@ -45817,7 +45774,6 @@
         pending.friendly = isSameBoardRef(pending.friendly, ref) ? null : ref;
       } else if (pending.stage === "enemy" && owner === "opponent") {
         if (!isAllowedEffectTarget("player", target)) {
-          addLog("超注目を持つ出席者がいるため、その出席者以外を指名できません。");
           render();
           return;
         }
@@ -45858,7 +45814,6 @@
       const enemy = getBoardCardFromRef(enemyRef);
       if (!item || item.baseId !== "panpan" || !friendly || !enemy || friendlyRef.owner !== side || enemyRef.owner === side) return false;
       if (!isAllowedEffectTarget(side, enemy)) {
-        addLog("超注目を持つ出席者がいるため、その出席者以外を指名できません。");
         if (renderAfter) render();
         return false;
       }
@@ -45882,7 +45837,6 @@
       if (arePlayedEffectsSuppressed(side)) return useSuppressedItemEffect(side, item, renderAfter);
       if (!item || !["capture", "salt_to_enemy"].includes(item.baseId) || owner === side || zone !== "seat" || index === null) return false;
       if (getBoardCard(owner, zone, index) || isSeatBlocked(owner, index)) {
-        addLog("キャプチャーは相手の空いている席マスだけを指名できます。");
         if (renderAfter) render();
         return false;
       }
@@ -46324,7 +46278,6 @@
         return resolveConfuciusSays(side, item, declared, ids, renderAfter);
       }
       if (item.baseId === "annoying_na" && state.players[side].turnActionTaken) {
-        addLog(`${item.name}は自分のターン開始時にのみ使えます。`);
         if (renderAfter) render();
         return false;
       }
@@ -46337,22 +46290,18 @@
         return false;
       }
       if (item.baseId === "dry_meal_ticket" && !isCafeteriaEnvironmentActive()) {
-        addLog("乾いた食券は環境が食堂の時にしか使えません。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "dont_worry" && state.actionTurn < 5) {
-        addLog("気にするなはバトル開始から5ターン経過するまで使えません。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "yutakun_yutakun" && !state.players[side].trash.some(card => canRecoverTrashCard(card) && isUtaInTrash(card))) {
-        addLog("U太くんU太くんは校外エリアに「U太」がないため使えません。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "three_gestures" && state.players[side].deck.length < 6) {
-        addLog("３つジェスチャーはデッキが6枚以上ないと使えません。");
         if (renderAfter) render();
         return false;
       }
@@ -46379,7 +46328,6 @@
         const target = getBoardCardFromRef(targetRef);
         const evolutionCard = target && state.players[side].hand.find((card) => card.evolutionFrom === target.baseId);
         if (!targetRef || !evolutionCard) {
-          addLog(`${item.name}は進化できる自分の出席者と、その進化先が手札に必要です。`);
           if (renderAfter) render();
           return false;
         }
@@ -46410,70 +46358,57 @@
         return true;
       }
       if (item.baseId === "gamma" && state.players[oppositeSide(side)].board.seats[4]) {
-        addLog("ガンマは相手の2行2列が空いている場合にのみ使えます。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "substitute_attendance" && collectLateEntries().length === 0) {
-        addLog("代返は遅刻ゾーンにカードがないため使えません。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "music_detergent"
         && uniqueDesignDeckCandidates(side).length === 0
         && countFriendlyDesignTeachers(side) === 0) {
-        addLog("music洗剤は対象になる教師カードも、参照できるデザイン教師もありません。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "donguri" && !canUseDonguri(side, item)) {
-        addLog("どんぐりは、手札にどんぐり2枚とデザインデストロイファルコンがあり、自分の講義室に進化可能なデザインファルコンがいる場合にのみ使えます。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "diamond_dust" && !canUseDiamondDust(side)) {
-        addLog(`${item.name}は校外エリアに「ダブルダイヤモンドクロス」が2枚以上あり、教卓マスにデザインデーモンスレイヤーがいる場合にのみ使えます。`);
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "smart_me" && !state.players[oppositeSide(side)].late.some((entry) => entry.card?.type === "student")) {
-        addLog("スマートミーは相手の遅刻ゾーンに学生がいないため使えません。");
         if (renderAfter) render();
         return false;
       }
       if (["front_door", "door_front", "back_door"].includes(item.baseId) && ongoingEnvironmentBaseId() !== "door_war") {
-        addLog(`${item.name}は環境がドア前戦争のときにしか使えません。`);
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "stand_up" && ongoingEnvironmentBaseId() !== "shogi_duel_field") {
-        addLog("立てー！！は環境が将棋部の決闘フィールドのときにしか使えません。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "furious_comeback" && state.players[side].life > 10) {
-        addLog("怒涛のまくりは自分の気力が10以下の場合にしか使えません。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "lie_pekora" && listBoardRefs(side).length !== listBoardRefs(oppositeSide(side)).length) {
-        addLog("嘘ぺこよね？は、お互いの講義室にいる出席者の数が同じ場合にのみ使えます。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "big_laughter" && countOccupiedClassroomSlots(side) < 4) {
-        addLog("バカでかい笑いは、自分の講義室のマスが4つ以上埋まっている場合にのみ使えます。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "forbidden_book" && state.players[side].life > 10) {
-        addLog("禁断の書物は、自分の気力が10以下の場合にのみ使えます。");
         if (renderAfter) render();
         return false;
       }
       if (item.baseId === "contrarian_portal"
         && listBoardRefs(side).some((ref) => getBoardCardFromRef(ref)?.occupiedSeatSize?.rows > 1)) {
-        addLog("逆張りポータルは複数行を占有する出席者がいる間は使用できません。");
         if (renderAfter) render();
         return false;
       }
@@ -47047,7 +46982,6 @@
       if (item.baseId === "scared_me") {
         const candidates = scaredMeHighestCurrentHpTargets(side);
         if (candidates.length === 0) {
-          addLog("ケっ！びびらせやがっては、相手の出席者がいないため使えませんでした。");
           if (renderAfter) render();
           return false;
         }
@@ -47211,7 +47145,6 @@
       if (arePlayedEffectsSuppressed(side)) return useSuppressedItemEffect(side, item, renderAfter);
       const targetRef = { owner: targetOwner, zone: targetZone, index: targetIndex ?? null };
       if (!canUseDonguri(side, item, targetRef)) {
-        addLog("どんぐりは、指名したデザインファルコンを進化できる場合にのみ使えます。");
         if (renderAfter) render();
         return false;
       }
