@@ -48,6 +48,8 @@ for (const width of [1440, 390]) {
       return Math.abs(r.x + r.width / 2 - innerWidth / 2) + Math.abs(r.y + r.height / 2 - innerHeight / 2);
     })).toBeLessThan(1.5);
     const crown = fusion.locator(".royal-fusion-crown");
+    const royalTitle = fusion.locator(".royal-fusion-title");
+    await expect(royalTitle).toHaveText("超キング");
     await expect.poll(() => crown.evaluate(image => Number(getComputedStyle(image).opacity)),
       { intervals: [25, 40, 65] }).toBeGreaterThan(.95);
     expect(await crown.evaluate(image => {
@@ -55,6 +57,11 @@ for (const width of [1440, 390]) {
       const card = image.parentElement.querySelector(".card-scale-stage").getBoundingClientRect();
       return image.naturalWidth > 0 && picture.top >= 0 && picture.bottom < card.top
         && Math.abs(picture.x + picture.width / 2 - card.x - card.width / 2) < 1.5;
+    })).toBe(true);
+    expect(await royalTitle.evaluate(title => {
+      const badge = title.getBoundingClientRect();
+      const card = title.parentElement.querySelector(".card-scale-stage").getBoundingClientRect();
+      return badge.top > card.bottom && badge.left >= 0 && badge.right <= innerWidth && badge.bottom <= innerHeight;
     })).toBe(true);
     await expect(fusion.locator(".fusion-result .card-art-name")).toBeVisible();
     await expect(fusion.locator(".fusion-result .card-art-panel")).not.toHaveCSS("background-image", /triple-king-crown\.jpg/);
@@ -64,8 +71,11 @@ for (const width of [1440, 390]) {
     await expect(king.locator(".card-art-panel")).not.toHaveCSS("background-image", /triple-king-crown\.jpg/);
     await expect(king.locator(".card-art-name")).toBeVisible();
     await expect(king.locator(".card-art-panel")).toHaveCSS("box-shadow", /rgba\(199, 152, 74/);
-    expect(await king.locator(".card-art-panel").evaluate(panel => getComputedStyle(panel, "::after").animationName))
-      .toBe("royal-hand-shine");
+    expect(await king.locator(".card-art-panel").evaluate(panel => {
+      const shine = getComputedStyle(panel, "::after");
+      return [shine.animationName, shine.backgroundSize];
+    })).toEqual(["royal-hand-shine", "220% 8px, 220% 8px, 8px 260%, 8px 260%"]);
+    await expect(king.locator(".card-art-name")).toHaveText("キングキングキング");
     await page.screenshot({ path: testInfo.outputPath("crowned-hand.png") });
     await king.click();
     await expect(preview.locator(".triple-king-detail")).toContainText("戦意6／攻撃力6／体力9/9");

@@ -89,7 +89,7 @@ test("ゲストの融合・金の冠・出席・肩代わりがホストと観�
     for (const card of await materials.all()) await card.click();
     await guest.locator("#threeGesturesConfirmButton").click();
     await Promise.all([host, guest, spectator].map(page =>
-      expect(page.locator(".royal-fusion .royal-fusion-crown")).toHaveCount(1)));
+      expect(page.locator(".royal-fusion .royal-fusion-title")).toHaveText("超キング")));
     await expect(guest.locator(".hand-card.triple-king")).toHaveClass(/crowned/);
     await expect.poll(() => guest.evaluate(() => battlePresentationBusy())).toBe(false);
     await guest.locator(".hand-card.triple-king").click();
