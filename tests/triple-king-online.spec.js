@@ -89,14 +89,13 @@ test("ゲストの融合・金の冠・出席・肩代わりがホストと観�
     for (const card of await materials.all()) await card.click();
     await guest.locator("#threeGesturesConfirmButton").click();
     await Promise.all([host, guest, spectator].map(page =>
-      expect(page.locator(".royal-fusion .royal-fusion-title")).toHaveText("超キング")));
+      expect(page.locator(".royal-fusion .royal-fusion-crown")).toHaveCount(1)));
     await expect(guest.locator(".hand-card.triple-king")).toHaveClass(/crowned/);
     await expect.poll(() => guest.evaluate(() => battlePresentationBusy())).toBe(false);
     await guest.locator(".hand-card.triple-king").click();
     await guest.locator('#playerSeatGrid .slot[data-index="4"]').click();
     await Promise.all([host, guest, spectator].map(page =>
-      expect(page.locator("#playRevealOverlay.royal-reveal-active .play-reveal-card > :only-child"))
-        .toHaveClass("royal-attendance-crown")));
+      expect(page.locator("#playRevealOverlay.royal-reveal-active .royal-attendance-title")).toHaveText("超キング")));
     for (const page of [host, guest, spectator]) {
       const crowned = page.locator(".board-card.triple-king.crowned");
       await expect(crowned.locator(".field-stat.attack")).toHaveText("6");

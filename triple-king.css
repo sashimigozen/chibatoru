@@ -118,29 +118,6 @@
   animation: royal-fusion-crown 1500ms ease-out both;
 }
 
-.royal-fusion-title {
-  position: absolute;
-  top: calc(100% + 7px);
-  left: 50%;
-  width: min(68vw, 216px);
-  transform: translateX(-50%);
-  padding: 2px 11px;
-  color: #fff0c6;
-  background: linear-gradient(105deg, #a2612a, #fff0ba 20%, #bb893e 52%, #ffe295 78%, #895321);
-  clip-path: polygon(0 50%, 8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%);
-  font: 800 20px/1.3 "Hiragino Mincho ProN", "Yu Mincho", serif;
-  text-align: center;
-  text-shadow: 0 1px 4px #1b0b12;
-  animation: royal-fusion-emblem 1500ms ease-out both;
-}
-
-.royal-fusion-title > span {
-  display: block;
-  padding: 4px;
-  background: linear-gradient(#741f37, #310c1b);
-  clip-path: polygon(0 50%, 6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%);
-}
-
 @keyframes royal-fusion-emblem {
   0%, 54%, 100% { opacity: 0; }
   68%, 83% { opacity: 1; }
@@ -176,13 +153,29 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 46%, #ffc97c85, #64293545 35%, #110915e8 83%),
+    radial-gradient(ellipse at center, #ffc97c42, #3d172135 38%, #100613f5 89%),
+    repeating-conic-gradient(from -8deg, #ffd8885c 0deg 2deg, transparent 7deg 24deg),
     repeating-linear-gradient(97deg, #361022 0%, #622439 7%, #2d101e 14%);
   animation: royal-hall var(--royal-duration) ease-out both;
 }
 
+.royal-reveal-active::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: min(780px, 98vw, 116dvh);
+  aspect-ratio: 11 / 9;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: url("./assets/triple-king-insignia.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0 9px #ffbf65);
+  animation: royal-attendance-emblem var(--royal-duration) ease-out both;
+}
+
 .royal-reveal-active .play-reveal-card {
-  width: min(390px, 78vw, 68dvh);
+  width: min(390px, 78vw, 68dvh, max(100px, calc(100dvh - 112px)));
   aspect-ratio: 1;
   filter: drop-shadow(0 8px 24px #0e050ceb) drop-shadow(0 0 18px #f6bc6775);
 }
@@ -195,6 +188,29 @@
   mask-image: radial-gradient(ellipse 54% 49%, #000 52%, transparent 100%);
 }
 
+.royal-attendance-title {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  width: min(72vw, 270px);
+  transform: translateX(-50%);
+  padding: 3px 13px;
+  color: #fff0c6;
+  background: linear-gradient(105deg, #a2612a, #fff0ba 20%, #bb893e 52%, #ffe295 78%, #895321);
+  clip-path: polygon(0 50%, 8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%);
+  font: 800 24px/1.25 "Hiragino Mincho ProN", "Yu Mincho", serif;
+  text-align: center;
+  text-shadow: 0 1px 4px #1b0b12;
+  animation: royal-attendance-title var(--royal-duration) ease-out both;
+}
+
+.royal-attendance-title > span {
+  display: block;
+  padding: 4px;
+  background: linear-gradient(#741f37, #310c1b);
+  clip-path: polygon(0 50%, 6% 0, 94% 0, 100% 50%, 94% 100%, 6% 100%);
+}
+
 .royal-reveal-active .play-reveal-card.to-board {
   animation: royal-card-arrival var(--royal-duration) ease both;
 }
@@ -202,6 +218,19 @@
 @keyframes royal-hall {
   0%, 100% { opacity: 0; }
   17%, 69% { opacity: .96; }
+}
+
+@keyframes royal-attendance-emblem {
+  0%, 8% { opacity: 0; transform: translate(-50%, -50%) scale(.62); }
+  24% { opacity: 1; transform: translate(-50%, -50%) scale(1.045); }
+  40%, 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.13); }
+}
+
+@keyframes royal-attendance-title {
+  0%, 14% { opacity: 0; transform: translate(-50%, 9px); }
+  32%, 70% { opacity: 1; transform: translateX(-50%); }
+  86%, 100% { opacity: 0; transform: translateX(-50%); }
 }
 
 @keyframes royal-fusion-crown-fade {
@@ -222,6 +251,8 @@
 @media (prefers-reduced-motion: reduce) {
   .card.hand-card.triple-king.crowned .card-face .card-art-panel::after,
   .royal-reveal-active::before,
+  .royal-reveal-active::after,
+  .royal-attendance-title,
   .royal-reveal-active .play-reveal-card.to-board {
     animation: none;
   }

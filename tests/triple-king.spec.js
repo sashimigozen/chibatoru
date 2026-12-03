@@ -48,8 +48,7 @@ for (const width of [1440, 390]) {
       return Math.abs(r.x + r.width / 2 - innerWidth / 2) + Math.abs(r.y + r.height / 2 - innerHeight / 2);
     })).toBeLessThan(1.5);
     const crown = fusion.locator(".royal-fusion-crown");
-    const royalTitle = fusion.locator(".royal-fusion-title");
-    await expect(royalTitle).toHaveText("超キング");
+    await expect(fusion).not.toContainText("超キング");
     await expect.poll(() => crown.evaluate(image => Number(getComputedStyle(image).opacity)),
       { intervals: [25, 40, 65] }).toBeGreaterThan(.95);
     expect(await crown.evaluate(image => {
@@ -57,11 +56,6 @@ for (const width of [1440, 390]) {
       const card = image.parentElement.querySelector(".card-scale-stage").getBoundingClientRect();
       return image.naturalWidth > 0 && picture.top >= 0 && picture.bottom < card.top
         && Math.abs(picture.x + picture.width / 2 - card.x - card.width / 2) < 1.5;
-    })).toBe(true);
-    expect(await royalTitle.evaluate(title => {
-      const badge = title.getBoundingClientRect();
-      const card = title.parentElement.querySelector(".card-scale-stage").getBoundingClientRect();
-      return badge.top > card.bottom && badge.left >= 0 && badge.right <= innerWidth && badge.bottom <= innerHeight;
     })).toBe(true);
     await expect(fusion.locator(".fusion-result .card-art-name")).toBeVisible();
     await expect(fusion.locator(".fusion-result .card-art-panel")).not.toHaveCSS("background-image", /triple-king-crown\.jpg/);
@@ -84,24 +78,31 @@ for (const width of [1440, 390]) {
     await page.locator('#playerSeatGrid .slot[data-index="4"]').click();
     const reveal = page.locator("#playRevealOverlay.royal-reveal-active");
     await expect(reveal).toBeVisible();
-    await expect(reveal.locator(".play-reveal-card > *")).toHaveCount(1);
-    await expect(reveal.locator(".play-reveal-card")).toHaveText("");
+    await expect(reveal.locator(".play-reveal-card > *")).toHaveCount(2);
+    await expect(reveal.locator(".play-reveal-card .card")).toHaveCount(0);
+    const royalTitle = reveal.locator(".royal-attendance-title");
+    await expect(royalTitle).toHaveText("超キング");
     await expect(reveal.locator("img.royal-attendance-crown")).toHaveAttribute("src", "./assets/triple-king-crown.jpg");
-    await expect(reveal.locator(".play-reveal-card")).toHaveCSS("opacity", "1");
+    await expect(royalTitle).toHaveCSS("opacity", "1");
     const frame = await reveal.evaluate(overlay => {
       const board = overlay.getBoundingClientRect();
       const crown = overlay.querySelector(".royal-attendance-crown");
       const art = crown.getBoundingClientRect();
+      const title = overlay.querySelector(".royal-attendance-title").getBoundingClientRect();
       return {
         offsetX: Math.abs(art.x + art.width / 2 - (board.x + board.width / 2)),
         offsetY: Math.abs(art.y + art.height / 2 - (board.y + board.height / 2)),
         artFits: art.top >= board.top && art.bottom <= board.bottom && art.left >= board.left && art.right <= board.right,
-        loaded: crown.naturalWidth > 0
+        titleFits: title.top >= art.bottom && title.bottom <= board.bottom && title.left >= board.left && title.right <= board.right,
+        loaded: crown.naturalWidth > 0,
+        emblem: getComputedStyle(overlay, "::after").animationName
       };
     });
     expect(frame.offsetX).toBeLessThan(1.5);
     expect(frame.offsetY).toBeLessThan(1.5);
     expect(frame.artFits && frame.loaded).toBe(true);
+    expect(frame.titleFits).toBe(true);
+    expect(frame.emblem).toBe("royal-attendance-emblem");
     await page.screenshot({ path: testInfo.outputPath("coronation.png") });
     await waitForBoard(page);
     await expect(reveal).toHaveCount(0);
@@ -166,8 +167,9 @@ test("動きを減らす設定では狭い画面でも戴冠を静止表示し�
   const reveal = page.locator("#playRevealOverlay.royal-reveal-active");
   await expect(reveal).toBeVisible();
   await expect(reveal.locator(".play-reveal-card")).toHaveCSS("animation-name", "none");
-  expect(await reveal.locator(".royal-attendance-crown").evaluate(image =>
-    image.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+  const title = reveal.locator(".royal-attendance-title");
+  await expect(title).toHaveText("超キング");
+  expect(await title.evaluate(banner => banner.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
   await waitForBoard(page);
   await expect(page.locator('#playerSeatGrid .board-card.crowned[data-index="4"]')).toBeVisible();
 });
