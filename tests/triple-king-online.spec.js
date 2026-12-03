@@ -95,7 +95,8 @@ test("ゲストの融合・金の冠・出席・肩代わりがホストと観�
     await guest.locator(".hand-card.triple-king").click();
     await guest.locator('#playerSeatGrid .slot[data-index="4"]').click();
     await Promise.all([host, guest, spectator].map(page =>
-      expect(page.locator("#playRevealOverlay.royal-reveal-active")).toBeVisible()));
+      expect(page.locator("#playRevealOverlay.royal-reveal-active .play-reveal-card > :only-child"))
+        .toHaveClass("royal-attendance-crown")));
     for (const page of [host, guest, spectator]) {
       const crowned = page.locator(".board-card.triple-king.crowned");
       await expect(crowned.locator(".field-stat.attack")).toHaveText("6");

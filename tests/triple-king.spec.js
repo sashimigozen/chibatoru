@@ -64,6 +64,9 @@ for (const width of [1440, 390]) {
     await expect(king.locator(".card-art-panel")).not.toHaveCSS("background-image", /triple-king-crown\.jpg/);
     await expect(king.locator(".card-art-name")).toBeVisible();
     await expect(king.locator(".card-art-panel")).toHaveCSS("box-shadow", /rgba\(199, 152, 74/);
+    expect(await king.locator(".card-art-panel").evaluate(panel => getComputedStyle(panel, "::after").animationName))
+      .toBe("royal-hand-shine");
+    await page.screenshot({ path: testInfo.outputPath("crowned-hand.png") });
     await king.click();
     await expect(preview.locator(".triple-king-detail")).toContainText("戦意6／攻撃力6／体力9/9");
     await expect(preview.locator(".battle-card-preview-rules")).toContainText("[超キング]");
@@ -71,24 +74,24 @@ for (const width of [1440, 390]) {
     await page.locator('#playerSeatGrid .slot[data-index="4"]').click();
     const reveal = page.locator("#playRevealOverlay.royal-reveal-active");
     await expect(reveal).toBeVisible();
-    await expect(reveal.locator(".card-art-panel")).toHaveCSS("background-image", /triple-king-crown\.jpg/);
-    await expect(reveal.locator(".royal-crown-caption")).toHaveText("超キング");
-    await expect(reveal.locator(".royal-crown-caption")).toHaveCSS("opacity", "1");
+    await expect(reveal.locator(".play-reveal-card > *")).toHaveCount(1);
+    await expect(reveal.locator(".play-reveal-card")).toHaveText("");
+    await expect(reveal.locator("img.royal-attendance-crown")).toHaveAttribute("src", "./assets/triple-king-crown.jpg");
+    await expect(reveal.locator(".play-reveal-card")).toHaveCSS("opacity", "1");
     const frame = await reveal.evaluate(overlay => {
       const board = overlay.getBoundingClientRect();
-      const card = overlay.querySelector(".card-scale-stage").getBoundingClientRect();
-      const title = overlay.querySelector(".royal-crown-caption").getBoundingClientRect();
+      const crown = overlay.querySelector(".royal-attendance-crown");
+      const art = crown.getBoundingClientRect();
       return {
-        offsetX: Math.abs(card.x + card.width / 2 - (board.x + board.width / 2)),
-        offsetY: Math.abs(card.y + card.height / 2 - (board.y + board.height / 2)),
-        titleGap: title.top - card.bottom,
-        titleFits: title.bottom <= board.bottom && title.left >= board.left && title.right <= board.right
+        offsetX: Math.abs(art.x + art.width / 2 - (board.x + board.width / 2)),
+        offsetY: Math.abs(art.y + art.height / 2 - (board.y + board.height / 2)),
+        artFits: art.top >= board.top && art.bottom <= board.bottom && art.left >= board.left && art.right <= board.right,
+        loaded: crown.naturalWidth > 0
       };
     });
     expect(frame.offsetX).toBeLessThan(1.5);
     expect(frame.offsetY).toBeLessThan(1.5);
-    expect(frame.titleGap).toBeGreaterThan(5);
-    expect(frame.titleFits).toBe(true);
+    expect(frame.artFits && frame.loaded).toBe(true);
     await page.screenshot({ path: testInfo.outputPath("coronation.png") });
     await waitForBoard(page);
     await expect(reveal).toHaveCount(0);
@@ -153,8 +156,8 @@ test("動きを減らす設定では狭い画面でも戴冠を静止表示し�
   const reveal = page.locator("#playRevealOverlay.royal-reveal-active");
   await expect(reveal).toBeVisible();
   await expect(reveal.locator(".play-reveal-card")).toHaveCSS("animation-name", "none");
-  expect(await reveal.locator(".royal-crown-caption").evaluate(title =>
-    title.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+  expect(await reveal.locator(".royal-attendance-crown").evaluate(image =>
+    image.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
   await waitForBoard(page);
   await expect(page.locator('#playerSeatGrid .board-card.crowned[data-index="4"]')).toBeVisible();
 });
