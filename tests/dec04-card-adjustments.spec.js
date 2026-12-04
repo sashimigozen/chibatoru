@@ -90,11 +90,15 @@ test("準伝学生は通常デッキに登録され、出席ターンに出席�
 
 test("どんぐりのカードテストで、出席したターンに残り戦意0でデッキから進化できる", async ({ page }) => {
   await openTest(page, "donguri", "どんぐり");
+  const rules = await page.evaluate(() => cardRulesText(makePreviewCard("donguri", "player")));
+  expect(rules).toContain("自分のデッキから「デザインデストロイファルコン」1枚を選ぶ。");
+  expect(rules).toContain("このカードを含む手札の「どんぐり」2枚を使い");
   await play(page, "bird_a", "seat", 4);
   await page.evaluate(() => beginItemUse(state.players.player.hand.find(card => card.baseId === "donguri")));
   await page.locator('.board-card[data-owner="player"][data-index="4"]').click();
   await page.locator("#itemTargetConfirmButton").click();
   await page.locator("#threeGesturesHand button.card").first().click();
+  expect(await page.evaluate(() => state.players.player.hand.filter(card => card.baseId === "donguri").length)).toBe(2);
   await page.locator("#threeGesturesConfirmButton").click();
   await expect.poll(() => page.evaluate(() => {
     const own = state.players.player;
