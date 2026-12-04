@@ -58,12 +58,16 @@ test('提出を持たない通常カードでは出席・使用・手札捨て�
   expect(await page.evaluate(() => [unexpectedSubmissions, state.players.player.submissionCounters]))
     .toEqual([[], { '万豚記カウント': 4 }]);
 });
-test('用語台帳では提出の共通条件と万豚記固有のカウントを別項目にする', () => {
-  const rules=JSON.parse(fs.readFileSync(path.join(__dirname,'../ルール・用語管理台帳.html'),'utf8').match(/const RULES = (\[[^\r\n]*\]);/)[1]);
-  const submission=rules.find(rule=>rule.id==='submission');
-  expect(submission.body).toContain('同じプレイで複数の条件を満たしても、発動は1回だけ');
-  expect(submission.body).not.toContain('カウント');
-  expect(rules.find(rule=>rule.id==='wonton_counter').body).toContain('万豚記シリーズのカード本文に従って増加・参照・リセットする');
+test('ゲーム内の説明では提出の共通条件と万豚記固有のカウントを区別する', async ({ page }) => {
+  const { submission, greeting, graduation } = await page.evaluate(() => ({
+    submission: BATTLE_CARD_TERM_DESCRIPTIONS["提出"],
+    greeting: cardRulesText(createCardFromBase("wonton_greeting", "player")),
+    graduation: cardRulesText(createCardFromBase("wonton_graduation", "player"))
+  }));
+  expect(submission).toContain('同じプレイで複数の条件を満たしても、発動は1回だけ');
+  expect(submission).not.toContain('カウント');
+  expect(greeting).toContain('自分の万豚記カウントを1増やす');
+  expect(graduation).toContain('自分の万豚記カウントを0にする');
 });
 for (const [baseId, zone] of [['general_student', 'seat'], ['general_teacher', 'teacher'], ['vampire', 'seat']]) {
   test(`テストで提出を付けた${baseId}はカウントなしで出席時効果を発動できる`, async ({ page }) => {
