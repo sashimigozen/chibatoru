@@ -132,9 +132,9 @@ test("継続効果は複数マスで重複せず、別個体は別件・教卓�
     return { lines, mismatches };
   });
   expect(result.mismatches).toEqual([]);
-  expect(result.lines).toHaveLength(3);
+  expect(result.lines).toHaveLength(2);
   expect(result.lines.filter(line => line.startsWith("ウマイボ："))).toHaveLength(2);
-  expect(result.lines).toContain("プロ言の長：このカードが教卓マスにいるかぎり、自分の講義室にいる「TA」とつく出席者すべての体力を+1する。");
+  expect(result.lines.join("\n")).not.toContain("プロ言の長：");
   expect(result.lines.join("\n")).not.toContain("手札に生成");
   expect(result.lines.join("\n")).not.toContain("学長：");
 });

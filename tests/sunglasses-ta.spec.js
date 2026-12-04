@@ -4,7 +4,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const url = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
 const text = 'このカードを手札から出席させたとき、自分の講義室に「プロ言の長」がいるなら、相手の講義室にいる学生すべてに1ダメージを与える。';
-const proText = 'このカードを手札から教卓マスに出席させたとき、自分の1行1列と1行3列にTAを1人ずつ出席させ、「咆哮」1枚を手札に生成する。\nこのカードが教卓マスにいるかぎり、自分の講義室にいる「TA」とつく出席者すべての体力を+1する。';
+const proText = 'このカードを手札から教卓マスに出席させたとき、自分の手札に「咆哮」1枚を生成する。その後、自分の1行1列と1行3列に「TA」を1人ずつ出席させる。';
 
 test.beforeEach(async ({ page }) => {
   await page.goto(url);
@@ -41,21 +41,21 @@ test('能力値・共通カード登録・完成本文・更新情報・サー�
     return { name: c.name, stats: [c.cost, c.attack, c.hp], type: c.type, category: c.category,
       text: cardRulesText(c), proText: cardRulesText(createCardFromBase('pro_k', 'player')),
       direct: DIRECT_DECK_CARD_IDS.has(c.baseId), common: SPECIALTY_CARD_IDS.common.includes(c.baseId),
-      update: UPDATE_HISTORY[0], commonIds: SPECIALTY_CARD_IDS.common };
+      update: UPDATE_HISTORY.find(entry => entry.version === "ver.0.47.2"), commonIds: SPECIALTY_CARD_IDS.common };
   });
   expect(result).toMatchObject({ name: 'グラサンTA', stats: [3, 1, 1], type: 'student', category: 'common', text,
     proText, direct: true, common: true });
-  expect(result.update.version).toBe('ver.0.33.0');
-  expect(result.update.changes.find(c => c.title === 'グラサンTA').after).toContain(text);
+  expect(result.update.version).toBe('ver.0.47.2');
+  expect(result.update.changes.find(c => c.title === '咆哮').after).toContain('戦意2');
   const proChange = result.update.changes.find(c => c.title === 'プロ言の長');
-  expect(proChange.before).toContain('自分のTAすべての体力を+1する。');
+  expect(proChange.before).toContain('自分の講義室にいる「TA」とつく出席者すべての体力を+1する。');
   expect(proChange.after.replace(/\n/g, '')).toContain(proText.replace(/\n/g, ''));
   const rules = fs.readFileSync(path.join(__dirname, '../card_rules.txt'), 'utf8');
   expect(rules).toContain(JSON.stringify(text));
   expect(rules).toContain(JSON.stringify(proText.replace('\n', '')));
   const catalog = require('../server/card-catalog.json');
   expect(catalog.direct).toContain('sunglasses_ta');
-  expect(catalog.specialties.common).toEqual(result.commonIds);
+  expect([...catalog.specialties.common].sort()).toEqual([...result.commonIds].sort());
 });
 
 for (const side of ['player', 'opponent']) test(`${side}: 全行・教卓の学生だけに1ダメージを与える`, async ({ page }) => {
@@ -73,7 +73,7 @@ for (const side of ['player', 'opponent']) test(`${side}: 全行・教卓の学�
     return { loss: [0, 3, 8, 1, 2].map((i, n) => before[n] - p.board.seats[i].currentHp),
       teacherHp: p.board.teacher.currentHp, life: p.life,
       ownHp: state.players[side].board.seats[8].currentHp, sunglassesHp: sunglasses.maxHp };
-  }, side)).toEqual({ loss: [1, 1, 1, 0, 0], teacherHp: 1, life: 20, ownHp: 2, sunglassesHp: 2 });
+  }, side)).toEqual({ loss: [1, 1, 1, 0, 0], teacherHp: 1, life: 20, ownHp: 2, sunglassesHp: 1 });
 });
 
 test('相手側・手札のプロ言の長は条件にならず、条件なしでも出席できる', async ({ page }) => {
@@ -86,19 +86,19 @@ test('相手側・手札のプロ言の長は条件にならず、条件なし�
   expect(await page.evaluate(() => [state.players.opponent.board.seats[4].currentHp, sunglasses.maxHp])).toEqual([7, 1]);
 });
 
-test('プロ言の長が席マスにいる場合もダメージ条件を満たすが、体力強化は教卓限定', async ({ page }) => {
+test('プロ言の長が席マスにいる場合もグラサンTAのダメージ条件を満たす', async ({ page }) => {
   await page.evaluate(() => { put('pro_k', 'player', 8); put('strong_student', 'opponent', 4); });
   await attend(page);
   expect(await page.evaluate(() => [state.players.opponent.board.seats[4].currentHp, sunglasses.maxHp])).toEqual([6, 1]);
 });
 
-for (const source of ['generated', 'trash']) test(`${source}: 効果による出席ではダメージを与えないが継続強化は受ける`, async ({ page }) => {
+for (const source of ['generated', 'trash']) test(`${source}: 効果による出席ではダメージを与えず、体力強化も受けない`, async ({ page }) => {
   await page.evaluate(() => { put('pro_k', 'player'); put('strong_student', 'opponent', 4); });
   await attend(page, 'player', source);
-  expect(await page.evaluate(() => [state.players.opponent.board.seats[4].currentHp, sunglasses.maxHp])).toEqual([7, 2]);
+  expect(await page.evaluate(() => [state.players.opponent.board.seats[4].currentHp, sunglasses.maxHp])).toEqual([7, 1]);
 });
 
-test('TA・TA隊長・TAキラー・グラサンTAを強化し、重ねて再計算しても増えない', async ({ page }) => {
+test('TA・TA隊長・TAキラー・グラサンTAへ体力強化を与えない', async ({ page }) => {
   const result = await page.evaluate(() => {
     put('pro_k', 'player');
     ['ta', 'ta_squad', 'ta_killer', 'sunglasses_ta', 'general_student'].forEach((id, i) => put(id, 'player', i));
@@ -109,11 +109,11 @@ test('TA・TA隊長・TAキラー・グラサンTAを強化し、重ねて再計
       hand: state.players.player.hand[0].maxHp,
       lines: battleCardStatEffectEntries(state.players.player.board.seats[3]) };
   });
-  expect(result).toMatchObject({ hp: [2, 2, 2, 2, 2], enemy: 1, hand: 1 });
-  expect(result.lines).toEqual([{ label: '最大体力 +1', lines: ['プロ言の長：+1'] }]);
+  expect(result).toMatchObject({ hp: [1, 1, 1, 1, 2], enemy: 1, hand: 1 });
+  expect(result.lines).toEqual([]);
 });
 
-test('プロ言の長の退場・効果無効・カシカシで体力強化と表示が外れる', async ({ page }) => {
+test('プロ言の長の在席・退場・効果無効・カシカシでもTAの体力は変わらない', async ({ page }) => {
   for (const mode of ['leave', 'padlock', 'kashikashi']) {
     const result = await page.evaluate(mode => {
       state.kashikashiActionTurn = null;
@@ -166,7 +166,7 @@ test('防御と学生へのダメージ軽減を適用する', async ({ page }) 
     state.players.opponent.board.seats[0].currentHp, state.players.opponent.board.seats[1].currentHp])).toEqual([7, 3, 3]);
 });
 
-test('AIはプロ言の長がいる場合だけ全体ダメージを評価し、TAの強化も見積もる', async ({ page }) => {
+test('AIはプロ言の長がいる場合だけ全体ダメージを評価し、削除したTA強化を見積もらない', async ({ page }) => {
   const result = await page.evaluate(() => {
     const c = createCardFromBase('sunglasses_ta', 'opponent'); put('general_student', 'player', 4);
     const without = scoreAiAttendanceRemoval('opponent', c, 'seat', 0);
@@ -177,10 +177,10 @@ test('AIはプロ言の長がいる場合だけ全体ダメージを評価し、
     return { without, active, aura, suppressed: scoreAiAttendanceRemoval('opponent', c, 'seat', 0) };
   });
   expect(result.without).toBe(0); expect(result.active).toBeGreaterThan(0);
-  expect(result.aura).toBeGreaterThan(0); expect(result.suppressed).toBe(0);
+  expect(result.aura).toBe(0); expect(result.suppressed).toBe(0);
 });
 
-test('カードテストで条件を用意し、手札から出席して強化表示まで確認できる', async ({ page }) => {
+test('カードテストで条件を用意し、手札から出席してダメージと元の体力を確認できる', async ({ page }) => {
   await page.evaluate(() => {
     startCardTest('sunglasses_ta'); state.training.skipAnimations = true;
   });
@@ -194,11 +194,11 @@ test('カードテストで条件を用意し、手札から出席して強化�
   });
   await expect.poll(() => page.evaluate(() => battlePresentationBusy())).toBe(false);
   expect(await page.evaluate(() => listBoardRefs('player').map(getBoardCardFromRef)
-    .find(c => c.baseId === 'sunglasses_ta').maxHp)).toBe(2);
+    .find(c => c.baseId === 'sunglasses_ta').maxHp)).toBe(1);
   await page.screenshot({ path: test.info().outputPath('sunglasses-ta-board.png') });
 });
 
-test('ゲストの出席コマンドでもダメージと体力強化をホストで処理して同期する', async ({ page: host, browser }) => {
+test('ゲストの出席コマンドでもダメージと強化のない体力をホストで処理して同期する', async ({ page: host, browser }) => {
   const guest = await browser.newPage();
   try {
     await guest.goto(url);
@@ -217,12 +217,12 @@ test('ゲストの出席コマンドでもダメージと体力強化をホス�
       zone: 'seat', owner: 'player', index: 0 }));
     const command = await guest.evaluate(() => outbox.find(m => m.command));
     await host.evaluate(message => onlineHandleMessage({ ...message, type: 'command', protocol: ONLINE_PROTOCOL_VERSION }), command);
-    await expect.poll(() => host.evaluate(() => state.players.opponent.board.seats[0]?.maxHp)).toBe(2);
+    await expect.poll(() => host.evaluate(() => state.players.opponent.board.seats[0]?.maxHp)).toBe(1);
     await expect.poll(() => host.evaluate(() => battlePresentationBusy())).toBe(false);
     const resolved = await host.evaluate(() => onlineCreateSnapshot());
     await guest.evaluate(snapshot => onlineHandleMessage({ type: 'gameState', protocol: ONLINE_PROTOCOL_VERSION, snapshot }), resolved);
     expect(await guest.evaluate(() => [state.players.player.board.seats[0].baseId,
       state.players.player.board.seats[0].maxHp, state.players.opponent.board.seats[4].currentHp,
-      state.players.player.will])).toEqual(['sunglasses_ta', 2, 6, 7]);
+      state.players.player.will])).toEqual(['sunglasses_ta', 1, 6, 7]);
   } finally { await guest.close(); }
 });
