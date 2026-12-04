@@ -13,11 +13,8 @@
 
 ## 資料
 
-- [ルール・用語管理台帳](ルール・用語管理台帳.html) · [カード管理台帳](カード管理台帳.html)
-- [チバトル並べのルールと開発手順](narabe/README.md)
-- [開発・運用の手順](docs/development.md) · [開発ガイドライン](AGENTS.md)
-- [新ルールの実験](experimental-rules/README.md)
-- [AIの評価記録](docs/reviews/ai-evaluation-review.md) · [AIデッキの評価データ](docs/reviews/ai-battle-decks.review.json) · [表示・操作の検証記録](docs/reviews/design-qa.md)
+- [開発・運用の手順](docs/development.md)
+- [開発ガイドライン](AGENTS.md)
 
 ## リポジトリ構成
 
@@ -28,4 +25,4 @@
 | `server/` | オンライン対戦・対戦ログのサーバー |
 | `tests/` | 対戦、カード効果、画面操作のテスト |
 | `tools/` | ローカル確認と対戦ログ分析用のツール |
-| `docs/` | 開発手順と検証記録 |
+| `docs/` | 開発・運用手順 |
