@@ -41,11 +41,11 @@ test('能力値・共通カード登録・完成本文・更新情報・サー�
     return { name: c.name, stats: [c.cost, c.attack, c.hp], type: c.type, category: c.category,
       text: cardRulesText(c), proText: cardRulesText(createCardFromBase('pro_k', 'player')),
       direct: DIRECT_DECK_CARD_IDS.has(c.baseId), common: SPECIALTY_CARD_IDS.common.includes(c.baseId),
-      update: UPDATE_HISTORY.find(entry => entry.version === "ver.0.47.2"), commonIds: SPECIALTY_CARD_IDS.common };
+      update: UPDATE_HISTORY.find(entry => entry.version === "ver.0.48.0"), commonIds: SPECIALTY_CARD_IDS.common };
   });
   expect(result).toMatchObject({ name: 'グラサンTA', stats: [3, 1, 1], type: 'student', category: 'common', text,
     proText, direct: true, common: true });
-  expect(result.update.version).toBe('ver.0.47.2');
+  expect(result.update.version).toBe('ver.0.48.0');
   expect(result.update.changes.find(c => c.title === '咆哮').after).toContain('戦意2');
   const proChange = result.update.changes.find(c => c.title === 'プロ言の長');
   expect(proChange.before).toContain('自分の講義室にいる「TA」とつく出席者すべての体力を+1する。');

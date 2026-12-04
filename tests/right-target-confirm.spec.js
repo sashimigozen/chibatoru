@@ -52,12 +52,22 @@ test('自分への持ち物も講義室上の候補を拡大し、選択・解�
 test('どんぐりの進化対象も右側の確定前には進化しない',async({page})=>{
   await page.evaluate(()=>{
     const card=makeBoardCard(createCardFromBase('bird_a','player'));card.playedOnTurn=0;state.players.player.board.teacher=card;
-    state.players.player.hand=['donguri','donguri','demon_a_plus'].map(id=>createCardFromBase(id,'player'));beginItemUse(state.players.player.hand[0]);
+    state.players.player.hand=['donguri','donguri'].map(id=>createCardFromBase(id,'player'));
+    state.players.player.deck=['ruler','demon_a_plus','demon_a_plus'].map(id=>createCardFromBase(id,'player'));beginItemUse(state.players.player.hand[0]);
   });
   await page.locator('.board-card[data-owner="player"][data-zone="teacher"]').click();
   expect(await page.evaluate(()=>state.players.player.board.teacher.baseId)).toBe('bird_a');
   await page.locator('#itemTargetConfirmButton').click();
-  await expect.poll(()=>page.evaluate(()=>state.players.player.board.teacher?.baseId)).toBe('demon_a_plus');
+  await expect(page.locator('#threeGesturesHand button.card')).toHaveCount(2);
+  const selected = await page.evaluate(()=>state.players.player.deck[2].instanceId);
+  await page.locator('#threeGesturesHand button.card').nth(1).click();
+  await page.locator('#threeGesturesConfirmButton').click();
+  await expect.poll(()=>page.evaluate(()=>state.players.player.board.teacher?.instanceId)).toBe(selected);
+  expect(await page.evaluate(()=>({
+    hand: state.players.player.hand.length,
+    deck: state.players.player.deck.map(c=>c.baseId).sort(),
+    trash: state.players.player.trash.map(c=>c.baseId)
+  }))).toEqual({hand:0,deck:['demon_a_plus','ruler'],trash:['donguri','donguri']});
 });
 test('うれしい体験は右側で対象を確定した後だけ進化先の手札選択を出す',async({page})=>{
   await page.evaluate(()=>{
