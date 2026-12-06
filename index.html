@@ -17894,6 +17894,90 @@
       .effect-mode-option-label { font-size: 12px; }
       .effect-mode-option-text { font-size: 12px; line-height: 1.4; }
     }
+    @media (min-width: 961px) and (hover: hover) and (pointer: fine) {
+      .battle-screen .game-shell { overflow: clip !important; }
+      .battle-screen .player-hand-zone #playerHand { translate: 0 -20px; }
+      .battle-screen .slot.placement-valid.click-ready:not(.selection-candidate) {
+        box-shadow: inset 0 0 0 2px #268973, 0 0 12px #59a99649 !important;
+        background: #dff4e9 !important;
+      }
+      .battle-screen .slot.placement-valid.click-ready:not(.selection-candidate):is(:hover, :focus-visible) {
+        box-shadow: inset 0 0 0 3px #0f6b57, 0 0 0 2px #a8e1c8 !important;
+        background: #ccebdc !important;
+      }
+      .battle-screen .battle-card-preview .battle-card-preview-rules { font-size: 13px !important; line-height: 1.5 !important; }
+      .battle-screen .battle-card-preview-actions:has(.battle-card-use-button) { justify-items: end; }
+      .battle-screen .battle-card-preview-actions:has(> .battle-card-use-button.hidden:only-child) { display: none; }
+      .battle-screen .battle-card-preview-actions .battle-card-use-button {
+        min-height: 36px !important;
+        padding: 5px 10px !important;
+        font-size: 14px !important;
+      }
+      #teacherActionModal.board-action-popover {
+        inset: auto;
+        left: var(--action-menu-x);
+        top: var(--action-menu-y);
+        padding: 0;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        background: transparent;
+        backdrop-filter: none;
+      }
+      #teacherActionModal.board-action-popover .item-confirm-dialog {
+        display: block;
+        min-width: 0;
+        padding: 11px;
+        background: #f8fbfd;
+        border: 1px solid #8aa6b8;
+        border-radius: 9px;
+        box-shadow: 0 6px 22px #18375044;
+      }
+      #teacherActionModal.board-action-popover :is(#teacherActionCard, #teacherActionText, #teacherActionCancelButton) { display: none; }
+      #teacherActionModal.board-action-popover .teacher-action-copy { gap: 8px; }
+      #teacherActionModal.board-action-popover h2 { font-size: 14px; color: #203e52; margin: 0 3px; }
+      #teacherActionModal.board-action-popover .teacher-action-buttons { display: flex; gap: 6px; margin: 0; }
+      #teacherActionModal.board-action-popover .teacher-action-buttons .button {
+        width: auto;
+        min-width: 0;
+        min-height: 34px;
+        padding: 6px 10px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      #threeGesturesStage.effect-mode-choice { background: rgba(7, 18, 30, .43); }
+      #threeGesturesStage.effect-mode-entering { animation-name: desktop-effect-mode-backdrop-in; }
+      #threeGesturesStage.effect-mode-choice #threeGesturesMessage,
+      #threeGesturesStage.effect-mode-choice #threeGesturesTitle:empty { display: none; }
+      #threeGesturesStage.effect-mode-choice #threeGesturesTitle {
+        justify-self: end;
+        margin-inline-end: 5px;
+        padding: 4px 10px;
+        border: 0;
+        border-radius: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      #threeGesturesStage.effect-mode-choice #threeGesturesHand { counter-reset: effect-option; }
+      #threeGesturesStage .effect-mode-option { counter-increment: effect-option; padding-inline-end: 46px; }
+      #threeGesturesStage .effect-mode-option.selected { translate: none; }
+      #threeGesturesStage .effect-mode-option.selected::after {
+        content: "";
+        position: absolute;
+        inset-inline-end: 17px;
+        top: 50%;
+        width: 7px;
+        height: 12px;
+        border: solid #e3f8ff;
+        border-width: 0 2px 2px 0;
+        transform: translateY(-65%) rotate(45deg);
+      }
+      #threeGesturesStage .effect-mode-option:has(.effect-mode-option-text) .effect-mode-option-label { display: none; }
+      #threeGesturesStage .effect-mode-option-text { font-size: 15px; }
+      #threeGesturesStage .effect-mode-option-text::before { content: counter(effect-option) ". "; font-weight: 800; }
+    }
+    @keyframes desktop-effect-mode-backdrop-in {
+      from { background-color: transparent; }
+      to { background-color: rgba(7, 18, 30, .43); }
+    }
     @media (prefers-reduced-motion: reduce) {
       #threeGesturesStage.effect-mode-choice,
       #threeGesturesStage.effect-mode-choice .effect-mode-source-card,
@@ -18739,7 +18823,7 @@
         <div class="mulligan-hand" id="mulliganHand"></div>
         <div class="mulligan-action-row hidden" id="thinItemChoiceActions">
           <button class="button mulligan-hand-button" id="thinItemKeepConfirmButton" type="button">この4枚を残す</button>
-          <button class="selection-peek-button" type="button" data-selection-peek="hide" aria-label="講義室を見る" title="講義室を見る">
+          <button class="selection-peek-button" type="button" data-selection-peek="hide" aria-label="講義室を見る">
             <span class="eye-icon closed" aria-hidden="true"></span>
           </button>
         </div>
@@ -18757,7 +18841,7 @@
         </div>
         <div class="mulligan-action-row">
           <button class="button mulligan-hand-button" id="threeGesturesConfirmButton" type="button">3枚選択で確定</button>
-          <button class="selection-peek-button" type="button" data-selection-peek="hide" aria-label="講義室を見る" title="講義室を見る">
+          <button class="selection-peek-button" type="button" data-selection-peek="hide" aria-label="講義室を見る">
             <span class="eye-icon closed" aria-hidden="true"></span>
           </button>
         </div>
@@ -18773,7 +18857,7 @@
       </div>
     </div>
 
-    <button class="selection-peek-return hidden" id="selectionPeekReturnButton" type="button" aria-label="選択画面に戻る" title="選択画面に戻る">
+    <button class="selection-peek-return hidden" id="selectionPeekReturnButton" type="button" aria-label="選択画面に戻る">
       <span class="eye-icon" aria-hidden="true"></span>
     </button>
 
@@ -19094,7 +19178,7 @@
         <div class="item-confirm-actions">
           <button class="button secondary" id="wontonExchangeSkipButton" type="button">使わない</button>
           <button class="button" id="wontonExchangeUseButton" type="button">使う</button>
-          <button class="selection-peek-button" type="button" data-selection-peek="hide" aria-label="講義室を見る" title="講義室を見る">
+          <button class="selection-peek-button" type="button" data-selection-peek="hide" aria-label="講義室を見る">
             <span class="eye-icon closed" aria-hidden="true"></span>
           </button>
         </div>
@@ -19247,6 +19331,7 @@
   <script src="ai-battle-decks.js?v=0.43.0-natsui-decks"></script>
   <script>
     const SIDES = { player: "あなた", opponent: "相手AI" };
+    const desktopBattleInput = window.matchMedia("(min-width: 961px) and (hover: hover) and (pointer: fine)");
     const SOLO_OPPONENT_LABEL = "相手AI";
     const ONLINE_OPPONENT_LABEL = "相手";
     const ONLINE_PROTOCOL_VERSION = 1;
@@ -20506,6 +20591,15 @@
 
     const UPDATE_READ_STORAGE_KEY = "chibattle-read-updates-v3";
     const UPDATE_HISTORY = [
+      {
+        version: "ver.0.48.1", versioning: "semver", date: "2026年12月6日",
+        summary: "PCの対戦画面を見直しました。",
+        changes: [
+          { category: "表示・操作改善", title: "手札と出席先", after: "手札を少し上に配置し、カードを選ぶと出席できるマスを緑の枠で表示します。持ち物の詳細からも使用できます。" },
+          { category: "表示・操作改善", title: "講義と足軽", after: "出席者の横に行動メニューを表示します。メニューや足軽の移動先候補の外をクリックすると選択を閉じられます。" },
+          { category: "表示・操作改善", title: "効果の選択", after: "効果本文を表示し、複数選択時は選んだ効果にチェックを付けます。講義室と選択画面は目のアイコンで切り替えられます。カードの能力値・効果はそのままです。" }
+        ]
+      },
       {"version": "ver.0.48.0", "versioning": "semver", "date": "2026年12月4日", "summary": "新カード「準伝学生」を追加し、咆哮・プロ言の長と既存5枚を調整しました。", "changes": [{"category": "新カード", "title": "準伝学生", "after": "準伝学生／学生／共通カード／戦意10／攻撃力9／体力9\n[陽気]"}, {"category": "カード調整", "title": "咆哮", "before": "咆哮／持ち物／展開・敵増殖／戦意5／攻撃力0／体力0\nお互いの学生すべてに、それぞれの体力が1になるまでダメージを与える。", "after": "咆哮／持ち物／展開・敵増殖／戦意2／攻撃力0／体力0\nお互いの学生すべてに、それぞれの体力が1になるまでダメージを与える。", "beforeHighlights": ["戦意5"], "afterHighlights": ["戦意2"]}, {"category": "カード調整", "title": "プロ言の長", "before": "プロ言の長／教師／展開・敵増殖／戦意5／攻撃力2／体力2\nこのカードを手札から教卓マスに出席させたとき、自分の1行1列と1行3列にTAを1人ずつ出席させ、「咆哮」1枚を手札に生成する。\nこのカードが教卓マスにいるかぎり、自分の講義室にいる「TA」とつく出席者すべての体力を+1する。", "after": "プロ言の長／教師／展開・敵増殖／戦意5／攻撃力2／体力2\nこのカードを手札から教卓マスに出席させたとき、自分の手札に「咆哮」1枚を生成する。その後、自分の1行1列と1行3列に「TA」を1人ずつ出席させる。", "beforeHighlights": ["このカードを手札から教卓マスに出席させたとき、自分の1行1列と1行3列にTAを1人ずつ出席させ、「咆哮」1枚を手札に生成する。", "このカードが教卓マスにいるかぎり、自分の講義室にいる「TA」とつく出席者すべての体力を+1する。"], "afterHighlights": ["このカードを手札から教卓マスに出席させたとき、自分の手札に「咆哮」1枚を生成する。その後、自分の1行1列と1行3列に「TA」を1人ずつ出席させる。"]}, {"category": "カード調整", "title": "フランスの朝倉", "before": "フランスの朝倉／教師／妨害・LO／戦意4／攻撃力4／体力1\nこのカードを手札から出席させたとき、講義室の環境カードを破壊する。", "after": "フランスの朝倉／教師／妨害・LO／戦意4／攻撃力4／体力1\nこのカードが出席したとき、環境マスにあるカードを破壊する。\nそうしたなら、このカードの攻撃力を+2する。", "beforeHighlights": ["このカードを手札から出席させたとき", "講義室の環境カード"], "afterHighlights": ["このカードが出席したとき", "環境マスにあるカード", "そうしたなら、このカードの攻撃力を+2する。"]}, {"category": "カード調整", "title": "鬼島哀", "before": "鬼島哀／教師／共通カード／戦意0／攻撃力6／体力5\n[陽気]\n[進化]：「愛ちゃん」\n進化したとき、相手の学生すべてに1ダメージを与える。", "after": "鬼島哀／教師／共通カード／戦意0／攻撃力6／体力6\n[進化]：「愛ちゃん」\n進化したとき、相手の講義室にいる学生すべてに1ダメージを与える。", "beforeHighlights": ["体力5", "[陽気]"], "afterHighlights": ["体力6", "相手の講義室にいる学生"]}, {"category": "カード調整", "title": "デザインフェアリー", "before": "デザインフェアリー／教師／デザイン／戦意3／攻撃力1／体力2\nこのカードを手札から教卓マスに出席させたとき、相手の3行目にいる学生を、空いている1行目の席マスへ移動させてもよい。", "after": "デザインフェアリー／教師／デザイン／戦意3／攻撃力1／体力2\nこのカードを手札から教卓マスに出席させたとき、相手の3行目にいる学生のうち、移動できる学生すべてを相手の1行目の空いている席マスへ移動させる。", "beforeHighlights": ["学生を、空いている1行目の席マスへ", "移動させてもよい。"], "afterHighlights": ["学生のうち、移動できる学生すべてを相手の1行目の空いている席マスへ", "移動させる。"]}, {"category": "カード調整", "title": "デザインデーモンスレイヤー", "before": "デザインデーモンスレイヤー／教師／デザイン／戦意4／攻撃力2／体力2\nこのカードを手札から出席させたとき、「定規」1枚を手札に生成する。\nこのカードを手札から教卓マスに出席させたとき、自分のデッキから「定規」1枚までを引く。\nこのカードが教卓マスにいるかぎり、[講義]の対象はヴァンパイアになる。", "after": "デザインデーモンスレイヤー／教師／デザイン／戦意4／攻撃力3／体力3\nこのカードを手札から出席させたとき、自分の手札に「定規」1枚を生成する。\nこのカードを手札から教卓マスに出席させたとき、自分のデッキから「定規」を1枚まで引く。\nこのカードが教卓マスにいるかぎり、[講義]の対象はヴァンパイアになる。", "beforeHighlights": ["攻撃力2", "体力2", "「定規」1枚を手札に生成する。", "「定規」1枚までを引く。"], "afterHighlights": ["攻撃力3", "体力3", "自分の手札に「定規」1枚を生成する。", "「定規」を1枚まで引く。"]}, {"category": "カード調整", "title": "どんぐり", "before": "どんぐり／持ち物／デザイン／戦意0／攻撃力0／体力0\nこのカードは、自分の手札に「どんぐり」が2枚あり、さらに「デザインデストロイファルコン」がある場合にのみ使える。\n自分の手札から「デザインデストロイファルコン」1枚を選び、自分の講義室の「デザインファルコン」1人を進化させる。この効果で進化する場合、進化のための戦意は消費せず、進化元を出席させたターンでも進化できる。", "after": "どんぐり／持ち物／デザイン／戦意0／攻撃力0／体力0\n自分の手札に、このカードを含めて「どんぐり」が2枚以上あるなら使用できる。\n自分の講義室の「デザインファルコン」1人を指名し、自分のデッキから「デザインデストロイファルコン」1枚を選ぶ。\nこのカードを含む手札の「どんぐり」2枚を使い、指名した出席者を選んだカードに進化させる。この効果で進化するとき、戦意を消費せず、進化元を出席させたターンでも進化できる。", "beforeHighlights": ["自分の手札に「どんぐり」が2枚あり、さらに「デザインデストロイファルコン」がある場合にのみ使える。", "自分の手札から「デザインデストロイファルコン」1枚を選び"], "afterHighlights": ["このカードを含めて「どんぐり」が2枚以上", "自分のデッキから「デザインデストロイファルコン」1枚を選ぶ。", "このカードを含む手札の「どんぐり」2枚を使い、指名した出席者を選んだカードに進化させる。"]}, {"category": "システム", "title": "調整後のカードテスト", "after": "咆哮とプロ言の長のカードテストを、生成・指定席へのTAの出席・学生へのダメージとグラサンTAの追撃を試せる状態へ整備しました。TAの体力強化は効果・詳細・継続効果の表示から削除し、AIの評価も新しい状態で確認しました。生成専用の分類と、既存のダメージ軽減・無効化は維持しています。"}, {"category": "システム", "title": "新カードと調整カードのテスト", "after": "カード詳細から、環境破壊後の強化、学生の移動、デッキから選ぶ進化と戦意0での処理を確認できるようにしました。"}]},
       {"version": "ver.0.47.1", "versioning": "semver", "date": "2026年12月3日", "summary": "使用前の選択のキャンセル、対戦ログ、AIの環境カードの判断を改善しました。", "changes": [{"category": "表示・操作改善", "title": "融合・使用前の選択のキャンセル", "after": "融合・出席・持ち物の使用前の選択で、選択範囲の外を押すと取り消せるように統一しました。出席・使用後の効果処理や、非公開のカードを確認済みの選択は対象外です。PC・スマートフォンで、対象の選択・確定を妨げず、手札・戦意を維持して再操作できることを確認するテストを更新しました。カードの能力値・本文・効果内容は変更していません。"},{"category": "表示・操作改善", "title": "対戦ログの操作案内", "after": "出席・攻撃・指名・持ち物の使用など、実行できなかった操作の案内を対戦ログに記録しないようにしました。実際の行動・効果・ダメージの記録と、操作の可否は維持しています。"},{"category": "表示・操作改善", "title": "キングキングキングの盤面表示", "after": "講義室にいるキングキングキングの攻撃力と現在の体力を、ほかの出席者と同じ大きさの数字で表示します。手札の「キング」表記、能力値、効果、演出は変更していません。PC・スマートフォンと通信対戦で、反撃を肩代わりした後も体力が更新されることを確認しました。"},{"category": "表示・操作改善", "title": "キングキングキングの手札と融合演出", "after": "未融合のキングキングキングが手札にあるときだけ、カードの内側に錆びを表示します。融合中は元のカード面を保ち、中央のキングキングキングへアグロキング3枚が集まった後、完成カードの上に王冠の絵を表示します。PC・スマートフォンと通信対戦で表示を確認しました。能力値と効果は変更していません。"},{"category": "表示・操作改善", "title": "超キングの手札・融合・出席演出", "after": "融合後のカードは手札にある間、カード名に光が重ならないよう金色の縁だけが輝きます。「超キング」の帯は融合時ではなく出席時に表示します。出席時はカード枠を出さず、王冠の絵の下に帯を置き、金の紋章と光が広がります。盤面の表示、能力値と効果は変更していません。PC・スマートフォンと通信対戦で確認しました。"},{"category": "不具合修正", "title": "同名の環境カードとAIの判断", "after": "AIが配置できない同名の環境カードを繰り返し使おうとする問題を修正しました。継続効果が無効な間も同名の上書きを禁止します。同名でも上書きできるカードの例外は維持しています。双方のAIの候補選びと、拒否した操作で手札・戦意・ログが変わらないことを確認するテストを追加しました。カードの能力値・本文・効果内容は変更していません。"}]},
       {"version": "ver.0.47.0", "versioning": "semver", "date": "2026年12月2日", "summary": "新カード「キングキングキング」を追加し、山梨最低賃金2円、AIの判断、万豚記の効果確認を更新しました。", "changes": [{"category": "新カード", "title": "キングキングキング", "after": "キングキングキング／学生／共通カード／戦意キング／攻撃力キング／体力キング\n[キング]\n(キング)「***キング***」キング一キングをキングしてキングする。このキングにキングする。キング、これは[超キング]を持つ。\n\n手札の「アグロキング」3枚をこのカードに融合できる。\n対戦時の戦意・攻撃力・体力は順に3・3・3です。融合後も名前は変わらず、対戦時の戦意・攻撃力・体力は6・6・9になります。\n[超キング]\n[陽気]\nこのカードを手札から出席させたとき、同じ行にいる他の自分の学生すべての攻撃力を+2、体力を+2する。その後、それらの体力を全回復する。\n自分のターンに1回、同じ行にいる他の自分の学生が攻撃で受ける反撃ダメージを、代わりにこのカードが受ける。"},{"category": "カード調整", "title": "山梨最低賃金2円", "before": "山梨最低賃金2円／持ち物／共通カード／戦意3／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。", "after": "山梨最低賃金2円／持ち物／共通カード／戦意4／攻撃力0／体力0\n次の自分のターン開始時まで、お互いはデッキからカードを引けない。", "beforeHighlights": ["戦意3", "次の自分のターン開始時まで、お互いはデッキからカードを引くことも、手札に加えることもできない。"], "afterHighlights": ["戦意4", "次の自分のターン開始時まで、お互いはデッキからカードを引けない。"]},{"category": "カード調整", "title": "キングキングキング（融合後）", "before": "キングキングキング（融合後）／学生／共通カード／戦意キング／攻撃力キング／体力キング\n[超キング]\nこのカードを手札から出席させたとき、同じ行にいる他の自分の学生すべての攻撃力を+2、体力を+2する。その後、それらの体力を全回復する。\n自分のターンに1回、同じ行にいる他の自分の学生が攻撃で受ける反撃ダメージを、代わりにこのカードが受ける。", "after": "キングキングキング（融合後）／学生／共通カード／戦意キング／攻撃力キング／体力キング\n[超キング]\n[陽気]\nこのカードを手札から出席させたとき、同じ行にいる他の自分の学生すべての攻撃力を+2、体力を+2する。その後、それらの体力を全回復する。\n自分のターンに1回、同じ行にいる他の自分の学生が攻撃で受ける反撃ダメージを、代わりにこのカードが受ける。", "afterHighlights": ["[陽気]"]},{"category": "システム", "title": "ドロー禁止中の手札への追加", "after": "「引く」と書かれた通常ドロー・サーチは引き続き禁止し、候補を見て選ぶ「手札に加える」は使えるようにしました。双方の操作・AI・継続効果の表示を揃え、カードテストと動作確認を整備しました。"},{"category": "システム", "title": "キングキングキングのカードテスト", "after": "アグロキング3枚の融合、同じ行の強化と全回復、反撃の肩代わりに加え、融合後の陽気を試せるようにしました。出席したターンは出席者に攻撃でき、相手本体には攻撃できないことを確認しました。戦意・攻撃力・体力は変更していません。"},{"category": "表示・操作改善", "title": "万豚記の効果確認", "after": "ターン終了時にカードと効果説明を表示し、「使う」「使わない」を選べるようにしました。「使う」を選ぶと、校外エリアへ送る手札を選べます。講義室を確認するボタンは、既存の選択画面と同じ目のアイコンに統一しました。講義室を確認して選択へ戻ることもできます。オンライン双方の操作と観戦、選択中の同期、画面切り替えを確認するテストを追加・更新しました。カードの能力値・本文・効果内容・処理順は変更していません。"},{"category": "表示・操作改善", "title": "キングキングキングのカード枠と戴冠演出", "after": "手札・講義室・カード一覧は他の学生と同じデザインに揃え、融合前は枠のくすみ、融合後は金の縁で見分けられるようにしました。王冠の絵は融合・出席の演出に使います。出席演出ではカードを画面中央に揃え、深紅の幕、金の紋章と金縁の光を追加しました。PC・スマートフォンでの中央位置と余白、動きを減らす設定でも出席が完了することを確認しました。"},{"category": "表示・操作改善", "title": "4枚のシンボルイラスト", "after": "トジリカ・フットキリ・ヨハバリ・ハバヨセ!のイラスト欄に、それぞれのシンボルを追加しました。手札・カード詳細・デッキ表示で共通の絵を表示します。画像の読み込みと既存カードの表示を確認しました。カードの能力値・本文・効果内容は変更していません。"},{"category": "不具合修正", "title": "AIの手札・効果選択", "after": "手札を校外エリアへ送るとき、提出で発動する効果と、使用後に残る戦意を考慮するようにしました。ドロー禁止中のピニゲは、発動できないサーチより除去や戦意回復を優先します。カードの能力値や効果内容は変更せず、双方のAIで動作を確認しました。"}]},
@@ -29385,7 +29479,17 @@
     ["click", "dblclick", "pointerdown", "pointermove", "mouseover", "mousemove", "keydown", "dragstart", "drop", "contextmenu", "wheel"].forEach(type => {
       document.addEventListener(type, event => {
         if (type === "pointerdown") handExpandReleaseClickPending = false;
+        if (type === "keydown" && event.key === "Escape"
+          && (hasBoardActionPopover() || isDesktopAshigaruDestination()) && cancelPendingBattleSelection()) {
+          event.preventDefault(); event.stopImmediatePropagation(); return;
+        }
         if (type === "click") {
+          const heldCard = event.target.closest('.board-card[data-detail-pressed="true"]');
+          if (hasBoardActionPopover() && heldCard?.dataset.cardId === pendingTeacherActionRef.instanceId) {
+            // Releasing the press that opened this menu should leave it open.
+            suppressClickAfterDetailPress(heldCard, event);
+            return;
+          }
           if (clickIsOutsidePendingSelection(event.target) && cancelPendingBattleSelection()) {
             event.preventDefault(); event.stopImmediatePropagation(); return;
           }
@@ -37551,8 +37655,6 @@
     function openItemConfirm(card) {
       if (!card || card.type !== "item") return;
       hideCardTooltip();
-      // Clicking an item only opens its details. Using an item always starts
-      // with dragging it onto the playmat or onto a valid target.
       state.pendingItemConfirmId = null;
       showBattleCardPreview(card);
     }
@@ -37574,8 +37676,11 @@
         && canUseAshigaru("player", entry);
       if (!card || (!lecture && !move)) return false;
       pendingTeacherActionRef = { ...ref, instanceId: card.instanceId };
-      elements.teacherActionCard.innerHTML = cardShellTemplate(card);
-      elements.teacherActionTitle.textContent = move ? "出席者の行動を選ぶ" : "教師の行動を選ぶ";
+      const popover = desktopBattleInput.matches;
+      elements.teacherActionModal.classList.toggle("board-action-popover", popover);
+      elements.teacherActionModal.setAttribute("aria-modal", String(!popover));
+      elements.teacherActionCard.innerHTML = popover ? "" : cardShellTemplate(card);
+      elements.teacherActionTitle.textContent = popover ? card.name : move ? "出席者の行動を選ぶ" : "教師の行動を選ぶ";
       elements.teacherActionText.textContent = move
         ? "足軽の移動では行動権を消費しません。"
         : "この教師で攻撃するか、講義を行うかを選んでください。どちらかを行うと、この教師は行動済みになります。";
@@ -37592,8 +37697,31 @@
       elements.teacherActionModal.classList.remove("hidden");
       hideCardTooltip();
       hideBattleCardPreview();
+      positionTeacherActionMenu();
       scheduleCardTemplateScaleSync();
       return true;
+    }
+
+    function hasBoardActionPopover() {
+      return Boolean(pendingTeacherActionRef && elements.teacherActionModal.classList.contains("board-action-popover"));
+    }
+
+    function positionTeacherActionMenu() {
+      if (!hasBoardActionPopover()) return;
+      const menu = elements.teacherActionModal;
+      const anchor = elements.battleScreen.querySelector(`.board-card[data-card-id="${CSS.escape(pendingTeacherActionRef.instanceId)}"]`);
+      if (!desktopBattleInput.matches || state.screen !== "battle" || !anchor) {
+        closeTeacherActionChoice();
+        return;
+      }
+      const bounds = anchor.getBoundingClientRect();
+      const width = menu.offsetWidth;
+      const height = menu.offsetHeight;
+      const gap = 12;
+      const left = bounds.right + width + 2 * gap <= innerWidth ? bounds.right + gap : bounds.left - width - gap;
+      const top = bounds.top + (bounds.height - height) / 2;
+      menu.style.setProperty("--action-menu-x", `${Math.max(gap, left)}px`);
+      menu.style.setProperty("--action-menu-y", `${Math.max(gap, Math.min(top, innerHeight - height - gap))}px`);
     }
 
     function closeTeacherActionChoice() {
@@ -40039,6 +40167,7 @@
         : "移動させる出席者を盤面から1人まで指名してください。";
       if (kind === "movement_destination") {
         options.context.targetOwner = choiceOptions.targetOwner;
+        if (choiceOptions.voluntaryAshigaru) options.context.voluntaryAshigaru = true;
         options.message = "移動先の空きマスを盤面から選んでください。";
       }
       if (kind === "attendance_seats") {
@@ -50347,7 +50476,7 @@
         entry = entries.find(candidate => candidate.card.instanceId === chosen?.instanceId);
       }
       if (!entry || token !== state.preBattleToken || state.gameOver) return;
-      const destination = await chooseAttendeeMoveDestination(side, source, entry, { required: false });
+      const destination = await chooseAttendeeMoveDestination(side, source, entry, { required: false, voluntaryAshigaru: ashigaru });
       if (!destination || token !== state.preBattleToken || state.gameOver) return;
       const { instanceId } = entry.card;
       if (onlineCanSendCommand()) {
@@ -50457,7 +50586,7 @@
         choiceScore: options.score ? options.score(ref) : movementPositionValue(side, entry, ref)
       }));
       return chooseFusionEffectCards(side, source, choices, 1, "movement_destination", {
-        required: options.required !== false, targetOwner
+        required: options.required !== false, targetOwner, voluntaryAshigaru: options.voluntaryAshigaru
       })
         .then(([choice]) => choice ? { owner: targetOwner, zone: choice.choiceZone, index: choice.choiceIndex } : null);
     }
@@ -50557,7 +50686,14 @@
       return Boolean(getHandCard("player", pending?.itemId || state.selectedHandId));
     }
 
+    function isDesktopAshigaruDestination(choice = state.pendingCardChoice) {
+      return desktopBattleInput.matches && choice?.mode === "fusion_effect_choice"
+        && choice.context?.voluntaryAshigaru === true && choice.min === 0;
+    }
+
     function clickIsOutsidePendingSelection(target) {
+      if (hasBoardActionPopover()) return !elements.teacherActionModal.contains(target);
+      if (isDesktopAshigaruDestination()) return !target.closest(".slot.selection-candidate, #itemTargetConfirmButton");
       if (!cancellableBattleSelection()) return false;
       if (state.pendingCardChoice && !isBoardCardChoice()) {
         // The modal's surrounding surface cancels; its cards and controls do not.
@@ -50577,6 +50713,17 @@
     }
 
     function cancelPendingBattleSelection() {
+      if (hasBoardActionPopover()) {
+        closeTeacherActionChoice();
+        refreshBattleInputCursor();
+        return true;
+      }
+      if (isDesktopAshigaruDestination()) {
+        // Resolve the optional choice with zero destinations, so its waiter is released.
+        state.pendingCardChoice.selectedIds = [];
+        confirmCardChoiceSelection();
+        return true;
+      }
       if (!cancellableBattleSelection()) return false;
       state.pendingCardChoice = null;
       clearSelections();
@@ -50747,7 +50894,7 @@
       renderOnlineLobby();
       renderStatus();
       renderHands();
-      syncHandFusionPreview();
+      syncHandCardPreviewActions();
       window.ChibattleDraw?.sync();
       renderPreBattleStage();
       renderMulliganStage();
@@ -50755,6 +50902,7 @@
       renderSelectionPeekReturn();
       renderTrashDetailStage();
       renderBoards();
+      positionTeacherActionMenu();
       renderPlayerProfile();
       renderProfileViewer();
       renderHomeUpdateStatus();
@@ -51629,6 +51777,7 @@
       elements.startButton.classList.add("hidden");
       elements.startButton.disabled = true;
       const boardChoice = isBoardCardChoice();
+      const awaitingAshigaruDestination = isDesktopAshigaruDestination() && !state.pendingCardChoice.selectedIds.length;
       const attendChoice = Boolean(state.pendingAttendTarget && !state.pendingAttendTarget.awaitingRemote);
       const choosingItemTargets = Boolean(boardChoice || attendChoice || state.pendingMultiItem || state.pendingPanpanItem || state.pendingDestroyItem || state.pendingThreeGestures || state.pendingKingGhidorahBed);
       const choosingCrotchFebreze = state.pendingMultiItem?.mode?.startsWith("crotch_febreze_");
@@ -51638,7 +51787,7 @@
         || (state.pendingPanpanItem?.stage === "enemy")
         || state.pendingKingGhidorahBed
       );
-      elements.itemTargetConfirmButton.classList.toggle("hidden", spectator || choosingCrotchFebreze || (!boardChoice && !attendChoice && !state.pendingMultiItem && !state.pendingPanpanItem && !state.pendingDestroyItem && !state.pendingKingGhidorahBed));
+      elements.itemTargetConfirmButton.classList.toggle("hidden", spectator || choosingCrotchFebreze || awaitingAshigaruDestination || (!boardChoice && !attendChoice && !state.pendingMultiItem && !state.pendingPanpanItem && !state.pendingDestroyItem && !state.pendingKingGhidorahBed));
       elements.itemTargetConfirmButton.classList.toggle("destroy-confirm", destructiveConfirmation);
       elements.itemTargetConfirmButton.textContent = state.pendingMultiItem
         ? state.pendingMultiItem.mode === "big_wall"
@@ -52887,7 +53036,9 @@
       }
       stage.classList.add("effect-mode-choice");
       const single = choice.min === 1 && choice.max === 1;
-      elements.threeGesturesTitle.textContent = `効果を${choice.max}つ選んでください`;
+      elements.threeGesturesTitle.textContent = desktopBattleInput.matches
+        ? (single ? "" : `${choice.selectedIds.length} / ${choice.max}`)
+        : `効果を${choice.max}つ選んでください`;
       elements.threeGesturesMessage.textContent = single ? choice.title
         : `${choice.title}　${choice.selectedIds.length}/${choice.max} 選択中${choice.context?.kind === "point_modes" ? "・番号順に処理" : ""}`;
       elements.threeGesturesConfirmButton.classList.toggle("hidden", choice.min === choice.max);
@@ -54925,6 +55076,17 @@
       slot.classList.toggle("blocked", zone === "seat" && (isSeatBlocked(owner, index) || isSeatClosedByAggro(owner, index)));
       slot.classList.toggle("tutorial-allowed-target", isTutorialActive() && currentTutorialStep()?.action === "playCard" && tutorialRefMatches(currentTutorialStep().target, owner, zone, index));
       setupSlotEvents(slot, zone, owner, index);
+      if (desktopBattleInput.matches && slot.classList.contains("click-ready")
+        && (slot.classList.contains("placement-valid") || slot.classList.contains("selection-candidate"))) {
+        slot.setAttribute("role", "button");
+        if (!slot.hasAttribute("aria-label")) slot.setAttribute("aria-label", label);
+        slot.tabIndex = 0;
+        slot.onkeydown = (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          slot.click();
+        };
+      }
       return slot;
     }
 
@@ -59515,10 +59677,15 @@
       if (elements.battleCardPreview) elements.battleCardPreview._oneEyedPeekRevealToken = null;
     }
 
-    function syncHandFusionPreview() {
+    function syncHandCardPreviewActions() {
       const preview = elements.battleCardPreview;
       if (!preview._previewCard) return;
       const card = getHandCard("player", preview._previewCard.instanceId);
+      const use = preview.querySelector("[data-preview-use-item]");
+      if (use) {
+        use.classList.toggle("hidden", !desktopBattleInput.matches || !card || state.currentSide !== "player" || state.gameOver);
+        use.disabled = !canDropHandCardOnPlaymat(card);
+      }
       const canFuse = Boolean(card && canPlayerStartHandFusion());
       const ruler = preview.querySelector("[data-preview-ruler-fuse]");
       if (ruler) ruler.disabled = !canFuse || !canPlayerFuseRulers(card);
@@ -59555,7 +59722,11 @@
         ? `<button class="button" type="button" data-preview-horse-fusion="true">融合する</button>` : "";
       const genericFusionMarkup = handFusionCapacity(card) && !isCrownedTripleKing(card) && getHandCard("player",card.instanceId)
         ? `<button class="button" type="button" data-preview-any-hand-fusion="true">融合する</button>` : "";
-      const previewActions = [rulerFusionMarkup, diamondDustRecoveryMarkup, utaFusionMarkup, horseFusionMarkup, genericFusionMarkup].filter(Boolean);
+      const itemUseMarkup = desktopBattleInput.matches && card.type === "item" && !isOnlineSpectator()
+        && getHandCard("player", card.instanceId) && !isOwnedUtaFusionMaterial && !horseFusionMarkup
+        ? `<button class="button battle-card-use-button" type="button" data-preview-use-item>${["friendly", "friendlyAny", "enemy", "anyBoard"].includes(card.target) ? "対象を選ぶ" : "使う"}</button>`
+        : "";
+      const previewActions = [rulerFusionMarkup, diamondDustRecoveryMarkup, utaFusionMarkup, horseFusionMarkup, genericFusionMarkup, itemUseMarkup].filter(Boolean);
       const actionMarkup = previewActions.length > 0
         ? `<div class="battle-card-preview-actions${previewActions.length === 1 ? " single" : ""}">${previewActions.join("")}</div>`
         : "";
@@ -59567,7 +59738,7 @@
       `;
       elements.battleCardPreview._effectDetails = previewDetail.effectDetails;
       elements.battleCardPreview._previewCard = card;
-      syncHandFusionPreview();
+      syncHandCardPreviewActions();
       elements.battleCardPreview.classList.remove("preview-card-collection");
       elements.battleCardPreview.classList.remove("preview-type-help");
       elements.battleCardPreview.classList.remove("hidden");
@@ -61087,6 +61258,14 @@
     window.addEventListener("resize", scheduleCardTemplateScaleSync);
     window.addEventListener("resize", syncHomeDeskLayout);
     window.addEventListener("resize", syncBattleLayout);
+    window.addEventListener("resize", positionTeacherActionMenu);
+    desktopBattleInput.addEventListener("change", () => {
+      syncHandCardPreviewActions();
+      if (state.screen !== "battle") return;
+      renderThreeGesturesStage();
+      renderControls();
+      renderBoards();
+    });
     window.addEventListener("resize", positionBattleProfileButtons);
     elements.battleScreen.addEventListener("scroll", positionBattleProfileButtons, { capture: true, passive: true });
     window.addEventListener("resize", applyHomeFavoriteCardPerspective);
@@ -61617,6 +61796,12 @@
       if (event.target === elements.deckModal) closeDeckWindow();
     });
     elements.battleCardPreview.addEventListener("click", (event) => {
+      if (event.target.closest("[data-preview-use-item]")) {
+        event.stopPropagation();
+        const card = elements.battleCardPreview._previewCard;
+        if (desktopBattleInput.matches && card) performHandDropOnPlaymat(card.instanceId);
+        return;
+      }
       if (event.target.closest("[data-related-card-back]")) {
         event.stopPropagation();
         returnToRelatedCard(elements.battleCardPreview, showBattleCardPreview);
