@@ -17998,7 +17998,7 @@
   <link rel="stylesheet" href="mulligan-ui.css?v=0.23.19-confirm" />
 <link rel="stylesheet" href="cards-ui.css?v=0.41.0-match-common" />
   <link rel="stylesheet" href="desktop-ui.css?v=0.26.0" />
-  <link rel="stylesheet" href="narabe-entry.css" />
+  <link rel="stylesheet" href="narabe-entry.css?v=0.49.0" />
   <link rel="stylesheet" href="gacha-ui.css?v=0.25.1-shop" />
   <link rel="stylesheet" href="triple-king.css?v=0.47.1-royal-arrival" />
 </head>
@@ -18376,10 +18376,18 @@
           <span class="online-match-main">プライベートマッチ</span>
           <span class="online-match-sub">部屋コードを作る、または入力して入室します</span>
         </button>
-        <button class="online-match-button" id="onlineFourMatchButton" type="button">
-          <span class="online-match-main">チバトル並べ</span>
-          <span class="online-match-sub">4〜6人で対戦・空席はCPUが参加</span>
-        </button>
+        <div class="online-minigame-row">
+          <button class="online-match-button" id="onlineFourMatchButton" type="button">
+            <span class="online-match-main">チバトル並べ</span>
+            <span class="online-match-sub">4〜6人で対戦・空席はCPUが参加</span>
+          </button>
+          <button class="online-match-button online-minigame-button" type="button" data-minigame="quiz">
+            <span class="online-match-main">早押しクイズ大会</span>
+          </button>
+          <button class="online-match-button online-minigame-button" type="button" data-minigame="match">
+            <span class="online-match-main">全員一致結論パ</span>
+          </button>
+        </div>
         <button class="online-match-button" id="onlineSpectateButton" type="button">
           <span class="online-match-main">観戦</span>
           <span class="online-match-sub">対戦中の部屋を選んで観戦します</span>
@@ -20596,6 +20604,14 @@
 
     const UPDATE_READ_STORAGE_KEY = "chibattle-read-updates-v3";
     const UPDATE_HISTORY = [
+      {
+        version: "ver.0.49.0", versioning: "semver", date: "2026年12月8日",
+        summary: "早押しクイズ大会と全員一致結論パを追加しました。",
+        changes: [
+          { category: "システム", title: "早押しクイズ大会", after: "バトルから、チバトルのカードや対戦ルールを題材にした早押しクイズで遊べます。部屋を作って友だちと遊んだり、CPUと遊んだりできます。問題一覧も確認できます。" },
+          { category: "システム", title: "全員一致結論パ", after: "バトルから、同じお題に答えて全員一致を目指すゲームで遊べます。手書きと文字入力に対応し、ホストが公開した回答を見て一致を判定します。お題一覧も確認できます。" }
+        ]
+      },
       {
         version: "ver.0.48.2", versioning: "semver", date: "2026年12月7日",
         summary: "出席先と移動先の表示を揃えました。",
@@ -62232,6 +62248,6 @@
 <script src="hand-trash-animation.js?v=0.23.19-deck"></script>
 <script src="gacha-ui.js?v=0.39.0-feast"></script>
   <script src="four-mode.js"></script>
-  <script src="narabe-entry.js?v=0.32.0-room-3"></script>
+  <script src="narabe-entry.js?v=0.49.0"></script>
 </body>
 </html>

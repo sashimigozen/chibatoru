@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>チバトル</title>
+  <link rel="stylesheet" href="../narabe/style.css">
+  <link rel="stylesheet" href="../desktop-ui.css">
+  <link rel="stylesheet" href="../narabe/lobby.css">
+  <link rel="stylesheet" href="./mini.css">
+  <script defer src="./connection.js"></script>
+  <script defer src="./handwriting.js"></script>
+  <script defer src="./mini.js"></script>
+</head>
+<body class="computer-active">
+  <main>
+    <section class="mode-computer mini-computer" aria-label="ミニゲームのPC">
+      <div class="computer-display">
+        <div class="computer-content">
+          <div class="mini-battle-menu" id="menu" hidden>
+            <button class="mini-menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="menuPanel">MENU</button>
+            <nav class="mini-menu-panel" id="menuPanel" aria-label="メニュー" inert>
+              <div class="mini-menu-head">
+                <strong>MENU</strong>
+                <button class="mini-menu-close" id="menuClose" type="button" aria-label="メニューを閉じる">閉じる</button>
+              </div>
+              <button class="mini-menu-action danger" id="leave" type="button">退室</button>
+            </nav>
+          </div>
+          <div class="narabe-lobby-content mini-content">
+            <header class="mini-topbar mini-game-topbar" id="topbar">
+              <a class="back" href="../index.html" id="lobbyBack">‹ バトル</a>
+              <h1 id="title"></h1>
+              <span class="brand">チバトル</span>
+            </header>
+            <p id="status" role="status" hidden></p>
+
+            <div id="entrance" class="mini-layout">
+              <section class="panel mini-directory">
+                <div class="mini-section-head">
+                  <h2>部屋一覧</h2>
+                  <a class="back mini-question-list-link" id="questionList" href="questions.html?mode=quiz">問題一覧</a>
+                  <span id="roomListCount" aria-live="polite"></span>
+                </div>
+                <div id="roomList" class="room-directory" aria-label="募集中の部屋"><p class="directory-empty">接続中…</p></div>
+              </section>
+              <aside class="panel mini-entry-controls">
+                <label for="name">名前<input id="name" maxlength="20" autocomplete="nickname" value="チバトル学生"></label>
+                <button class="primary" id="create" type="button" disabled>部屋を作る</button>
+                <button class="secondary" id="solo" type="button" disabled>CPUと遊ぶ</button>
+                <form id="joinForm">
+                  <label for="code">部屋番号</label>
+                  <div class="join-row">
+                    <input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6桁の部屋番号" required>
+                    <button class="secondary" id="join" type="submit" disabled>入室</button>
+                  </div>
+                </form>
+              </aside>
+            </div>
+
+            <div id="game" class="mini-layout" hidden>
+              <div class="mini-question" id="question" hidden>
+                <div class="mini-round-head">
+                  <span id="category"></span>
+                  <span class="mini-count" id="count"></span>
+                  <span class="mini-timer" id="time" aria-label="残り時間"></span>
+                </div>
+                <h2 id="prompt"></h2>
+                <form id="quizAnswerForm" class="mini-quiz-answer" hidden>
+                  <label for="quizAnswer" id="quizAnswerName"></label>
+                  <div class="join-row">
+                    <input id="quizAnswer" autocomplete="off" maxlength="80" placeholder="答えを入力" required>
+                    <button class="primary" type="submit">回答する</button>
+                  </div>
+                </form>
+                <div class="mini-timer-track" id="timerTrack" aria-hidden="true"><div id="bar"></div></div>
+              </div>
+
+              <div class="mini-stage">
+                <section id="roomSettings" class="panel mini-room-settings" hidden>
+                  <h2>ゲーム設定</h2>
+                  <fieldset id="settingFields" aria-label="ゲーム設定"></fieldset>
+                </section>
+
+                <section class="mini-round" id="round" hidden>
+                  <div class="mini-round-controls" id="roundControls" hidden>
+                    <button class="primary" id="buzz" type="button" hidden>挙手</button>
+                    <div id="matchInput" class="mini-match-input" hidden>
+                      <div id="inkEditor" class="mini-ink-editor" hidden>
+                        <div class="mini-ink-pad">
+                          <canvas id="inkCanvas" width="920" height="300" aria-label="手書き回答"></canvas>
+                        </div>
+                        <div class="mini-ink-tools">
+                          <button class="secondary" id="clearInk" type="button" disabled>書き直す</button>
+                          <button class="primary" id="sendInk" type="button" disabled>回答を送る</button>
+                        </div>
+                      </div>
+                      <button class="mini-input-toggle" id="switchInput" type="button" hidden>文字入力</button>
+                      <form id="answerForm" class="join-row" hidden>
+                        <input id="answer" aria-label="カード名" autocomplete="off" maxlength="80" placeholder="カード名" required>
+                        <button class="primary" type="submit">回答を送る</button>
+                      </form>
+                    </div>
+                    <p class="mini-result" id="feedback" role="status" hidden></p>
+                  </div>
+                  <div class="mini-answer-board" id="answerBoard" aria-label="公開された回答" hidden></div>
+                </section>
+                <p class="panel mini-summary" id="summary" role="status" hidden></p>
+              </div>
+
+              <aside class="mini-rail">
+                <div class="panel mini-players-panel" id="roster">
+                  <div class="mini-section-head">
+                    <h2 id="rosterTitle">参加者</h2>
+                    <span id="playerCount"></span>
+                  </div>
+                  <ul class="mini-roster" id="players" aria-labelledby="rosterTitle"></ul>
+                  <button class="secondary mini-seat-add" id="addSeat" type="button" aria-label="席を1つ増やす" hidden>＋</button>
+                </div>
+
+                <div class="panel mini-progress" id="matchProgress" hidden>
+                  <div class="mini-section-head">
+                    <h2 id="progressTitle">一致回数</h2>
+                    <span id="matchCount"></span>
+                  </div>
+                  <p id="matchResult" role="status" hidden></p>
+                  <div class="mini-verdict" id="verdict" hidden>
+                    <button class="primary" id="markMatch" type="button" aria-pressed="false">一致</button>
+                    <button class="secondary" id="markMismatch" type="button" aria-pressed="false">不一致</button>
+                  </div>
+                </div>
+
+                <span class="room-number mini-room-number" id="roomNumber" hidden>
+                  <span>部屋番号</span><button id="copy" type="button" aria-label="部屋番号をコピー"></button>
+                </span>
+
+                <div class="mini-controls">
+                  <button class="primary" id="start" type="button" hidden>ゲームスタート</button>
+                  <button class="secondary mini-lobby-leave" id="lobbyLeave" type="button" hidden>退室</button>
+                  <button class="primary" id="open" type="button" hidden>回答をオープン</button>
+                  <button class="primary" id="next" type="button" hidden>次へ</button>
+                  <button class="secondary" id="lobby" type="button" hidden>部屋に戻る</button>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="computer-base" aria-hidden="true"><img src="../assets/tutorial/laptop-keyboard-graphite-us.svg" alt="" draggable="false"></div>
+    </section>
+  </main>
+</body>
+</html>

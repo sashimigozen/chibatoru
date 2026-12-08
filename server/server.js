@@ -11,6 +11,8 @@ const CardFace = require("../card-face.js");
 const { renderTimeline } = require("./admin-log-timeline.js");
 const { createD1LogStore, createArchiveQueue } = require("./d1-log-store.js");
 const narabeRooms = require("./narabe-rooms.js").createNarabeRooms();
+const minigameRooms = require("./minigames/rooms.cjs").createMinigameRooms();
+const { quizQuestionList, matchPromptList } = require("./minigames/questions.cjs");
 
 const PORT = Number(process.env.PORT || 8787);
 const PROTOCOL_VERSION = 1;
@@ -108,6 +110,10 @@ const server = http.createServer((req, res) => {
   if (url.pathname === "/health") {
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ ok: true, rooms: rooms.size, onlineLogs: onlineBattleLogs.size }));
+    return;
+  }
+  if (url.pathname === "/minigames/quiz.json" || url.pathname === "/minigames/match.json") {
+    publicJsonResponse(res, 200, url.pathname.endsWith("/quiz.json") ? quizQuestionList() : matchPromptList());
     return;
   }
   if (url.pathname === "/waiting-rooms.json") {
@@ -2593,8 +2599,13 @@ function routeMessage(ws, raw) {
 }
 
 wss.on("connection", (ws, request) => {
-  // Seven-only namespace; do not register normal battle routing or analytics.
-  if (new URL(request.url || "/", "http://localhost").pathname === "/narabe") {
+  // Mini-games have independent rooms and do not use regular battle routing or logs.
+  const endpoint = new URL(request.url || "/", "http://localhost").pathname;
+  if (endpoint === "/mini-room") {
+    minigameRooms.connect(ws);
+    return;
+  }
+  if (endpoint === "/narabe") {
     narabeRooms.connect(ws);
     return;
   }

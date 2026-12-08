@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>出題一覧｜チバトル</title>
+  <link rel="stylesheet" href="../narabe/style.css">
+  <link rel="stylesheet" href="../desktop-ui.css">
+  <link rel="stylesheet" href="../narabe/lobby.css">
+  <link rel="stylesheet" href="./mini.css">
+  <script defer src="./connection.js"></script>
+  <script defer src="./question-list.js"></script>
+</head>
+<body class="computer-active">
+  <main>
+    <section class="mode-computer mini-computer" aria-label="ミニゲームのPC">
+      <div class="computer-display">
+        <div class="computer-content">
+          <div class="narabe-lobby-content mini-content">
+            <header class="mini-topbar">
+              <a class="back" id="back" href="index.html?mode=quiz">‹ 戻る</a>
+              <h1 id="listTitle">出題一覧</h1>
+              <span class="brand">チバトル</span>
+            </header>
+            <section class="panel mini-question-list">
+              <nav class="mini-list-nav" aria-label="出題一覧">
+                <a id="quizList" href="questions.html?mode=quiz">早押しクイズ大会</a>
+                <a id="matchList" href="questions.html?mode=match">全員一致結論パ</a>
+              </nav>
+              <div class="mini-list-filters">
+                <label for="search">検索<input id="search" type="search" placeholder="問題文・カード名"></label>
+                <label for="format">出題形式<select id="format"><option value="">すべて</option></select></label>
+                <label class="mini-list-check"><input id="showAnswers" type="checkbox"> <span id="answerLabel">答えを表示</span></label>
+              </div>
+              <div class="mini-list-paging">
+                <p id="listStatus" role="status">読み込み中…</p>
+                <div id="paging" hidden>
+                  <button class="secondary" id="prev" type="button" aria-label="前のページ">‹</button>
+                  <span id="pageNumber"></span>
+                  <button class="secondary" id="next" type="button" aria-label="次のページ">›</button>
+                </div>
+              </div>
+              <table class="mini-list-table" id="table" hidden>
+                <thead><tr><th scope="col">出題形式</th><th scope="col" id="promptHeading">問題</th><th scope="col" id="answerHeading" hidden>答え</th></tr></thead>
+                <tbody id="questions"></tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+      </div>
+      <div class="computer-base" aria-hidden="true"><img src="../assets/tutorial/laptop-keyboard-graphite-us.svg" alt="" draggable="false"></div>
+    </section>
+  </main>
+</body>
+</html>
