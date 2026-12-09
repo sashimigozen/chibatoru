@@ -20396,7 +20396,7 @@
       panpan: { name: "パンパン", type: "item", cost: 2, target: "enemyPair" },
       capture: { name: "キャプチャー", type: "item", cost: 3, target: "enemySlot" },
       yutakun_yutakun: { name: "U太くんU太くん", type: "item", cost: 3, target: "self" },
-      three_gestures: { name: "３つジェスチャー", type: "item", cost: 4, target: "self" },
+      three_gestures: { name: "3つジェスチャー", type: "item", cost: 4, target: "self" },
       substitute_attendance: { name: "代返", type: "item", cost: 3, target: "self" },
       music_detergent: { name: "music洗剤", type: "item", cost: 3, target: "self" },
       donguri: { name: "どんぐり", type: "item", cost: 0, target: "self" },
@@ -20604,6 +20604,13 @@
 
     const UPDATE_READ_STORAGE_KEY = "chibattle-read-updates-v3";
     const UPDATE_HISTORY = [
+      {
+        version: "ver.0.49.1", versioning: "semver", date: "2026年12月9日",
+        summary: "「3つジェスチャー」の表記を揃えました。",
+        changes: [
+          { category: "表示・操作改善", title: "3つジェスチャー", after: "カード名の「３」を半角の「3」に揃え、ジェスチャー学生のカード本文や対戦ログも同じ表記にしました。カードの能力値・効果はそのままです。" }
+        ]
+      },
       {
         version: "ver.0.49.0", versioning: "semver", date: "2026年12月8日",
         summary: "早押しクイズ大会と全員一致結論パを追加しました。",
@@ -39863,7 +39870,7 @@
       if (arePlayedEffectsSuppressed(side)) return useSuppressedItemEffect(side, item, renderAfter);
       if (!item || item.baseId !== "three_gestures") return false;
       if (state.players[side].deck.length < 6) {
-        addLog("３つジェスチャーはデッキが6枚以上ないため不発になりました。");
+        addLog("3つジェスチャーはデッキが6枚以上ないため不発になりました。");
         if (renderAfter) render();
         return false;
       }
@@ -43397,7 +43404,7 @@
       }
       if (card.baseId === "gesture_student") {
         for (let i = 0; i < 2; i += 1) addHandCards(side, [publicHandCard("three_gestures", side)], "generated");
-        addLog(`${card.name}の効果：「３つジェスチャー」を2枚手札に生成しました。`);
+        addLog(`${card.name}の効果：「3つジェスチャー」を2枚手札に生成しました。`);
       }
       if (["information_tired_student", "corridor_student", "remote_participant_student", "tiny_rhythm_student", "where_uma_bone_maibo"].includes(card.baseId)) resolveHorseAttendance(side, card);
       if (card.baseId === "spoon_wizard") {
@@ -60802,7 +60809,7 @@
         hat_man: "陽気を持つ。このカードを出席させる席マスと同じ列に相手の学生が2人以上いるなら、このカードの戦意を-3する。",
         academic_move: "このカードが環境マスにあるかぎり、各ターン、次に講義室に出席した出席者1人だけは超陽気を持つ。その出席者は、自分のターン終了時、校外エリアへ送られる。",
         confucius_says: "学生、教師、ヴァンパイア、持ち物、環境から1つを宣言する。自分のデッキの上から3枚を公開し、宣言したタイプのカードを3枚まで手札に加える。残りをデッキに戻してシャッフルする。",
-        gesture_student: "このカードを手札から出席させたとき、「３つジェスチャー」2枚を手札に生成する。",
+        gesture_student: "このカードを手札から出席させたとき、「3つジェスチャー」2枚を手札に生成する。",
         fusion_uma: "[融合]：「マイボ」と融合して「ウマイボ」、「骨」と融合して「ウマの骨」、「どこ」と融合して「どこのウマ」になる。\n[融合]：「ウマ」「マイボ」「骨」「どこ」を融合し、「どこのウマの骨のマイボだよの学生」になる。",
         fusion_maibo: "[融合]：「ウマ」と融合して「ウマイボ」、「骨」と融合して「マイボの骨」、「どこ」と融合して「どこのマイボ」になる。\n[融合]：「ウマ」「マイボ」「骨」「どこ」を融合し、「どこのウマの骨のマイボだよの学生」になる。",
         fusion_bone: "[融合]：「ウマ」と融合して「ウマの骨」、「マイボ」と融合して「マイボの骨」、「どこ」と融合して「どこの骨」になる。\n[融合]：「ウマ」「マイボ」「骨」「どこ」を融合し、「どこのウマの骨のマイボだよの学生」になる。",
