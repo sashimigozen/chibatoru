@@ -4,6 +4,7 @@ const { createServer } = require("node:net");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { isQuizAnswer, quizQuestionList, quizRounds } = require("../server/minigames/questions.cjs");
+const createQuizQuestions = require("../server/minigames/quiz-questions.cjs");
 
 let server;
 let port;
@@ -144,15 +145,29 @@ test("早押しクイズに新しい形式が入り、問題が重複せず表�
   for (const label of ["能力・用語を答える", "どっちが先？", "場面に合うカード", "攻撃と反撃", "席マスと移動", "デッキと手札"]) {
     expect(questions.filter(question => question.label === label).length).toBeGreaterThanOrEqual(7);
   }
+  for (const label of ["カード名の穴埋め", "名前からタイプを見抜く", "講義室パズル", "カードの組み合わせを読む", "戦意のやりくり", "使える条件を見分ける"]) {
+    expect(questions.filter(question => question.label === label).length).toBeGreaterThanOrEqual(10);
+  }
+  expect(questions.filter(question => question.label === "おまけ問題")).toHaveLength(8);
   expect(new Set(questions.map(question => question.prompt)).size).toBe(questions.length);
   for (const count of [5, 10, 15]) {
     for (let i = 0; i < 20; i++) {
       const rounds = quizRounds(count);
       expect(rounds).toHaveLength(count);
       expect(new Set(rounds.map(round => round.subject)).size).toBe(count);
-      expect(new Set(rounds.map(round => round.label)).size).toBeGreaterThanOrEqual(Math.min(count, 11));
+      expect(new Set(rounds.map(round => round.label)).size).toBe(count);
+      expect(rounds.filter(round => round.label === "おまけ問題").length).toBeLessThanOrEqual(1);
       expect(rounds.every(round => isQuizAnswer(round, round.answer))).toBe(true);
     }
+  }
+  const ordered = values => [...values];
+  const first = values => values[0];
+  for (const count of [5, 10, 15]) {
+    const withBonus = createQuizQuestions(first, ordered, () => 0.19).quizRounds(count);
+    const withoutBonus = createQuizQuestions(first, ordered, () => 0.2).quizRounds(count);
+    expect(withBonus.filter(round => round.label === "おまけ問題")).toHaveLength(1);
+    expect(withoutBonus.some(round => round.label === "おまけ問題")).toBe(false);
+    expect(isQuizAnswer(withBonus.find(round => round.label === "おまけ問題"), "三千字")).toBe(true);
   }
   const maxDeck = questions.find(question => question.label === "デッキと手札" && question.answer === "60");
   const handLimit = questions.find(question => question.label === "デッキと手札" && question.answer === "12");

@@ -1,4 +1,4 @@
-const { cards } = require('./prompt-cards.cjs');
+const { cards, kinds } = require('./prompt-cards.cjs');
 
 const byId = new Map(cards.map(card => [card.id, card]));
 const quote = name => '「' + name + '」';
@@ -240,6 +240,128 @@ const zonesAndDeck = [
   ])
 ];
 
+const nameGaps = [
+  ['adjective_vs_cynical', '形容詞学生vs', '学生'],
+  ['suit_student', '', 'を着た学生'],
+  ['remote_participant_student', '', 'から参加する学生'],
+  ['shogi_duel_field', '将棋部の', 'フィールド'],
+  ['efficient_experiment_method', '効率的な', '法'],
+  ['ninety_three_teacher', '驚異の', '歳講師', ['九十三']],
+  ['forbidden_book', '禁断の', ''],
+  ['loud_typing_student', 'バカでかい', '音の学生'],
+  ['starbucks_student', '片手に', '学生'],
+  ['one_eyed_peek', '片目', ''],
+  ['dorm_council', '寮', '会'],
+  ['questioning_lecturer', '質問する', ''],
+  ['hapa_english', 'Hapa', ''],
+  ['word_increaser', '', 'インクリーサー']
+].flatMap(([id, before, after, aliases = []]) => {
+  const matches = cards.filter(card => card.name.startsWith(before) && card.name.endsWith(after)
+    && card.name.length > before.length + after.length);
+  if (matches.length !== 1 || matches[0].id !== id) return [];
+  const { name } = matches[0];
+  const missing = name.slice(before.length, name.length - after.length);
+  return [question('カード名の穴埋め', `カード名の空欄は？ 「${before}＿＿${after}」`, missing, id, [name, ...aliases])];
+});
+
+const oddTypes = [
+  ['aggro_dome', 'aggro_army', 'aggro_king', 'aggro_queen'],
+  ['cafeteria_lady', 'cafeteria', 'illegal_cafeteria', 'night_pool'],
+  ['donguri', 'bird_a', 'demon_a_plus', 'fairy_t'],
+  ['pro_k', 'sunglasses_ta', 'ta_squad', 'ta_killer'],
+  ['night_pool_water', 'night_pool', 'cote_dazur', 'past_campus'],
+  ['quick_quiz_tournament', 'course_registration_party', 'three_gestures', 'confucius_says'],
+  ['dark_yuta', 'yuta_umbrella', 'red_happi', 'yutakun_yutakun'],
+  ['building_12_classroom', 'classroom_change', 'back_door', 'front_door'],
+  ['tissue_distributor', 'white_student', 'scout_student', 'failure_student'],
+  ['meguro_library', 'forbidden_book', 'sage_legacy', 'ux_design_textbook'],
+  ['small_omata', 'mini_test_star', 'dream_park_student', 'general_student'],
+  ['iv_pack', 'jobs_woody', 'gigi_blood', 'window_eater']
+].flatMap(([id, ...otherIds], index) => {
+  const answer = byId.get(id);
+  const options = otherIds.map(otherId => byId.get(otherId));
+  if (!answer || !options.every(card => card && card.type !== answer.type)) return [];
+  options.splice(index % (options.length + 1), 0, answer);
+  const prompt = `${kinds[answer.type]}タイプはどれ？ ${options.map(card => quote(card.name)).join('／')}`;
+  return [question('名前からタイプを見抜く', prompt, answer.name, id)];
+});
+
+const classroomPuzzles = cardQuestions('講義室パズル', [
+  ['president', name => name + 'が教卓マスに出席した。相手の出席者は体力2・3・4の3人。補正がなければ何人残る？', '1', ['相手の出席者すべてに3ダメージ']],
+  ['seat_rules', name => name + 'を置いた。お互いが2行目の席を3つずつ埋めていた。ほかの効果がなければ、何人破壊される？', '2', ['お互いの講義室の2列目', 'すでに2列目に出席者がいる場合、それらを破壊']],
+  ['seat_taking_group', name => '自分の2行1列だけに別の出席者がいる。' + name + 'を手札から出席させると、同名カードは合計何人になる？', '2', ['2行2列にのみ', '2行1列と2行3列の空いている席マス']],
+  ['fifty_ninth_paia', name => name + 'を自分の1行3列に手札から出席させた。左隣が空いていても、コピーは何人出席する？', '0', ['右隣の空いている席マス']],
+  ['dream_park_student', name => name + 'が2列目から3列目、続けて1列目へ移動した。最初の移動で得た能力は？', '超陽気', ['別の列から1列目に移動したとき、超注目', '別の列から3列目に移動したとき、超陽気'], ['[超陽気]']],
+  ['pa_student_pa', name => name + 'が相手の2行3列にいる出席者を攻撃した。周囲に出席可能な空き席があるとき、移動先は何行何列？', '2行2列', ['左隣か右隣にある出席可能な空き席マス'], ['2-2', '2,2']],
+  ['aki_helper', name => name + 'の効果で移動させたい。空き席は2行3列と3行2列の2つ。選べるのはどっち？', '3行2列', ['3行目の空き席マス'], ['3-2', '3,2']],
+  ['laser_beam', name => name + 'を使う。相手の2行3列と3行1列に出席者が1人ずついる。指名できるのはどっち？', '3行1列', ['相手の3行目にいる出席者1人'], ['3-1', '3,1']],
+  ['questioning_lecturer', name => name + 'が教卓マスで講義する。相手には教卓マスに1人、席マスに3人いる。教卓の出席者に何ダメージ？', '4', ['教卓マスにいる出席者にのみダメージ', '相手の講義室にいる出席者の数と同じ']],
+  ['capture', name => '相手の2行1列が空席、2行2列には出席者がいる。' + name + 'で出席不可にできるのはどっち？', '2行1列', ['相手の空いている席マス1つ'], ['2-1', '2,1']],
+  ['quick_quiz_tournament', name => '環境は' + name + '。左上と右下が埋まった状態で中央に出席し、初めて斜めがそろった。何枚引く？', '1', ['斜め一列:カードを1枚引く。']]
+]);
+
+const cardInteractions = cardQuestions('カードの組み合わせを読む', [
+  ['yuta', name => '出席したターンの' + name + 'に「赤はっぴ」を装備。すぐ攻撃できるのは、相手本体と相手の出席者のどちら？', '相手の出席者', ['装備カードがついたとき、陽気を持つ'], ['出席者']],
+  ['aggro_dome', name => '環境が' + name + 'なら、相手の「アグロキング」も出席したターンにこちらの本体を攻撃できる？', 'できる', ['お互いの「アグロ」とつく出席者は超陽気'], ['はい', '攻撃できる']],
+  ['smiling_lecturer', name => name + 'が1人いる。「おにぎりドロー」を使った。最大気力に届かない場合、合計で何回復する？', '3', ['「微笑み講師」の効果以外で自分の気力が回復したとき、自分の気力を1回復']],
+  ['scout_student', name => '相手の講義室に1人いる状態で' + name + 'を出席させ、直後に「定規」でその相手を倒した。斥候学生は超陽気になる？', 'ならない', ['出席したとき、相手の講義室に出席者がいないなら、超陽気'], ['いいえ', 'ならないです', '持たない']],
+  ['greeting_3000', name => '自分の校外に「U太」が2人、「裏U太」が1人、手札に「U太」が1人。' + name + 'で相手の気力に何ダメージ？', '3', ['自分の校外エリアにある「U太」と「裏U太」の合計人数分']],
+  ['yamanashi_minimum_wage', name => name + 'の効果中。「アグロ軍」を使ったとき、手札に空きがあれば「アグロキング」は手札に増える？', '増える', ['デッキからカードを引けない'], ['はい', '生成される', '増えます']],
+  ['donguri', name => '今ターン出席した「デザインファルコン」がいる。' + name + 'の条件を満たしているとき、今すぐ進化できる？', '進化できる', ['進化元を出席させたターンでも進化できる'], ['できる', 'はい']],
+  ['laser_beam', name => '相手の3行目に「南京錠」を装備した出席者がいる。そこに' + name + 'を使うと、体力は何減る？', '0', ['5ダメージ']],
+  ['vampirization', name => name + 'で相手の学生を自分の講義室へ移した。移動したあと、その出席者のタイプは？', 'ヴァンパイア', ['タイプ「ヴァンパイア」にした後、自分の講義室に移す']],
+  ['tissue_distributor', name => '環境は「食堂」。自分の講義室に' + name + 'を2人並べても、その効果による味方ヴァンパイアへの体力補正はいくつ？', '2', ['体力を+1', '体力をさらに+1', 'この効果は重複しない']],
+  ['dark_yuta', name => '「赤はっぴ」を装備した「U太」が' + name + 'に進化した。既存の装備をつけたまま追加で装備できるのは何枚？', '1', ['進化元についていた装備カードとその効果を引き継ぐ', '装備カードを2枚まで']]
+]);
+
+const willBudget = [
+  ['使う戦意', 0, 'ruler', 'water_2l'], ['使う戦意', 0, 'night_pool', 'padlock'], ['使う戦意', 0, 'wonton_ki', 'iv_pack'],
+  ['使う戦意', 0, 'meguro_library', 'aggro_army'],
+  ['残る戦意', 6, 'onigiri_draw', 'one_eyed_peek'], ['残る戦意', 7, 'habayose', 'three_gestures'],
+  ['残る戦意', 9, 'green_curry', 'earphones'], ['残る戦意', 5, 'shukii', 'illness'],
+  ['足りない戦意', 5, 'male_highball', 'female_highball'], ['足りない戦意', 3, 'illegal_cafeteria', 'ruler'],
+  ['足りない戦意', 4, 'classroom', 'student_council'], ['足りない戦意', 4, 'on_demand_business', 'yamanashi_minimum_wage']
+].flatMap(([type, will, firstId, secondId]) => {
+  const pair = [byId.get(firstId), byId.get(secondId)];
+  if (!pair.every(card => card && !card.noCost && Number.isInteger(card.cost))) return [];
+  const cost = pair[0].cost + pair[1].cost;
+  const names = pair.map(card => quote(card.name)).join('と');
+  let prompt = `${names}を基本戦意で1枚ずつ使う。戦意は合計いくつ必要？`;
+  let answer = cost;
+  if (type === '残る戦意') {
+    prompt = `戦意${will}から${names}を基本戦意で使う。回復なしで戦意はいくつ残る？`;
+    answer = will - cost;
+  } else if (type === '足りない戦意') {
+    prompt = `戦意${will}から${names}を基本戦意で使いたい。戦意はいくつ足りない？`;
+    answer = cost - will;
+  }
+  return answer >= 0 ? [question('戦意のやりくり', prompt, String(answer), 'will:' + firstId + '+' + secondId)] : [];
+});
+
+const eligibility = cardQuestions('使える条件を見分ける', [
+  ['front_door', name => '環境が「一般教室」だと' + name + 'を使えない。どの環境なら使える？', 'ドア前戦争', ['環境が「ドア前戦争」の場合にのみ']],
+  ['chugidesu', name => '手札にある' + name + 'には2枚融合してある。追加ドローつきで出席させたいとき、あと何枚融合する？', '1', ['3枚融合しているなら', 'カードを2枚引き']],
+  ['three_gestures', name => name + 'を使いたい。デッキに残っているのが5枚なら、あと最低何枚必要？', '1', ['デッキが6枚未満の場合は使えない']],
+  ['yutakun_yutakun', name => '校外エリアが空だと' + name + 'は使えない。使えるようにするには、そのエリアに何が必要？', 'U太', ['校外エリアに「U太」がない場合は使えない']],
+  ['design_domain', name => '「デザインフェアリー」が席マスにいて、ほかに教師はいない。' + name + 'を置けるように動かす先は？', '教卓マス', ['自分の教卓マスに「デザイン」とつく教師がいなければ置けない'], ['教卓']],
+  ['quiet_please', name => '相手の気力は4、出席者の攻撃力は3。' + name + 'で出席者を指名できる最低攻撃力は？', '4', ['攻撃力4以上の出席者1人']],
+  ['secretly_mocked_student', name => '席がすべて空き。' + name + 'が出席できる唯一の席は何行何列？', '3行3列', ['3行3列にのみ出席できる'], ['3-3', '3,3']],
+  ['pure_destruction', name => 'ほかに補正なし。自分の講義室に戦意5の学生が2人いる。' + name + 'の戦意は0になる？', 'ならない', ['戦意6以上の学生がいるなら、このカードの戦意は0'], ['いいえ', 'ならないです']],
+  ['enemy_boss', name => '講義室に「敵」とつく出席者が1人いる。' + name + 'を手札から出席させる前に、呼び出し条件を満たすにはあと何人必要？', '1', ['「敵」とつく出席者が2人以上いる場合']],
+  ['delayed_student', name => '自分の1行目と3行目に空きがある。' + name + 'を出席させられるのはどちらの行？', '3行目', ['自分の3行目の席マスにのみ出席できる'], ['3行', '3']]
+]);
+
+const playful = cardQuestions('おまけ問題', [
+  ['greeting_3000', '「こんにちは。」から始まる挨拶が長すぎる。カード名では、挨拶だけで何字？', '3000', [], ['3000字', '三千字', '三千']],
+  ['dropped_cards', '床にカードが散らばった！ 「カードを落として」に続く、事情を説明するカード名を答えて。', null, []],
+  ['triple_king', '王様が3人。全員「キング」と名乗っている。カタカナ9文字のカード名は？', null, []],
+  ['water_2l', '「ちょっと水買ってくる」で持ってきたカードが「水○L」。ペットボトルは何リットル？', '2', [], ['2L', '2リットル', '二リットル']],
+  ['yamanashi_minimum_wage', '求人票に「ドロー禁止」の条件が。カード名「山梨最低賃金○円」の○はいくつ？', '2', ['デッキからカードを引けない'], ['2円', '二円']],
+  ['fridge_thief', '食べ物が消えた。カード名で「冷蔵庫」から始まる、犯人役にぴったりな学生は？', null, []],
+  ['king_ghidorah_bed', '家具店の寝具売り場に怪獣がいる。「ベッド」で終わる商品名、もといカード名は？', null, []],
+  ['obon_mac', '「お盆」とパソコン名の組み合わせ。カード名は「お盆」に続けて何と書く？', 'mac', [], ['お盆mac', 'マック']]
+]);
+
 const shortIds = ['general_student', 'aggro_student', 'yuta', 'ruler', 'cafeteria', 'onigiri_draw', 'quick_quiz_tournament',
   'wonton_ki', 'physical_sky', 'mini_test_star', 'long_sleeve_student', 'yocchan', 'pinige', 'hapa_english', 'aggro_boss'];
 const baseStats = shortIds.map(id => byId.get(id)).filter(card => card && !card.noCost)
@@ -247,20 +369,23 @@ const baseStats = shortIds.map(id => byId.get(id)).filter(card => card && !card.
 const cardIds = shortIds.map(id => byId.get(id)).filter(Boolean)
   .map(card => question('カードID', 'カードID「' + card.id + '」のカード名は？', card.name, card.id));
 
-function createQuizQuestions(pick, shuffle) {
+function createQuizQuestions(pick, shuffle, random = Math.random) {
   const core = [cardIdentity, resolution, conditions, combinations, generated, ruleQuestions,
-    vocabulary, effectOrder, cardChoices, combat, positioning, zonesAndDeck];
+    vocabulary, effectOrder, cardChoices, combat, positioning, zonesAndDeck,
+    nameGaps, oddTypes, classroomPuzzles, cardInteractions, willBudget, eligibility];
   const supplemental = [baseStats, cardIds];
-  const all = [...core, ...supplemental].flat();
+  const all = [...core, ...supplemental, playful].flat();
 
   function quizRounds(count = 5) {
     const selected = [];
     const usedSubjects = new Set();
     const usedAnswers = new Set();
-    const extra = Math.random() < .45 ? pick(supplemental) : null;
+    const openingGroups = [];
+    if (random() < .2) openingGroups.push(playful);
+    if (random() < .45) openingGroups.push(pick(supplemental));
     while (selected.length < count) {
       const groups = shuffle(core);
-      if (!selected.length && extra) groups.unshift(extra);
+      if (!selected.length) groups.unshift(...openingGroups);
       const start = selected.length;
       for (const group of groups) {
         const available = group.filter(item => !usedSubjects.has(item.subject));
