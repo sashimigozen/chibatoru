@@ -40,10 +40,59 @@ test("写真を円の枠に合わせて拡大・移動し、切り抜いた画�
   await (await chooser).setFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(image, "base64") });
   const dialog = page.getByRole("dialog", { name: "写真の調整" });
   await expect(dialog).toBeVisible();
-  await page.locator("#profilePhotoZoom").focus();
-  await page.keyboard.press("End");
-  const stage = await page.locator("#profilePhotoCanvas").boundingBox();
-  await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
+  const canvas = page.locator("#profilePhotoCanvas");
+  const frame = page.locator("#profilePhotoSelection");
+  await expect(frame.locator(".profile-photo-handle")).toHaveCount(8);
+  const stage = await canvas.boundingBox();
+  const center = { x: stage.x + stage.width / 2, y: stage.y + stage.height / 2 };
+  const topAlpha = () => canvas.evaluate((element) => element.getContext("2d").getImageData(160, 20, 1, 1).data[3]);
+  await expect.poll(topAlpha).toBe(0);
+
+  // Chromium reports trackpad pinches as Ctrl+wheel events.
+  await page.mouse.move(center.x, center.y);
+  await page.keyboard.down("Control");
+  await page.mouse.wheel(0, -75);
+  await expect.poll(topAlpha).toBe(255);
+  await page.mouse.wheel(0, 75);
+  await expect.poll(topAlpha).toBe(0);
+  await page.keyboard.up("Control");
+
+  const touch = await page.context().newCDPSession(page);
+  const touchPoints = (radius) => [
+    { id: 0, x: center.x - radius, y: center.y },
+    { id: 1, x: center.x + radius, y: center.y }
+  ];
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: touchPoints(20) });
+  await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: touchPoints(80) });
+  await expect.poll(topAlpha).toBe(255);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: touchPoints(20) });
+  await expect.poll(topAlpha).toBe(0);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: touchPoints(80) });
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await touch.detach();
+
+  const originalFrame = await frame.boundingBox();
+  const rightHandle = await frame.locator('[data-crop-x="1"][data-crop-y="0"]').boundingBox();
+  await page.mouse.move(rightHandle.x + rightHandle.width / 2, rightHandle.y + rightHandle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(originalFrame.x + originalFrame.width - 40, originalFrame.y + originalFrame.height / 2);
+  await page.mouse.up();
+  const resizedFrame = await frame.boundingBox();
+  expect(resizedFrame.width).toBeCloseTo(originalFrame.width - 40, 0);
+  expect(resizedFrame.height).toBeCloseTo(resizedFrame.width, 0);
+  expect(resizedFrame.x).toBeCloseTo(originalFrame.x, 0);
+
+  const corner = await frame.locator('[data-crop-x="-1"][data-crop-y="-1"]').boundingBox();
+  await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(resizedFrame.x - 15, resizedFrame.y - 15);
+  await page.mouse.up();
+  const enlargedFrame = await frame.boundingBox();
+  expect(enlargedFrame.width).toBeCloseTo(resizedFrame.width + 15, 0);
+  expect(enlargedFrame.height).toBeCloseTo(enlargedFrame.width, 0);
+  expect(enlargedFrame.x + enlargedFrame.width).toBeCloseTo(resizedFrame.x + resizedFrame.width, 0);
+
+  await page.mouse.move(center.x, center.y);
   await page.mouse.down();
   await page.mouse.move(stage.x + stage.width * 0.8, stage.y + stage.height / 2, { steps: 4 });
   await page.mouse.up();
