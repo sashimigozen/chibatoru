@@ -8468,6 +8468,17 @@
     .profile-avatar-option.selected { border-color: #159ed1; background: #eaf8fe; box-shadow: inset 0 0 0 2px rgba(21,158,209,.14); }
     .profile-avatar-option .avatar-scale-frame { width: 62px; height: 62px; }
     .profile-avatar-option .profile-avatar { transform: scale(.49); }
+    .profile-avatar-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .profile-photo-tools { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .profile-photo-tools .profile-avatar { width: 38px; height: 38px; margin: 0; border-width: 2px; }
 
     .profile-favorite-panel {
       display: grid;
@@ -8573,6 +8584,41 @@
       box-shadow: 0 24px 58px rgba(15, 23, 42, .32);
     }
     .profile-picker-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-bottom: 12px; }
+    .profile-photo-dialog {
+      width: min(420px, calc(100vw - 32px));
+      height: auto;
+      max-height: calc(100dvh - 32px);
+      margin: auto;
+      grid-template-rows: auto;
+      align-content: start;
+      gap: 14px;
+      overflow: auto;
+    }
+    .profile-photo-dialog .profile-picker-head { margin-bottom: 0; }
+    .profile-photo-dialog:not([open]) { display: none; }
+    .profile-photo-dialog::backdrop { background: rgba(15, 23, 42, .52); }
+    .profile-photo-stage {
+      position: relative;
+      width: min(100%, 320px, 50dvh);
+      aspect-ratio: 1;
+      overflow: hidden;
+      justify-self: center;
+      border-radius: 6px;
+      background: #d7e2e9;
+    }
+    .profile-photo-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    .profile-photo-stage canvas:active { cursor: grabbing; }
+    .profile-photo-stage:focus-within { outline: 2px solid #159ed1; outline-offset: 3px; }
+    .profile-photo-stage::after {
+      content: "";
+      position: absolute;
+      inset: 12.5%;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 320px rgba(15, 23, 42, .58);
+      pointer-events: none;
+    }
+    .profile-photo-zoom { display: flex; align-items: center; gap: 12px; }
+    .profile-photo-zoom input { flex: 1; min-width: 0; accent-color: #197ca8; }
     .profile-card-grid {
       grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
       grid-auto-rows: max-content;
@@ -19217,6 +19263,12 @@
           <section aria-labelledby="profileAvatarTitle">
             <h3 class="profile-section-title" id="profileAvatarTitle">アイコン</h3>
             <div class="profile-avatar-grid" id="profileAvatarGrid"></div>
+            <div class="profile-photo-tools">
+              <button class="button secondary" id="profilePhotoButton" type="button">写真を選ぶ</button>
+              <input id="profilePhotoInput" type="file" accept="image/*" hidden>
+              <span class="profile-avatar hidden" id="profilePhotoPreview" role="img" aria-label="選んだ写真"></span>
+            </div>
+            <p class="profile-error hidden" id="profilePhotoError" role="status"></p>
           </section>
         </div>
         <div class="profile-column">
@@ -19249,6 +19301,22 @@
       </form>
     </section>
   </div>
+  <dialog class="profile-picker-dialog profile-photo-dialog" id="profilePhotoDialog" aria-labelledby="profilePhotoTitle">
+    <div class="profile-picker-head">
+      <h2 id="profilePhotoTitle">写真の調整</h2>
+      <button class="button secondary" id="profilePhotoCancelButton" type="button">戻る</button>
+    </div>
+    <div class="profile-photo-stage">
+      <canvas id="profilePhotoCanvas" width="320" height="320" tabindex="0" aria-label="写真の位置を調整"></canvas>
+    </div>
+    <label class="profile-photo-zoom">
+      拡大
+      <input id="profilePhotoZoom" type="range" min="1" max="4" step="0.01" value="1">
+    </label>
+    <div class="profile-actions">
+      <button class="button" id="profilePhotoApplyButton" type="button">この写真を使う</button>
+    </div>
+  </dialog>
   <div class="modal-backdrop hidden" id="profileCardPickerModal" role="dialog" aria-modal="true" aria-labelledby="profileCardPickerTitle">
     <section class="profile-picker-dialog">
       <div class="profile-picker-head">
@@ -19475,6 +19543,10 @@
     const DELETED_STARTER_DECK_STORAGE_KEY = "chibattle-deleted-starter-decks-v1";
     const PLAYER_PROFILE_STORAGE_KEY = "chibattle-player-profile-v1";
     const PLAYER_PROFILE_USERNAME_MAX = 20;
+    const PLAYER_PROFILE_PHOTO_SIZE = 96;
+    const PLAYER_PROFILE_PHOTO_CROP_SIZE = 240;
+    const PLAYER_PROFILE_PHOTO_MAX_LENGTH = 50100;
+    const PLAYER_PROFILE_PHOTO_PATTERN = /^data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABg[A-Za-z0-9+/]+={0,2}$/;
     const PLAYER_PROFILE_AVATARS = Object.freeze([
       Object.freeze({ id: "user", name: "スタンダード", classes: ["user"] }),
       Object.freeze({ id: "cpu", name: "ロボット", classes: ["cpu"] }),
@@ -20605,9 +20677,10 @@
     const UPDATE_READ_STORAGE_KEY = "chibattle-read-updates-v3";
     const UPDATE_HISTORY = [
       {
-        version: "ver.0.49.1", versioning: "semver", date: "2026年12月9日",
-        summary: "「3つジェスチャー」の表記を揃えました。",
+        version: "ver.0.50.0", versioning: "semver", date: "2026年12月9日",
+        summary: "プロフィールのアイコンに写真を使えるようになりました。",
         changes: [
+          { category: "システム", title: "プロフィール写真", after: "画像ファイルを選び、円の枠に合わせて位置と拡大率を調整できます。保存したアイコンはオンライン対戦の相手と観戦者にも表示されます。" },
           { category: "表示・操作改善", title: "3つジェスチャー", after: "カード名の「３」を半角の「3」に揃え、ジェスチャー学生のカード本文や対戦ログも同じ表記にしました。カードの能力値・効果はそのままです。" }
         ]
       },
@@ -23080,7 +23153,7 @@
       ));
     }
 
-    function normalizePlayerProfile(value) {
+    function normalizePlayerProfile(value, { includePhoto = true } = {}) {
       const source = value && typeof value === "object" ? value : {};
       const trimmedName = typeof source.username === "string" ? source.username.trim() : "";
       const username = (trimmedName || DEFAULT_PLAYER_PROFILE.username).slice(0, PLAYER_PROFILE_USERNAME_MAX);
@@ -23092,7 +23165,10 @@
         : "";
       const favoriteCardStyle = normalizeProfileCardStyle(favoriteCardId, source.favoriteCardStyle);
       const commentParts = normalizeProfileCommentParts(source.commentParts);
-      return { username, avatarId, favoriteCardId, favoriteCardStyle, commentParts };
+      const profile = { username, avatarId, favoriteCardId, favoriteCardStyle, commentParts };
+      if (includePhoto && typeof source.avatarPhoto === "string" && source.avatarPhoto.length <= PLAYER_PROFILE_PHOTO_MAX_LENGTH
+        && PLAYER_PROFILE_PHOTO_PATTERN.test(source.avatarPhoto)) profile.avatarPhoto = source.avatarPhoto;
+      return profile;
     }
 
     function loadPlayerProfile() {
@@ -23125,6 +23201,8 @@
       profile: loadPlayerProfile(),
       profileEditor: {
         draft: null,
+        photoLoad: null,
+        photoCrop: null,
         cardSearch: "",
         cardPickerOpen: false,
         cardStyleDrafts: {},
@@ -23735,6 +23813,15 @@
       profileUsernameInput: document.getElementById("profileUsernameInput"),
       profileUsernameError: document.getElementById("profileUsernameError"),
       profileAvatarGrid: document.getElementById("profileAvatarGrid"),
+      profilePhotoButton: document.getElementById("profilePhotoButton"),
+      profilePhotoInput: document.getElementById("profilePhotoInput"),
+      profilePhotoPreview: document.getElementById("profilePhotoPreview"),
+      profilePhotoError: document.getElementById("profilePhotoError"),
+      profilePhotoDialog: document.getElementById("profilePhotoDialog"),
+      profilePhotoCanvas: document.getElementById("profilePhotoCanvas"),
+      profilePhotoZoom: document.getElementById("profilePhotoZoom"),
+      profilePhotoCancelButton: document.getElementById("profilePhotoCancelButton"),
+      profilePhotoApplyButton: document.getElementById("profilePhotoApplyButton"),
       profileFavoriteCardPreview: document.getElementById("profileFavoriteCardPreview"),
       profileFavoriteCardName: document.getElementById("profileFavoriteCardName"),
       profileFavoriteCardButton: document.getElementById("profileFavoriteCardButton"),
@@ -26377,8 +26464,13 @@
     function onlineApplySnapshotProfiles(snapshot) {
       const profiles = snapshot?.profiles;
       if (!profiles || typeof profiles !== "object" || Array.isArray(profiles)) return;
-      if (Object.prototype.hasOwnProperty.call(profiles, "host")) state.online.hostProfile = normalizePlayerProfile(profiles.host);
-      if (Object.prototype.hasOwnProperty.call(profiles, "guest")) state.online.guestProfile = normalizePlayerProfile(profiles.guest);
+      // Photos arrive through room/profile messages and are not repeated in board snapshots.
+      if (Object.prototype.hasOwnProperty.call(profiles, "host")) {
+        state.online.hostProfile = normalizePlayerProfile({ ...profiles.host, avatarPhoto: state.online.hostProfile?.avatarPhoto });
+      }
+      if (Object.prototype.hasOwnProperty.call(profiles, "guest")) {
+        state.online.guestProfile = normalizePlayerProfile({ ...profiles.guest, avatarPhoto: state.online.guestProfile?.avatarPhoto });
+      }
       if (isOnlineGuest() && Object.prototype.hasOwnProperty.call(profiles, "host")) state.online.remoteProfile = state.online.hostProfile;
     }
 
@@ -28771,8 +28863,8 @@
           guest: normalizeOnlineCardStyles(state.online.remoteCardStyles)
         },
         profiles: {
-          host: onlineProfilePayload(),
-          guest: normalizePlayerProfile(state.online.remoteProfile)
+          host: normalizePlayerProfile(state.profile, { includePhoto: false }),
+          guest: normalizePlayerProfile(state.online.remoteProfile, { includePhoto: false })
         },
         state: JSON.parse(JSON.stringify(snapshotState))
       };
@@ -51320,8 +51412,8 @@
       elements.onlineRandomRoomCode.textContent = state.online.roomCode || "------";
       elements.onlineRandomLocalPlayerName.textContent = localProfile.username;
       elements.onlineRandomRemotePlayerName.textContent = remoteProfile.username;
-      applyPlayerProfileAvatar(elements.onlineRandomLocalAvatar, localProfile.avatarId);
-      applyPlayerProfileAvatar(elements.onlineRandomRemoteAvatar, remoteProfile.avatarId);
+      applyPlayerProfileAvatar(elements.onlineRandomLocalAvatar, localProfile);
+      applyPlayerProfileAvatar(elements.onlineRandomRemoteAvatar, remoteProfile);
       elements.onlineRandomLocalAvatar.setAttribute("aria-label", `${localProfile.username}のプロフィールを表示`);
       elements.onlineRandomRemoteAvatar.setAttribute("aria-label", `${remoteProfile.username}のプロフィールを表示`);
       elements.onlineRandomRemoteAvatar.disabled = randomWaiting || !connected;
@@ -51527,8 +51619,8 @@
       elements.onlineRemotePlayerName.textContent = spectator
         ? guestProfile.username
         : state.online.connected ? remoteProfile.username : "相手";
-      applyPlayerProfileAvatar(elements.onlineLocalPlayerAvatar, spectator ? hostProfile.avatarId : localProfile.avatarId);
-      applyPlayerProfileAvatar(elements.onlineRemotePlayerAvatar, spectator ? guestProfile.avatarId : remoteProfile.avatarId);
+      applyPlayerProfileAvatar(elements.onlineLocalPlayerAvatar, spectator ? hostProfile : localProfile);
+      applyPlayerProfileAvatar(elements.onlineRemotePlayerAvatar, spectator ? guestProfile : remoteProfile);
       const visibleLocalProfile = spectator ? hostProfile : localProfile;
       const visibleRemoteProfile = spectator ? guestProfile : remoteProfile;
       elements.onlineLocalProfileButton.setAttribute("aria-label", `${visibleLocalProfile.username}のプロフィールを表示`);
@@ -55823,11 +55915,24 @@
       return PLAYER_PROFILE_AVATARS.find((avatar) => avatar.id === avatarId) || PLAYER_PROFILE_AVATARS[0];
     }
 
-    function applyPlayerProfileAvatar(element, avatarId) {
+    function applyPlayerProfileAvatar(element, profile) {
       if (!element) return;
       const removableClasses = PLAYER_PROFILE_AVATARS.flatMap((avatar) => avatar.classes);
       element.classList.remove(...new Set(removableClasses));
-      element.classList.add(...playerProfileAvatarDefinition(avatarId).classes);
+      let photo = element.querySelector(".profile-avatar-photo");
+      if (profile.avatarPhoto) {
+        if (!photo) {
+          photo = document.createElement("img");
+          photo.className = "profile-avatar-photo";
+          photo.alt = "";
+          photo.draggable = false;
+          element.append(photo);
+        }
+        if (photo.getAttribute("src") !== profile.avatarPhoto) photo.src = profile.avatarPhoto;
+      } else {
+        photo?.remove();
+        element.classList.add(...playerProfileAvatarDefinition(profile.avatarId).classes);
+      }
     }
 
     function playerProfileAvatarMarkup(avatarId) {
@@ -55843,10 +55948,7 @@
       ]) {
         button.classList.toggle("hidden", !profile);
         if (!profile) continue;
-        if (button.dataset.avatarId !== profile.avatarId) {
-          applyPlayerProfileAvatar(button.querySelector(".profile-avatar"), profile.avatarId);
-          button.dataset.avatarId = profile.avatarId;
-        }
+        applyPlayerProfileAvatar(button.querySelector(".profile-avatar"), profile);
         button.setAttribute("aria-label", `${profile.username}のプロフィールを表示`);
       }
       if (profiles) positionBattleProfileButtons();
@@ -55892,7 +55994,7 @@
       if (!profile) return;
       elements.profileViewerName.textContent = profile.username;
       elements.profileViewerComment.textContent = playerProfileCommentText(profile.commentParts);
-      applyPlayerProfileAvatar(elements.profileViewerAvatar, profile.avatarId);
+      applyPlayerProfileAvatar(elements.profileViewerAvatar, profile);
       const favorite = profile.favoriteCardId ? CARD_BASES[profile.favoriteCardId] : null;
       elements.profileViewerFavoriteName.textContent = favorite?.name || "未設定";
       elements.profileViewerFavoriteText.textContent = favorite
@@ -55932,12 +56034,95 @@
     }
 
     function closePlayerProfile() {
+      closePlayerProfilePhoto();
+      setPlayerProfilePhotoError("");
       state.profileEditor.draft = null;
       state.profileEditor.cardSearch = "";
       state.profileEditor.cardPickerOpen = false;
       state.profileEditor.cardStyleDrafts = {};
       state.profileEditor.commentPickerSlot = -1;
       state.profileEditor.commentSearch = "";
+      renderPlayerProfile();
+    }
+
+    function setPlayerProfilePhotoError(message) {
+      elements.profilePhotoError.textContent = message;
+      elements.profilePhotoError.classList.toggle("hidden", !message);
+    }
+
+    async function openPlayerProfilePhoto(file) {
+      if (!file || !state.profileEditor.draft) return;
+      setPlayerProfilePhotoError("");
+      const image = new Image();
+      const source = URL.createObjectURL(file);
+      const editor = state.profileEditor;
+      editor.photoLoad = image;
+      try {
+        image.src = source;
+        await image.decode();
+        if (editor.photoLoad !== image) return;
+        editor.photoCrop = {
+          image,
+          zoom: 1,
+          x: 0,
+          y: 0,
+          baseScale: PLAYER_PROFILE_PHOTO_CROP_SIZE / Math.min(image.naturalWidth, image.naturalHeight),
+          drag: null
+        };
+        elements.profilePhotoZoom.value = "1";
+        renderPlayerProfilePhoto();
+        elements.profilePhotoDialog.showModal();
+        elements.profilePhotoCanvas.focus();
+      } catch {
+        if (editor.photoLoad === image) setPlayerProfilePhotoError("写真を読み込めませんでした。");
+      } finally {
+        URL.revokeObjectURL(source);
+        if (editor.photoLoad === image) editor.photoLoad = null;
+      }
+    }
+
+    function closePlayerProfilePhoto() {
+      state.profileEditor.photoLoad = null;
+      state.profileEditor.photoCrop = null;
+      if (elements.profilePhotoDialog.open) elements.profilePhotoDialog.close();
+      elements.profilePhotoCanvas.getContext("2d").clearRect(0, 0, elements.profilePhotoCanvas.width, elements.profilePhotoCanvas.height);
+    }
+
+    function drawPlayerProfilePhoto(context, center) {
+      const { image, baseScale, zoom, x, y } = state.profileEditor.photoCrop;
+      const width = image.naturalWidth * baseScale * zoom;
+      const height = image.naturalHeight * baseScale * zoom;
+      context.drawImage(image, center + x - width / 2, center + y - height / 2, width, height);
+    }
+
+    function renderPlayerProfilePhoto() {
+      const crop = state.profileEditor.photoCrop;
+      const canvas = elements.profilePhotoCanvas;
+      const context = canvas.getContext("2d");
+      const scale = crop.baseScale * crop.zoom;
+      const maxX = Math.max(0, (crop.image.naturalWidth * scale - PLAYER_PROFILE_PHOTO_CROP_SIZE) / 2);
+      const maxY = Math.max(0, (crop.image.naturalHeight * scale - PLAYER_PROFILE_PHOTO_CROP_SIZE) / 2);
+      crop.x = Math.min(maxX, Math.max(-maxX, crop.x));
+      crop.y = Math.min(maxY, Math.max(-maxY, crop.y));
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      drawPlayerProfilePhoto(context, canvas.width / 2);
+    }
+
+    function applyPlayerProfilePhotoCrop() {
+      const editor = state.profileEditor;
+      if (!editor.draft || !editor.photoCrop) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = PLAYER_PROFILE_PHOTO_SIZE;
+      const context = canvas.getContext("2d");
+      const scale = PLAYER_PROFILE_PHOTO_SIZE / PLAYER_PROFILE_PHOTO_CROP_SIZE;
+      const radius = PLAYER_PROFILE_PHOTO_CROP_SIZE / 2;
+      context.scale(scale, scale);
+      context.beginPath();
+      context.arc(radius, radius, radius, 0, 2 * Math.PI);
+      context.clip();
+      drawPlayerProfilePhoto(context, radius);
+      editor.draft.avatarPhoto = canvas.toDataURL("image/png");
+      closePlayerProfilePhoto();
       renderPlayerProfile();
     }
 
@@ -56162,7 +56347,7 @@
           : "好きなカード";
       }
       renderHomeFavoriteCardFront(profile);
-      applyPlayerProfileAvatar(elements.homeProfileAvatar, profile.avatarId);
+      applyPlayerProfileAvatar(elements.homeProfileAvatar, profile);
 
       const draft = state.profileEditor.draft;
       elements.profileModal?.classList.toggle("hidden", !draft);
@@ -56171,6 +56356,8 @@
         elements.profileCommentPickerModal?.classList.add("hidden");
         return;
       }
+      elements.profilePhotoPreview.classList.toggle("hidden", !draft.avatarPhoto);
+      applyPlayerProfileAvatar(elements.profilePhotoPreview, draft);
       if (elements.profileUsernameInput && document.activeElement !== elements.profileUsernameInput) {
         elements.profileUsernameInput.value = draft.username;
       }
@@ -56180,7 +56367,7 @@
 
       if (elements.profileAvatarGrid) {
         elements.profileAvatarGrid.innerHTML = PLAYER_PROFILE_AVATARS.map((avatar) => `
-          <button class="profile-avatar-option${draft.avatarId === avatar.id ? " selected" : ""}" type="button" data-profile-avatar="${avatar.id}" aria-pressed="${draft.avatarId === avatar.id}">
+          <button class="profile-avatar-option${!draft.avatarPhoto && draft.avatarId === avatar.id ? " selected" : ""}" type="button" data-profile-avatar="${avatar.id}" aria-pressed="${!draft.avatarPhoto && draft.avatarId === avatar.id}">
             ${playerProfileAvatarMarkup(avatar.id)}
             <span>${escapeHtml(avatar.name)}</span>
           </button>
@@ -56188,6 +56375,7 @@
         elements.profileAvatarGrid.querySelectorAll("[data-profile-avatar]").forEach((button) => {
           button.addEventListener("click", () => {
             state.profileEditor.draft.avatarId = button.dataset.profileAvatar;
+            delete state.profileEditor.draft.avatarPhoto;
             renderPlayerProfile();
           });
         });
@@ -56663,7 +56851,7 @@
       const leftIsAi = selection.leftController === "ai";
       elements.soloLeftControllerLabel.textContent = leftIsAi ? "CPU" : "ユーザー";
       elements.soloLeftRoleTitle.textContent = leftIsAi ? "CPU" : state.profile.username;
-      applyPlayerProfileAvatar(elements.soloLeftAvatar, leftIsAi ? "cpu" : state.profile.avatarId);
+      applyPlayerProfileAvatar(elements.soloLeftAvatar, leftIsAi ? { avatarId: "cpu" } : state.profile);
       elements.soloPlayerDeckName.textContent = selection.playerDeckName || "未選択";
       elements.soloAiDeckName.textContent = aiBattle ? "ランダム" : selection.opponentDeckName || "未選択";
       elements.soloPlayerDeckConfirmButton.disabled = !selection.playerDeckName;
@@ -61342,6 +61530,57 @@
     elements.profileCloseButton.addEventListener("click", closePlayerProfile);
     elements.profileCancelButton.addEventListener("click", closePlayerProfile);
     elements.profileForm.addEventListener("submit", submitPlayerProfile);
+    elements.profilePhotoButton.addEventListener("click", () => elements.profilePhotoInput.click());
+    elements.profilePhotoInput.addEventListener("change", () => {
+      const file = elements.profilePhotoInput.files[0];
+      elements.profilePhotoInput.value = "";
+      openPlayerProfilePhoto(file);
+    });
+    elements.profilePhotoCancelButton.addEventListener("click", closePlayerProfilePhoto);
+    elements.profilePhotoDialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closePlayerProfilePhoto();
+    });
+    elements.profilePhotoApplyButton.addEventListener("click", applyPlayerProfilePhotoCrop);
+    elements.profilePhotoZoom.addEventListener("input", () => {
+      const crop = state.profileEditor.photoCrop;
+      if (!crop) return;
+      const zoom = Number(elements.profilePhotoZoom.value);
+      crop.x *= zoom / crop.zoom;
+      crop.y *= zoom / crop.zoom;
+      crop.zoom = zoom;
+      renderPlayerProfilePhoto();
+    });
+    elements.profilePhotoCanvas.addEventListener("pointerdown", (event) => {
+      const crop = state.profileEditor.photoCrop;
+      if (!crop || crop.drag || event.button !== 0) return;
+      crop.drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+      elements.profilePhotoCanvas.setPointerCapture(event.pointerId);
+    });
+    elements.profilePhotoCanvas.addEventListener("pointermove", (event) => {
+      const crop = state.profileEditor.photoCrop;
+      if (crop?.drag?.pointerId !== event.pointerId) return;
+      const canvas = elements.profilePhotoCanvas;
+      const scale = canvas.width / canvas.getBoundingClientRect().width;
+      crop.x += (event.clientX - crop.drag.x) * scale;
+      crop.y += (event.clientY - crop.drag.y) * scale;
+      crop.drag.x = event.clientX;
+      crop.drag.y = event.clientY;
+      renderPlayerProfilePhoto();
+    });
+    elements.profilePhotoCanvas.addEventListener("lostpointercapture", (event) => {
+      const crop = state.profileEditor.photoCrop;
+      if (crop?.drag?.pointerId === event.pointerId) crop.drag = null;
+    });
+    elements.profilePhotoCanvas.addEventListener("keydown", (event) => {
+      const crop = state.profileEditor.photoCrop;
+      const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+      if (!crop || !direction) return;
+      event.preventDefault();
+      crop.x += direction[0] * 8;
+      crop.y += direction[1] * 8;
+      renderPlayerProfilePhoto();
+    });
     elements.profileUsernameInput.addEventListener("input", () => {
       if (!state.profileEditor.draft) return;
       state.profileEditor.draft.username = elements.profileUsernameInput.value;

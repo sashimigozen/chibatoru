@@ -28,6 +28,8 @@ const MAX_DECK_CARDS = 60;
 const MIN_DECK_CARDS = 40;
 const SERVER_ID = "server";
 const PLAYER_PROFILE_USERNAME_MAX = 20;
+const PLAYER_PROFILE_PHOTO_MAX_LENGTH = 50100;
+const PLAYER_PROFILE_PHOTO_PATTERN = /^data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABg[A-Za-z0-9+/]+={0,2}$/;
 const PLAYER_PROFILE_AVATAR_IDS = new Set([
   "user", "cpu", "smile", "glasses", "cap", "hair", "robot_round", "robot_antenna"
 ]);
@@ -1391,7 +1393,10 @@ function normalizePlayerProfile(profile, previous = null) {
     const comment = typeof commentSource[index] === "string" ? commentSource[index].trim().slice(0, 32) : "";
     return comment || fallbackComment;
   });
-  return { username, avatarId, favoriteCardId, favoriteCardStyle, commentParts };
+  const normalized = { username, avatarId, favoriteCardId, favoriteCardStyle, commentParts };
+  if (typeof source.avatarPhoto === "string" && source.avatarPhoto.length <= PLAYER_PROFILE_PHOTO_MAX_LENGTH
+    && PLAYER_PROFILE_PHOTO_PATTERN.test(source.avatarPhoto)) normalized.avatarPhoto = source.avatarPhoto;
+  return normalized;
 }
 
 function playerPublicState(player, room = null) {

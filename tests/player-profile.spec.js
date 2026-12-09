@@ -22,6 +22,61 @@ test("未設定時は既定プロフィールを表示し、8種類の既存系�
   await expect(page.locator("#profileCommentPreview")).toHaveText("対戦よろしく　お願いします　エンジョイ");
 });
 
+test("写真を円の枠に合わせて拡大・移動し、切り抜いた画像だけを保存する", async ({ page }, testInfo) => {
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 300;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#f00";
+    context.fillRect(0, 0, 300, 300);
+    context.fillStyle = "#00f";
+    context.fillRect(300, 0, 300, 300);
+    return canvas.toDataURL().split(",")[1];
+  });
+  await page.locator("#homeProfileButton").click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "写真を選ぶ" }).click();
+  await (await chooser).setFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from(image, "base64") });
+  const dialog = page.getByRole("dialog", { name: "写真の調整" });
+  await expect(dialog).toBeVisible();
+  await page.locator("#profilePhotoZoom").focus();
+  await page.keyboard.press("End");
+  const stage = await page.locator("#profilePhotoCanvas").boundingBox();
+  await page.mouse.move(stage.x + stage.width / 2, stage.y + stage.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(stage.x + stage.width * 0.8, stage.y + stage.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await dialog.screenshot({ path: testInfo.outputPath("profile-photo-crop.png") });
+  await dialog.getByRole("button", { name: "この写真を使う" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("#profilePhotoPreview img")).toBeVisible();
+  await expect(page.locator("#homeProfileAvatar img")).toHaveCount(0);
+  await page.locator("#profileForm button[type=submit]").click();
+  await page.reload();
+  const avatar = page.locator("#homeProfileAvatar img");
+  await expect(avatar).toBeVisible();
+  const featuredPixels = await avatar.evaluate(async (imageElement) => {
+    await imageElement.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = imageElement.naturalWidth;
+    canvas.height = imageElement.naturalHeight;
+    const context = canvas.getContext("2d");
+    context.drawImage(imageElement, 0, 0);
+    return {
+      dimensions: [canvas.width, canvas.height],
+      center: [...context.getImageData(48, 48, 1, 1).data],
+      cornerAlpha: context.getImageData(0, 0, 1, 1).data[3]
+    };
+  });
+  expect(featuredPixels).toEqual({ dimensions: [96, 96], center: [255, 0, 0, 255], cornerAlpha: 0 });
+  await page.locator("#homeProfileButton").click();
+  await page.locator("[data-profile-avatar=smile]").click();
+  await page.locator("#profileForm button[type=submit]").click();
+  await expect(avatar).toHaveCount(0);
+  await expect(page.locator("#homeProfileAvatar")).toHaveClass(/avatar-smile/);
+});
+
 test("ユーザー名を検証・整形して安全に保存し、再読み込み後も維持する", async ({ page }) => {
   await page.locator("#homeProfileButton").click();
   await page.locator("#profileUsernameInput").fill("   ");

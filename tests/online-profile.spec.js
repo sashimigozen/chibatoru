@@ -139,6 +139,7 @@ test("プライベートマッチでも双方のプロフィール名とアイ�
     await host.page.locator("#onlineCreateRoomButton").click();
     await expect.poll(() => host.page.evaluate(() => window.__chibattle.state.online.role)).toBe("host");
     const roomCode = await host.page.evaluate(() => window.__chibattle.state.online.roomCode);
+    await guest.page.getByText("部屋番号で入室", { exact: true }).click();
     await guest.page.locator("#onlineRoomInput").fill(roomCode);
     await guest.page.locator("#onlineJoinRoomButton").click();
     await expect.poll(() => host.page.evaluate(() => window.__chibattle.state.online.connected)).toBe(true);
@@ -154,17 +155,69 @@ test("プライベートマッチでも双方のプロフィール名とアイ�
     await expect(guest.page.locator("#onlineLocalPlayerAvatar")).toHaveClass(/avatar-smile/);
     await expect(guest.page.locator("#onlineRemotePlayerAvatar")).toHaveClass(/avatar-cap/);
 
-    await guest.page.locator("#onlineLocalProfileButton").click();
+    await guest.page.getByRole("button", { name: "参加者のプロフィールを表示", exact: true }).click();
     await expect(guest.page.locator("#profileViewerName")).toHaveText("参加者");
     await expect(guest.page.locator("#profileViewerComment")).toHaveText("学生　出す　だよ");
     await expect(guest.page.locator("#profileViewerFavoriteName")).toHaveText("一般学生");
     await guest.page.locator("#profileViewerCloseButton").click();
-    await guest.page.locator("#onlineRemoteProfileButton").click();
+    await guest.page.getByRole("button", { name: "部屋主のプロフィールを表示", exact: true }).click();
     await expect(guest.page.locator("#profileViewerName")).toHaveText("部屋主");
     await expect(guest.page.locator("#profileViewerComment")).toHaveText("講義室　守る　ます");
     await expect(guest.page.locator("#profileViewerFavoriteName")).toHaveText("一般教師");
   } finally {
     await host.context.close();
     await guest.context.close();
+  }
+});
+
+test("プロフィール写真を対戦相手と途中から入った観戦者へ同期する", async ({ browser }) => {
+  const host = await profilePage(browser, { username: "写真の部屋主", avatarId: "cap" });
+  const guest = await profilePage(browser, { username: "参加者", avatarId: "smile" });
+  const spectator = await profilePage(browser, { username: "観戦者" });
+  try {
+    const photo = await host.page.evaluate((key) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 96;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#497fa4";
+      context.fillRect(0, 0, 96, 96);
+      const avatarPhoto = canvas.toDataURL();
+      const profile = { username: "写真の部屋主", avatarId: "cap", avatarPhoto };
+      localStorage.setItem(key, JSON.stringify(profile));
+      window.__chibattle.state.profile = profile;
+      return avatarPhoto;
+    }, storageKey);
+    for (const { page } of [host, guest]) await page.locator("#onlinePrivateMatchButton").click();
+    await host.page.locator("#onlineCreateRoomButton").click();
+    await expect.poll(() => host.page.evaluate(() => window.__chibattle.state.online.role)).toBe("host");
+    const roomCode = await host.page.evaluate(() => window.__chibattle.state.online.roomCode);
+    await guest.page.getByText("部屋番号で入室", { exact: true }).click();
+    await guest.page.locator("#onlineRoomInput").fill(roomCode);
+    await guest.page.locator("#onlineJoinRoomButton").click();
+    const hostAvatar = guest.page.getByRole("button", { name: "写真の部屋主のプロフィールを表示", exact: true });
+    await expect(hostAvatar.locator("img")).toHaveAttribute("src", photo);
+    await hostAvatar.click();
+    await expect(guest.page.locator("#profileViewerAvatar img")).toHaveAttribute("src", photo);
+    await guest.page.locator("#profileViewerCloseButton").click();
+
+    for (const { page } of [host, guest]) {
+      await page.evaluate(() => {
+        const api = window.__chibattle;
+        api.state.deckBuilder.counts.player = api.createAutoDeckCounts();
+        document.getElementById("onlineDeckSelect").dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      await page.locator("#onlineReadyButton").click();
+    }
+    await expect(host.page.locator("#onlineStartButton")).toBeEnabled();
+    await host.page.locator("#onlineStartButton").click();
+    await expect(guest.page.locator("#battleOpponentProfileButton img")).toHaveAttribute("src", photo);
+    await spectator.page.locator("#onlineSpectateButton").click();
+    await spectator.page.locator("#onlineSpectateRoomInput").fill(roomCode);
+    await spectator.page.locator("#onlineSpectateSearchButton").click();
+    await expect(spectator.page.locator("#battlePlayerProfileButton img")).toHaveAttribute("src", photo);
+    const snapshot = await host.page.evaluate(() => JSON.stringify(window.__chibattle.onlineCreateSnapshot()));
+    expect(snapshot).not.toContain(photo);
+  } finally {
+    await Promise.all([host.context.close(), guest.context.close(), spectator.context.close()]);
   }
 });
