@@ -228,7 +228,15 @@
   min-width: 0;
 }
 .mini-room-settings label { display: grid; gap: 7px; margin: 0; }
-.mini-room-settings select:disabled { color: #345165; opacity: 1; background: #edf4f9; }
+.mini-room-settings :is(select, input):disabled { color: #345165; opacity: 1; background: #edf4f9; }
+.mini-duration-setting { display: grid; gap: 7px; min-width: 0; }
+.mini-duration-stepper { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; }
+.mini-duration-stepper button { min-width: 2.2em; padding-inline: .55em; }
+.mini-duration-value { position: relative; min-width: 0; }
+.mini-duration-value input { width: 100%; text-align: center; padding-inline: 1.5em; }
+.mini-duration-value span { position: absolute; right: .65em; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.mini-duration-value input:placeholder-shown { padding-inline: 4px; }
+.mini-duration-value input:placeholder-shown + span { visibility: hidden; }
 .mini-room-number {
   display: flex;
   justify-content: space-between;

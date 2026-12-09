@@ -14,11 +14,12 @@ try {
 let state;
 let socket;
 let clock;
-let lastRound;
+let answerSession = null;
 let clockKey;
 let clockSpan;
 let textEntry = false;
 const matchPhases = ['round', 'ready', 'reveal'];
+const durationKeys = new Set(['seconds', 'buzzerSeconds']);
 const handwriting = createHandwriting(byId('inkCanvas'), hasInk => {
   byId('clearInk').disabled = !hasInk;
   byId('sendInk').disabled = !hasInk;
@@ -93,13 +94,77 @@ function renderDirectory(rooms) {
     return row;
   }));
 }
+function durationText(value) {
+  return value === 0 ? '' : String(value);
+}
+function durationSetting(key, name, choices) {
+  const field = document.createElement('div');
+  field.className = 'mini-duration-setting';
+  field.dataset.duration = key;
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  input.id = 'duration-' + key;
+  input.type = 'text';
+  input.inputMode = 'numeric';
+  input.autocomplete = 'off';
+  input.spellcheck = false;
+  label.htmlFor = input.id;
+  label.textContent = name;
+  const allowsUnlimited = choices[0] === 0;
+  if (allowsUnlimited) input.placeholder = '制限なし';
+  input.title = (allowsUnlimited ? '制限なし、または' : '') + choices[allowsUnlimited ? 1 : 0] + '〜' + choices.at(-1) + '秒';
+  input.addEventListener('change', () => {
+    if (!state?.isHost || state.phase !== 'lobby') return;
+    const text = input.value.normalize('NFKC').trim();
+    const value = Number(text);
+    if ((text ? /^\d+$/.test(text) : allowsUnlimited) && choices.includes(value)) {
+      input.value = durationText(value);
+      send('setting', { key, value });
+    } else {
+      input.value = durationText(state.settings[key]);
+    }
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter') input.blur();
+  });
+  const stepper = document.createElement('div');
+  stepper.className = 'mini-duration-stepper';
+  const value = document.createElement('span');
+  value.className = 'mini-duration-value';
+  const seconds = document.createElement('span');
+  seconds.textContent = '秒';
+  seconds.setAttribute('aria-hidden', 'true');
+  value.append(input, seconds);
+  for (const delta of [-1, 1]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = delta === -1 ? '−' : '＋';
+    button.setAttribute('aria-label', name + (delta === -1 ? 'を短くする' : 'を長くする'));
+    button.addEventListener('click', () => {
+      input.blur();
+      send('setting', { key, delta });
+    });
+    if (delta === 1) stepper.append(value);
+    stepper.append(button);
+  }
+  field.append(label, stepper);
+  return field;
+}
 function renderSettings() {
   byId('roomSettings').hidden = state?.phase !== 'lobby';
-  if (state?.phase !== 'lobby') return;
   const fields = byId('settingFields');
+  if (state?.phase !== 'lobby') {
+    if (fields.childElementCount) fields.replaceChildren();
+    return;
+  }
   if (!fields.childElementCount) {
     for (const [key, choices] of Object.entries(state.settingChoices)) {
       const [name, format] = labels[key];
+      if (state.durationStep === 1 && durationKeys.has(key)) {
+        fields.append(durationSetting(key, name, choices));
+        continue;
+      }
       const label = document.createElement('label');
       const select = document.createElement('select');
       label.textContent = name;
@@ -112,14 +177,35 @@ function renderSettings() {
   }
   fields.disabled = !state.isHost;
   for (const select of fields.querySelectorAll('select')) select.value = state.settings[select.dataset.key];
+  for (const field of fields.querySelectorAll('[data-duration]')) {
+    const key = field.dataset.duration;
+    const input = field.querySelector('input');
+    const value = state.settings[key];
+    if (input !== document.activeElement || !state.isHost) input.value = durationText(value);
+    const [decrease, increase] = field.querySelectorAll('button');
+    decrease.disabled = value === state.settingChoices[key][0];
+    increase.disabled = value === state.settingChoices[key].at(-1);
+  }
 }
 function resetWriting() {
   byId('answer').value = '';
   handwriting.clear();
 }
-function syncAnswerInput() {
-  const visible = mode === 'match' && state?.phase === 'round'
+function changeAnswerSession(key) {
+  if (key === answerSession) return false;
+  answerSession = key;
+  if ([byId('answer'), byId('quizAnswer')].includes(document.activeElement)) document.activeElement.blur();
+  byId('quizAnswer').value = '';
+  textEntry = false;
+  resetWriting();
+  return true;
+}
+function canAnswerMatch() {
+  return mode === 'match' && state?.phase === 'round'
     && state.players.some(player => player.id === state.you && !player.submitted);
+}
+function syncAnswerInput() {
+  const visible = canAnswerMatch();
   const handwritingMode = visible && state.settings.input === 'handwriting';
   byId('matchInput').hidden = !visible;
   byId('inkEditor').hidden = !handwritingMode || textEntry;
@@ -220,11 +306,15 @@ function render() {
   if (!showBattleMenu && !byId('menuPanel').inert) setMenuOpen(false);
   byId('roomNumber').hidden = !inLobby || state.solo;
   renderSettings();
-  if (!state) { lastRound = undefined; resetWriting(); byId('quizAnswerForm').hidden = true; return; }
+  const isAnswerer = mode === 'quiz' && state?.phase === 'round' && state.active === state.you;
+  const answerKey = isAnswerer || canAnswerMatch()
+    ? [state.code, state.you, state.index, isAnswerer ? state.deadline : 'match'].join(':')
+    : null;
+  const newAnswerSession = changeAnswerSession(answerKey);
+  if (!state) { byId('quizAnswerForm').hidden = true; return; }
   const revealed = mode === 'match' && state.phase === 'reveal';
   const showAnswerBoard = revealed || state.phase === 'ready';
   const inRound = matchPhases.includes(state.phase);
-  const isAnswerer = mode === 'quiz' && state.phase === 'round' && state.active === state.you;
   const showRoster = !showAnswerBoard && (mode === 'quiz' || state.phase !== 'done');
   byId('game').dataset.phase = state.phase;
   byId('game').classList.toggle('is-quiz-answering', isAnswerer);
@@ -267,7 +357,6 @@ function render() {
   byId('question').hidden = !inRound;
   byId('round').hidden = !inRound;
   if (!inRound) {
-    lastRound = undefined;
     byId('quizAnswerForm').hidden = true;
     if (state.phase === 'done') {
       const highest = Math.max(...state.players.map(player => player.score));
@@ -278,16 +367,13 @@ function render() {
     return;
   }
 
-  const { prompt, index, phase, active, you } = state;
-  if (lastRound !== index) { textEntry = false; resetWriting(); lastRound = index; }
-  const showQuizAnswer = isAnswerer && byId('quizAnswerForm').hidden;
+  const { prompt, phase, active, you } = state;
   byId('category').textContent = isAnswerer ? '回答' : revealed ? '回答オープン' : state.label || 'お題';
   byId('prompt').hidden = isAnswerer;
   byId('prompt').textContent = isAnswerer ? '' : prompt;
   byId('quizAnswerForm').hidden = !isAnswerer;
-  if (showQuizAnswer) {
+  if (isAnswerer && newAnswerSession) {
     byId('quizAnswerName').textContent = state.players.find(player => player.id === you).name + 'さん、答えをどうぞ！';
-    byId('quizAnswer').value = '';
     byId('quizAnswer').focus({ preventScroll: true });
   }
   const deadline = state.deadline;

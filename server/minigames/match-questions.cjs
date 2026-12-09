@@ -182,11 +182,11 @@ function createMatchQuestions(cards, kinds, pick, shuffle) {
     ['教卓に立っている姿がいちばん浮かぶのは、どの教師？', ['一般教師', '学長', '微笑み講師']],
     ['仲間を呼ぶ場面で、最初に思い浮かぶのはどのカード？', ['後ろにいるクイーン', 'チュギデス', '友よ、もう']],
     ['1枚だけフィギュアにするなら、どの学生？', ['U太', 'アグロ大学生', '一般学生', 'あえー学生']],
-    ['この中で、いちばん「U太」らしい持ち物は？', ['U太の傘', '赤はっぴ', 'ハバヨセ!']]
+    ['U太に似合いそうな持ち物といえば？', ['U太の傘', '赤はっぴ', 'ハバヨセ!']]
   ];
   const knownNames = new Set(cards.map(card => card.name));
   template('みんなのイメージ', impressions.filter(([, options]) => options.every(name => knownNames.has(name))),
-    ([situation, options]) => situation + '（' + options.map(quotes).join('／') + '）',
+    ([situation]) => situation,
     (card, [, options]) => options.includes(card.name));
 
   const families = [

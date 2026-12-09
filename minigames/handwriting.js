@@ -43,8 +43,10 @@ const createHandwriting = (canvas, onChange) => {
   }
   return {
     clear() {
+      if (pointer !== null && canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       pointer = null;
+      lastPoint = null;
       hasInk = false;
       onChange(false);
     },

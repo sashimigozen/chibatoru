@@ -1,0 +1,137 @@
+const { test, expect } = require("@playwright/test");
+const { spawn } = require("node:child_process");
+const { createServer } = require("node:net");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+const { quizQuestionList } = require("../server/minigames/questions.cjs");
+
+let server;
+let port;
+
+test.beforeAll(async () => {
+  const reservation = createServer();
+  await new Promise((resolve, reject) => {
+    reservation.once("error", reject);
+    reservation.listen(0, "127.0.0.1", resolve);
+  });
+  port = reservation.address().port;
+  await new Promise(resolve => reservation.close(resolve));
+  server = spawn(process.execPath, [path.join(__dirname, "../server/server.js")], {
+    env: { ...process.env, PORT: String(port) },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+  await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error("ミニゲームのテストサーバーが起動しませんでした")), 5000);
+    server.stdout.on("data", chunk => {
+      if (!chunk.toString().includes("listening on")) return;
+      clearTimeout(timeout);
+      resolve();
+    });
+    server.once("error", reject);
+  });
+});
+
+test.afterAll(() => server?.kill("SIGTERM"));
+
+async function joinRoom(host, guest, mode) {
+  const url = pathToFileURL(path.join(__dirname, "../minigames/index.html"));
+  url.searchParams.set("mode", mode);
+  url.searchParams.set("ws", `ws://127.0.0.1:${port}`);
+  await Promise.all([host.goto(url.href), guest.goto(url.href)]);
+  await host.locator("#create").click();
+  await expect(host.locator("#copy")).toHaveText(/^\d{6}$/);
+  await guest.locator("#code").fill(await host.locator("#copy").textContent());
+  await guest.locator("#join").click();
+  await expect(guest.locator("#roomSettings")).toBeVisible();
+}
+
+async function enterSeconds(page, key, value) {
+  const input = page.locator("#duration-" + key);
+  await input.fill(value);
+  await input.press("Enter");
+}
+
+test("早押しの制限時間が1秒刻みで同期され、時間切れの入力を次回に持ち越さない", async ({ page: host, context }, testInfo) => {
+  const guest = await context.newPage();
+  await joinRoom(host, guest, "quiz");
+  await expect(guest.locator("#duration-seconds")).toBeDisabled();
+  await enterSeconds(host, "seconds", "２３");
+  await expect(guest.locator("#duration-seconds")).toHaveValue("23");
+  await host.getByRole("button", { name: "1問の制限時間を長くする" }).dblclick();
+  await expect(guest.locator("#duration-seconds")).toHaveValue("25");
+  await enterSeconds(host, "buzzerSeconds", "6");
+  await expect(guest.locator("#duration-buzzerSeconds")).toHaveValue("6");
+  await host.locator("#roomSettings").screenshot({ path: testInfo.outputPath("quiz-settings.png") });
+
+  await host.locator("#start").click();
+  await host.locator("#buzz").click();
+  const answer = host.locator("#quizAnswer");
+  await answer.fill("書きかけ");
+  await expect(guest.locator("#time")).toHaveText(/^[1-6]秒$/);
+  await expect(host.locator("#quizAnswerForm")).toBeHidden({ timeout: 8500 });
+  await expect(answer).toHaveValue("");
+
+  const prompt = await guest.locator("#prompt").textContent();
+  const correct = quizQuestionList().find(question => question.prompt === prompt)?.answer;
+  expect(correct).toBeTruthy();
+  await guest.locator("#buzz").click();
+  await guest.locator("#quizAnswer").fill(correct);
+  await guest.locator("#quizAnswerForm button").click();
+  await expect(host.locator("#count")).toHaveText("2 / 5 問", { timeout: 6500 });
+  await host.locator("#buzz").click();
+  await expect(answer).toBeVisible();
+  await expect(answer).toHaveValue("");
+});
+
+test("結論パの時間設定と手書き・文字の下書きが回答機会ごとに切り替わる", async ({ page: host, context }) => {
+  const guest = await context.newPage();
+  await joinRoom(host, guest, "match");
+  const seconds = host.locator("#duration-seconds");
+  await expect(seconds).toHaveValue("");
+  await host.getByRole("button", { name: "回答時間を長くする" }).click();
+  await expect(guest.locator("#duration-seconds")).toHaveValue("15");
+  await enterSeconds(host, "seconds", "17");
+  await expect(guest.locator("#duration-seconds")).toHaveValue("17");
+  await enterSeconds(host, "seconds", "");
+  await expect(guest.locator("#duration-seconds")).toHaveValue("");
+  await enterSeconds(host, "seconds", "15");
+  await expect(guest.locator("#duration-seconds")).toHaveValue("15");
+  await host.locator("#start").click();
+  const canvas = host.locator("#inkCanvas");
+  await canvas.click();
+  await expect(host.locator("#sendInk")).toBeEnabled();
+  await host.locator("#switchInput").click();
+  await host.locator("#answer").fill("前のお題の途中入力");
+  await guest.locator("#switchInput").click();
+  await guest.locator("#answer").fill("U太");
+  await guest.locator("#answerForm button").click();
+  await expect(guest.locator("#matchInput")).toBeHidden();
+  await expect(host.locator("#answer")).toHaveValue("前のお題の途中入力");
+
+  await expect(host.locator("#open")).toBeVisible({ timeout: 17000 });
+  await expect(host.locator("#answer")).toHaveValue("");
+  await expect(host.locator("#sendInk")).toBeDisabled();
+  expect(await canvas.evaluate(element => {
+    const ctx = element.getContext("2d");
+    return ctx.getImageData(element.width / 2, element.height / 2, 1, 1).data[3];
+  })).toBe(0);
+  await host.locator("#open").click();
+  await host.locator("#markMismatch").click();
+  await host.locator("#next").click();
+  await expect(host.locator("#count")).toHaveText("第2問");
+  await expect(canvas).toBeVisible();
+  await host.locator("#switchInput").click();
+  await expect(host.locator("#answer")).toHaveValue("");
+});
+
+test("結論パのお題本文に回答例を連結しない", async ({ request }) => {
+  const response = await request.get(`http://127.0.0.1:${port}/minigames/match.json`);
+  expect(response.ok()).toBeTruthy();
+  const questions = await response.json();
+  const impressions = questions.filter(question => question.label === "みんなのイメージ");
+  expect(impressions.length).toBeGreaterThan(1);
+  for (const question of impressions) {
+    expect(question.prompt).toMatch(/？$/);
+    expect(question.answer).toBeTruthy();
+  }
+});

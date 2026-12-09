@@ -6,9 +6,11 @@ const { answerInk } = require('./ink.cjs');
 
 const QUIZ_REVEAL = 4500;
 const MAX_SEATS = 12;
+const secondsBetween = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
+const durationKeys = new Set(['seconds', 'buzzerSeconds']);
 const settingChoices = {
-  quiz: { questions: [5, 10, 15], seconds: [15, 20, 30, 45, 60], buzzerSeconds: [6, 10, 15, 20, 30] },
-  match: { target: [1, 3, 5, 10], seconds: [0, 15, 30, 45, 60, 90], input: ['handwriting', 'text'], open: ['host', 'auto'] }
+  quiz: { questions: [5, 10, 15], seconds: secondsBetween(15, 60), buzzerSeconds: secondsBetween(6, 30) },
+  match: { target: [1, 3, 5, 10], seconds: [0, ...secondsBetween(15, 90)], input: ['handwriting', 'text'], open: ['host', 'auto'] }
 };
 const defaultSettings = {
   quiz: { questions: 5, seconds: 20, buzzerSeconds: 15 },
@@ -55,6 +57,7 @@ function createMinigameRooms() {
         deadline: room.active ? room.answerDeadline : room.deadline, settings: room.settings,
         seats: room.seats, maxSeats: MAX_SEATS,
         settingChoices: room.phase === 'lobby' ? settingChoices[room.mode] : undefined,
+        durationStep: room.phase === 'lobby' ? 1 : undefined,
         matches: room.matches ?? 0,
         players: room.members.map(p => ({
           id: p.id, name: p.name, score: p.score,
@@ -270,9 +273,13 @@ function createMinigameRooms() {
         return;
       }
       if (action === 'setting' && isHost && room.phase === 'lobby') {
-        const { key, value } = message;
-        if (typeof key === 'string' && Object.hasOwn(settingChoices[room.mode], key)
-          && settingChoices[room.mode][key].includes(value)) {
+        const { key, delta } = message;
+        if (typeof key !== 'string' || !Object.hasOwn(settingChoices[room.mode], key)) return;
+        const choices = settingChoices[room.mode][key];
+        const value = durationKeys.has(key) && (delta === -1 || delta === 1)
+          ? choices[choices.indexOf(room.settings[key]) + delta]
+          : message.value;
+        if (choices.includes(value)) {
           room.settings[key] = value;
           publish(room);
         }
