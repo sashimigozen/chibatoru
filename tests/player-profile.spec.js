@@ -22,7 +22,7 @@ test("未設定時は既定プロフィールを表示し、8種類の既存系�
   await expect(page.locator("#profileCommentPreview")).toHaveText("対戦よろしく　お願いします　エンジョイ");
 });
 
-test("写真を円の枠に合わせて拡大・移動し、切り抜いた画像だけを保存する", async ({ page }, testInfo) => {
+test("円の枠を固定して写真を拡大・移動し、切り抜いた画像だけを保存する", async ({ page }, testInfo) => {
   const image = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 600;
@@ -43,6 +43,7 @@ test("写真を円の枠に合わせて拡大・移動し、切り抜いた画�
   const canvas = page.locator("#profilePhotoCanvas");
   const frame = page.locator("#profilePhotoSelection");
   await expect(frame.locator(".profile-photo-handle")).toHaveCount(8);
+  const originalFrame = await frame.boundingBox();
   const stage = await canvas.boundingBox();
   const center = { x: stage.x + stage.width / 2, y: stage.y + stage.height / 2 };
   const topAlpha = () => canvas.evaluate((element) => element.getContext("2d").getImageData(160, 20, 1, 1).data[3]);
@@ -70,27 +71,23 @@ test("写真を円の枠に合わせて拡大・移動し、切り抜いた画�
   await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: touchPoints(80) });
   await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await touch.detach();
+  expect(await frame.boundingBox()).toEqual(originalFrame);
 
-  const originalFrame = await frame.boundingBox();
   const rightHandle = await frame.locator('[data-crop-x="1"][data-crop-y="0"]').boundingBox();
   await page.mouse.move(rightHandle.x + rightHandle.width / 2, rightHandle.y + rightHandle.height / 2);
   await page.mouse.down();
-  await page.mouse.move(originalFrame.x + originalFrame.width - 40, originalFrame.y + originalFrame.height / 2);
+  await page.mouse.move(center.x - 30, center.y, { steps: 4 });
   await page.mouse.up();
-  const resizedFrame = await frame.boundingBox();
-  expect(resizedFrame.width).toBeCloseTo(originalFrame.width - 40, 0);
-  expect(resizedFrame.height).toBeCloseTo(resizedFrame.width, 0);
-  expect(resizedFrame.x).toBeCloseTo(originalFrame.x, 0);
+  await expect.poll(topAlpha).toBe(0);
+  expect(await frame.boundingBox()).toEqual(originalFrame);
 
   const corner = await frame.locator('[data-crop-x="-1"][data-crop-y="-1"]').boundingBox();
   await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2);
   await page.mouse.down();
-  await page.mouse.move(resizedFrame.x - 15, resizedFrame.y - 15);
+  await page.mouse.move(originalFrame.x - 35, originalFrame.y - 35, { steps: 4 });
   await page.mouse.up();
-  const enlargedFrame = await frame.boundingBox();
-  expect(enlargedFrame.width).toBeCloseTo(resizedFrame.width + 15, 0);
-  expect(enlargedFrame.height).toBeCloseTo(enlargedFrame.width, 0);
-  expect(enlargedFrame.x + enlargedFrame.width).toBeCloseTo(resizedFrame.x + resizedFrame.width, 0);
+  await expect.poll(topAlpha).toBe(255);
+  expect(await frame.boundingBox()).toEqual(originalFrame);
 
   await page.mouse.move(center.x, center.y);
   await page.mouse.down();

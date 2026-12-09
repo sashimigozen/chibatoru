@@ -8612,7 +8612,7 @@
     .profile-photo-stage:focus-within { outline: 2px solid #159ed1; outline-offset: 3px; }
     .profile-photo-selection {
       position: absolute;
-      aspect-ratio: 1;
+      inset: 12.5%;
       outline: 1px solid rgba(255, 255, 255, .7);
       pointer-events: none;
     }
@@ -19581,7 +19581,6 @@
     const PLAYER_PROFILE_USERNAME_MAX = 20;
     const PLAYER_PROFILE_PHOTO_SIZE = 96;
     const PLAYER_PROFILE_PHOTO_CROP_SIZE = 240;
-    const PLAYER_PROFILE_PHOTO_MIN_CROP = 96;
     const PLAYER_PROFILE_PHOTO_MAX_LENGTH = 50100;
     const PLAYER_PROFILE_PHOTO_PATTERN = /^data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABg[A-Za-z0-9+/]+={0,2}$/;
     const PLAYER_PROFILE_AVATARS = Object.freeze([
@@ -20718,7 +20717,7 @@
         summary: "プロフィールのアイコンに写真を使えるようになりました。",
         changes: [
           { category: "システム", title: "プロフィール写真", after: "画像ファイルを選び、円の枠に合わせて位置と拡大率を調整できます。保存したアイコンはオンライン対戦の相手と観戦者にも表示されます。" },
-          { category: "表示・操作改善", title: "プロフィール写真の調整", after: "二本指で写真を拡大・縮小できます。上下左右と四隅のつまみをドラッグして、切り抜く円の範囲も調整できます。" },
+          { category: "表示・操作改善", title: "プロフィール写真の調整", after: "円の枠を固定し、二本指の操作や上下左右・四隅のつまみのドラッグで写真を拡大・縮小できます。" },
           { category: "表示・操作改善", title: "3つジェスチャー", after: "カード名の「３」を半角の「3」に揃え、ジェスチャー学生のカード本文や対戦ログも同じ表記にしました。カードの能力値・効果はそのままです。" }
         ]
       },
@@ -23858,7 +23857,6 @@
       profilePhotoDialog: document.getElementById("profilePhotoDialog"),
       profilePhotoStage: document.getElementById("profilePhotoStage"),
       profilePhotoCanvas: document.getElementById("profilePhotoCanvas"),
-      profilePhotoSelection: document.getElementById("profilePhotoSelection"),
       profilePhotoCancelButton: document.getElementById("profilePhotoCancelButton"),
       profilePhotoApplyButton: document.getElementById("profilePhotoApplyButton"),
       profileFavoriteCardPreview: document.getElementById("profileFavoriteCardPreview"),
@@ -56102,12 +56100,10 @@
         if (editor.photoLoad !== image) return;
         editor.photoCrop = {
           image,
-          // Leave some photo outside the circle so the initial frame can grow.
           zoom: 1.12,
           x: 0,
           y: 0,
           baseScale: PLAYER_PROFILE_PHOTO_CROP_SIZE / Math.min(image.naturalWidth, image.naturalHeight),
-          frame: { x: 0, y: 0, size: PLAYER_PROFILE_PHOTO_CROP_SIZE },
           pointers: new Map(),
           resize: null,
           gestureScale: null
@@ -56141,16 +56137,11 @@
       const crop = state.profileEditor.photoCrop;
       const canvas = elements.profilePhotoCanvas;
       const context = canvas.getContext("2d");
-      const { x, y, size } = crop.frame;
       const scale = crop.baseScale * crop.zoom;
-      const maxX = Math.max(0, (crop.image.naturalWidth * scale - size) / 2);
-      const maxY = Math.max(0, (crop.image.naturalHeight * scale - size) / 2);
-      crop.x = Math.min(x + maxX, Math.max(x - maxX, crop.x));
-      crop.y = Math.min(y + maxY, Math.max(y - maxY, crop.y));
-      const selection = elements.profilePhotoSelection.style;
-      selection.left = `${50 + (x - size / 2) * 100 / canvas.width}%`;
-      selection.top = `${50 + (y - size / 2) * 100 / canvas.height}%`;
-      selection.width = `${size * 100 / canvas.width}%`;
+      const maxX = Math.max(0, (crop.image.naturalWidth * scale - PLAYER_PROFILE_PHOTO_CROP_SIZE) / 2);
+      const maxY = Math.max(0, (crop.image.naturalHeight * scale - PLAYER_PROFILE_PHOTO_CROP_SIZE) / 2);
+      crop.x = Math.min(maxX, Math.max(-maxX, crop.x));
+      crop.y = Math.min(maxY, Math.max(-maxY, crop.y));
       context.clearRect(0, 0, canvas.width, canvas.height);
       drawPlayerProfilePhoto(context, canvas.width / 2);
     }
@@ -56164,9 +56155,8 @@
       };
     }
 
-    function transformPlayerProfilePhoto(crop, zoom, from, to = from) {
-      const minimumZoom = crop.frame.size / PLAYER_PROFILE_PHOTO_CROP_SIZE;
-      const nextZoom = Math.min(4, Math.max(minimumZoom, zoom));
+    function transformPlayerProfilePhoto(crop, zoom, from = { x: 0, y: 0 }, to = from) {
+      const nextZoom = Math.min(4, Math.max(1, zoom));
       const ratio = nextZoom / crop.zoom;
       crop.x = to.x + (crop.x - from.x) * ratio;
       crop.y = to.y + (crop.y - from.y) * ratio;
@@ -56181,8 +56171,14 @@
       const next = profilePhotoPoint(event);
       crop.pointers.set(event.pointerId, next);
       if (crop.pointers.size === 1) {
-        if (crop.resize) resizePlayerProfilePhotoFrame(crop, next);
-        else transformPlayerProfilePhoto(crop, crop.zoom, previous, next);
+        if (crop.resize) {
+          const { origin, zoom, directionX, directionY } = crop.resize;
+          const distance = ((next.x - origin.x) * directionX + (next.y - origin.y) * directionY)
+            / Math.hypot(directionX, directionY);
+          transformPlayerProfilePhoto(crop, zoom * Math.exp(distance * 0.01));
+        } else {
+          transformPlayerProfilePhoto(crop, crop.zoom, previous, next);
+        }
         return;
       }
       const other = [...crop.pointers.values()].find((point) => point !== next);
@@ -56193,46 +56189,18 @@
       transformPlayerProfilePhoto(crop, crop.zoom * newDistance / oldDistance, oldCenter, newCenter);
     }
 
-    function profilePhotoResizeLimit(direction, anchor, min, max) {
-      if (direction < 0) return anchor - min;
-      if (direction > 0) return max - anchor;
-      return 2 * Math.min(anchor - min, max - anchor);
-    }
-
-    function resizePlayerProfilePhotoFrame(crop, point) {
-      const { frame, origin, directionX, directionY } = crop.resize;
-      const canvas = elements.profilePhotoCanvas;
-      const scale = crop.baseScale * crop.zoom;
-      const imageHalfWidth = crop.image.naturalWidth * scale / 2;
-      const imageHalfHeight = crop.image.naturalHeight * scale / 2;
-      const left = Math.max(-canvas.width / 2, crop.x - imageHalfWidth);
-      const right = Math.min(canvas.width / 2, crop.x + imageHalfWidth);
-      const top = Math.max(-canvas.height / 2, crop.y - imageHalfHeight);
-      const bottom = Math.min(canvas.height / 2, crop.y + imageHalfHeight);
-      const fixedX = frame.x - directionX * frame.size / 2;
-      const fixedY = frame.y - directionY * frame.size / 2;
-      const width = profilePhotoResizeLimit(directionX, fixedX, left, right);
-      const height = profilePhotoResizeLimit(directionY, fixedY, top, bottom);
-      const delta = ((point.x - origin.x) * directionX + (point.y - origin.y) * directionY) / (Math.abs(directionX) + Math.abs(directionY));
-      const size = Math.min(width, height, Math.max(PLAYER_PROFILE_PHOTO_MIN_CROP, frame.size + delta));
-      crop.frame = { x: fixedX + directionX * size / 2, y: fixedY + directionY * size / 2, size };
-      renderPlayerProfilePhoto();
-    }
-
     function applyPlayerProfilePhotoCrop() {
       const editor = state.profileEditor;
       if (!editor.draft || !editor.photoCrop) return;
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = PLAYER_PROFILE_PHOTO_SIZE;
       const context = canvas.getContext("2d");
-      const { x, y, size } = editor.photoCrop.frame;
-      const scale = PLAYER_PROFILE_PHOTO_SIZE / size;
-      const radius = size / 2;
+      const scale = PLAYER_PROFILE_PHOTO_SIZE / PLAYER_PROFILE_PHOTO_CROP_SIZE;
+      const radius = PLAYER_PROFILE_PHOTO_CROP_SIZE / 2;
       context.scale(scale, scale);
       context.beginPath();
       context.arc(radius, radius, radius, 0, 2 * Math.PI);
       context.clip();
-      context.translate(-x, -y);
       drawPlayerProfilePhoto(context, radius);
       editor.draft.avatarPhoto = canvas.toDataURL("image/png");
       closePlayerProfilePhoto();
@@ -61665,7 +61633,7 @@
         elements.profilePhotoCanvas.focus();
       }
       crop.resize = !crop.pointers.size && handle
-        ? { origin, frame: crop.frame, directionX: Number(handle.dataset.cropX), directionY: Number(handle.dataset.cropY) }
+        ? { origin, zoom: crop.zoom, directionX: Number(handle.dataset.cropX), directionY: Number(handle.dataset.cropY) }
         : null;
       crop.pointers.set(event.pointerId, origin);
       elements.profilePhotoStage.setPointerCapture(event.pointerId);
@@ -61707,7 +61675,7 @@
       if (!crop) return;
       if (event.key === "+" || event.key === "-" || event.key === "=") {
         event.preventDefault();
-        transformPlayerProfilePhoto(crop, crop.zoom * (event.key === "-" ? 1 / 1.2 : 1.2), crop.frame);
+        transformPlayerProfilePhoto(crop, crop.zoom * (event.key === "-" ? 1 / 1.2 : 1.2));
         return;
       }
       const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
