@@ -23,7 +23,12 @@ function isQuizAnswer(round, value) {
   if (Number(round.answer) === 0 && ['ぜろ', 'れい'].includes(answer)) return true;
   const plain = answer.replace(/^(?:戦意|体力|攻撃力|気力|かーど)[がをは]?/, '')
     .replace(/^\+/, '').replace(/です$/, '').replace(/(?:だめーじ|まい|かい|枚|人|回|ます|つ|点)$/, '');
-  return /^\d+$/.test(plain) ? Number(plain) === Number(round.answer) : plain === kanjiDigits[Number(round.answer)];
+  if (/^\d+$/.test(plain)) return Number(plain) === Number(round.answer);
+  if (plain === kanjiDigits[Number(round.answer)]) return true;
+  const tens = plain.match(/^([二三四五六七八九])?十([一二三四五六七八九])?$/);
+  if (!tens) return false;
+  const amount = (tens[1] ? kanjiDigits.indexOf(tens[1]) : 1) * 10 + (tens[2] ? kanjiDigits.indexOf(tens[2]) : 0);
+  return amount === Number(round.answer);
 }
 
 const createMatchQuestions = require('./match-questions.cjs');

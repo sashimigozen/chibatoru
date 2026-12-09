@@ -3,7 +3,7 @@ const { spawn } = require("node:child_process");
 const { createServer } = require("node:net");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
-const { quizQuestionList } = require("../server/minigames/questions.cjs");
+const { isQuizAnswer, quizQuestionList, quizRounds } = require("../server/minigames/questions.cjs");
 
 let server;
 let port;
@@ -134,4 +134,29 @@ test("結論パのお題本文に回答例を連結しない", async ({ request 
     expect(question.prompt).toMatch(/？$/);
     expect(question.answer).toBeTruthy();
   }
+});
+
+test("早押しクイズに新しい形式が入り、問題が重複せず表記違いも判定できる", async ({ request }) => {
+  const response = await request.get(`http://127.0.0.1:${port}/minigames/quiz.json`);
+  expect(response.ok()).toBe(true);
+  const questions = await response.json();
+  expect(questions.length).toBeGreaterThanOrEqual(140);
+  for (const label of ["能力・用語を答える", "どっちが先？", "場面に合うカード", "攻撃と反撃", "席マスと移動", "デッキと手札"]) {
+    expect(questions.filter(question => question.label === label).length).toBeGreaterThanOrEqual(7);
+  }
+  expect(new Set(questions.map(question => question.prompt)).size).toBe(questions.length);
+  for (const count of [5, 10, 15]) {
+    for (let i = 0; i < 20; i++) {
+      const rounds = quizRounds(count);
+      expect(rounds).toHaveLength(count);
+      expect(new Set(rounds.map(round => round.subject)).size).toBe(count);
+      expect(new Set(rounds.map(round => round.label)).size).toBeGreaterThanOrEqual(Math.min(count, 11));
+      expect(rounds.every(round => isQuizAnswer(round, round.answer))).toBe(true);
+    }
+  }
+  const maxDeck = questions.find(question => question.label === "デッキと手札" && question.answer === "60");
+  const handLimit = questions.find(question => question.label === "デッキと手札" && question.answer === "12");
+  expect(isQuizAnswer(maxDeck, "六十枚")).toBe(true);
+  expect(isQuizAnswer(maxDeck, "四十枚")).toBe(false);
+  expect(isQuizAnswer(handLimit, "十二枚")).toBe(true);
 });
