@@ -81,8 +81,17 @@ test("早押しの制限時間が1秒刻みで同期され、時間切れの入�
     await expect(player.locator("#time")).toHaveText(/^(24|25)秒$/);
     await expect(player.locator("#quizAnswerForm")).toBeHidden();
   }));
-  await host.locator("#buzz").click();
+  const buzz = host.locator("#buzz");
+  const round = await host.locator("#round").boundingBox();
+  const button = await buzz.boundingBox();
+  expect(button.width).toBeGreaterThan(round.width - 24);
+  expect(button.height).toBeGreaterThan(round.height - 24);
+  await expect(buzz).toHaveCSS("user-select", "none");
+  await host.locator("#prompt").dblclick();
+  expect(await host.evaluate(() => getSelection().toString())).toBe("");
+  await buzz.click();
   const answer = host.locator("#quizAnswer");
+  await expect(answer).toHaveCSS("user-select", "text");
   await answer.fill("書きかけ");
   await expect(guest.locator("#time")).toHaveText(/^[1-6]秒$/);
   await expect(host.locator("#quizAnswerForm")).toBeHidden({ timeout: 8500 });

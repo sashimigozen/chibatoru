@@ -289,17 +289,20 @@
 }
 .mini-round-controls .join-row { gap: 8px; }
 .mini-round-controls .join-row input, .mini-round-controls .join-row button { min-height: 46px; font-size: clamp(15px, 1.3vw, 19px); }
+.mini-round-controls:has(#buzz:not([hidden])) {
+  align-content: stretch;
+  padding: 8px;
+}
 .mini-round-controls #buzz {
-  justify-self: center;
-  width: min(300px, 100%);
-  min-height: clamp(62px, 10vh, 82px);
+  width: 100%;
+  min-height: clamp(88px, 18vh, 160px);
   margin: 0;
   border-color: #6c9797;
   border-radius: 9px;
   background: #e2f4f2;
   color: #18575a;
   box-shadow: 0 3px 0 #aacac9;
-  font-size: clamp(19px, 2.4vw, 28px);
+  font-size: clamp(28px, 4vw, 56px);
 }
 .mini-round-controls #buzz:hover:not(:disabled) { background: #cbece8; }
 .mini-round-controls #buzz:active:not(:disabled) { box-shadow: none; }
@@ -336,6 +339,16 @@ body[data-mode="quiz"] .mini-timer-track { background: #ffffff30; }
 body[data-mode="quiz"] .mini-timer-track > div { background: #80c9f0; }
 body[data-mode="quiz"] #game[data-phase="round"] .mini-players-panel { margin-block: auto; }
 body[data-mode="quiz"] #game[data-phase="round"] .mini-controls { margin-top: 0; }
+body[data-mode="quiz"] :is(#game:not([data-phase="lobby"]), .mini-countdown) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+body[data-mode="quiz"] #quizAnswer {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
 
 .mini-countdown {
   position: absolute;
