@@ -19,7 +19,7 @@ const defaultSettings = {
 };
 const modes = new Set(['quiz', 'match']);
 
-function createMinigameRooms() {
+function createMinigameRooms(normalizeProfile) {
   const rooms = new Map();
   const clients = new Set();
 
@@ -49,6 +49,9 @@ function createMinigameRooms() {
   function publish(room) {
     const round = currentRound(room);
     const countdownRemaining = room.phase === 'countdown' ? Math.max(0, room.deadline - Date.now()) : undefined;
+    const quizReview = room.mode === 'quiz' && room.phase === 'done'
+      ? room.rounds.map(({ prompt, answer }, index) => ({ prompt, answer, correctPlayer: room.quizCorrectPlayers[index] }))
+      : undefined;
     for (const member of room.members) {
       if (!member.ws) continue;
       const answering = room.mode === 'quiz' && room.active === member;
@@ -63,7 +66,7 @@ function createMinigameRooms() {
         durationStep: room.phase === 'lobby' ? 1 : undefined,
         matches: room.matches ?? 0,
         players: room.members.map(p => ({
-          id: p.id, name: p.name, score: p.score,
+          id: p.id, name: p.name, avatarId: p.avatarId, score: p.score,
           submitted: room.mode === 'match' && hasAnswer(p),
           answer: room.phase === 'reveal' && room.mode === 'match' ? p.answer : undefined,
           ink: room.phase === 'reveal' && room.mode === 'match' ? p.ink || undefined : undefined
@@ -71,7 +74,8 @@ function createMinigameRooms() {
         active: room.active?.id,
         tried: room.attempted.has(member),
         answer: room.phase === 'reveal' ? round?.answer : undefined,
-        quizCorrect: room.phase === 'reveal' && room.mode === 'quiz' ? room.quizCorrect : undefined,
+        quizCorrect: room.phase === 'reveal' && room.mode === 'quiz' ? Boolean(room.quizCorrectPlayers[room.index]) : undefined,
+        quizReview,
         matched: room.phase === 'reveal' && room.mode === 'match' ? room.matched : undefined
       });
     }
@@ -88,11 +92,15 @@ function createMinigameRooms() {
     for (const timer of room.timers) clearTimeout(timer);
     room.timers.clear();
   }
-  function reveal(room, quizCorrect = false) {
+  function reveal(room, correctPlayer = null) {
     cancelTimers(room);
     room.active = null;
     room.phase = 'reveal';
-    room.quizCorrect = quizCorrect;
+    if (room.mode === 'quiz') {
+      room.quizCorrectPlayers[room.index] = correctPlayer
+        ? { id: correctPlayer.id, name: correctPlayer.name, avatarId: correctPlayer.avatarId }
+        : null;
+    }
     room.deadline = room.mode === 'quiz' ? Date.now() + QUIZ_REVEAL : null;
     publish(room);
     if (room.mode === 'quiz') later(room, QUIZ_REVEAL, () => next(room));
@@ -108,7 +116,7 @@ function createMinigameRooms() {
     if (room.phase !== 'round' || room.active !== member) return;
     if (isQuizAnswer(currentRound(room), answer)) {
       member.score++;
-      return reveal(room, true);
+      return reveal(room, member);
     }
     clearTimeout(room.answerTimer);
     room.timers.delete(room.answerTimer);
@@ -218,10 +226,21 @@ function createMinigameRooms() {
   }
 
   let nextId = 1;
-  function addMember(room, name, ws) {
-    const member = { id: nextId++, name, ws, score: 0, answer: '' };
+  function addMember(room, name, ws, { avatarId, avatarPhoto } = { avatarId: 'cpu' }) {
+    const member = { id: nextId++, name, avatarId, avatarPhoto, ws, score: 0, answer: '' };
     room.members.push(member);
     if (ws) { ws.member = member; ws.room = room; }
+    return member;
+  }
+  function shareAvatarPhotos(room, newcomer) {
+    const photos = [];
+    for (const member of room.members) {
+      if (member.avatarPhoto) photos.push([member.id, member.avatarPhoto]);
+      if (member !== newcomer && member.ws && newcomer.avatarPhoto) {
+        send(member.ws, { type: 'avatarPhotos', photos: [[newcomer.id, newcomer.avatarPhoto]] });
+      }
+    }
+    if (photos.length) send(newcomer.ws, { type: 'avatarPhotos', photos });
   }
   function connect(ws) {
     clients.add(ws);
@@ -258,7 +277,8 @@ function createMinigameRooms() {
         }
         ws.mode = mode;
         const name = typeof message.name === 'string' ? message.name.trim().slice(0, 20) : '';
-        addMember(room, name || 'チバトル学生', ws);
+        const member = addMember(room, name || 'チバトル学生', ws, normalizeProfile(message.avatar));
+        shareAvatarPhotos(room, member);
         publishDirectory(mode);
         return publish(room);
       }
@@ -306,6 +326,7 @@ function createMinigameRooms() {
         room.rounds = room.mode === 'quiz'
           ? quizRounds(room.settings.questions)
           : matchRounds(room.usedPrompts);
+        if (room.mode === 'quiz') room.quizCorrectPlayers = [];
         room.index = -1;
         for (const p of room.members) p.score = 0;
         if (room.mode === 'quiz') {

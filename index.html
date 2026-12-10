@@ -8312,95 +8312,6 @@
     .training-cycle-button span { color: #118bb8; font-size: 22px; }
     .training-cycle-button.compact { width: 178px; min-height: 39px; padding: 5px 12px; font-size: 14px; }
 
-    .training-avatar,
-    .profile-avatar {
-      position: relative;
-      width: 116px;
-      height: 116px;
-      margin: 76px auto 5px;
-      border: 3px solid #5f7d8c;
-      border-radius: 50%;
-      background: #e9f0f4;
-      overflow: hidden;
-    }
-
-    :is(.training-avatar, .profile-avatar).user span::before { content: ""; position: absolute; top: 20px; left: 39px; width: 38px; height: 38px; border-radius: 50%; background: #526d7d; }
-    :is(.training-avatar, .profile-avatar).user span::after { content: ""; position: absolute; left: 24px; bottom: 13px; width: 68px; height: 45px; border-radius: 50% 50% 18% 18%; background: #526d7d; }
-    :is(.training-avatar, .profile-avatar).cpu span { position: absolute; left: 25px; top: 34px; width: 65px; height: 52px; border: 4px solid #526d7d; border-radius: 12px; background: #fff; }
-    :is(.training-avatar, .profile-avatar).cpu span::before { content: "•   •"; display: block; padding-top: 3px; color: #526d7d; font-size: 26px; font-weight: 1000; letter-spacing: 7px; text-align: center; }
-    :is(.training-avatar, .profile-avatar).cpu span::after { content: ""; position: absolute; left: 18px; bottom: 10px; width: 28px; height: 4px; background: #526d7d; }
-    :is(.training-avatar, .profile-avatar).avatar-smile::before {
-      content: "";
-      position: absolute;
-      z-index: 2;
-      top: 44px;
-      left: 49px;
-      width: 18px;
-      height: 9px;
-      border-bottom: 3px solid #e9f0f4;
-      border-radius: 0 0 14px 14px;
-    }
-    :is(.training-avatar, .profile-avatar).avatar-glasses::before,
-    :is(.training-avatar, .profile-avatar).avatar-glasses::after {
-      content: "";
-      position: absolute;
-      z-index: 2;
-      top: 33px;
-      width: 17px;
-      height: 12px;
-      border: 3px solid #e9f0f4;
-      border-radius: 4px;
-    }
-    :is(.training-avatar, .profile-avatar).avatar-glasses::before { left: 38px; }
-    :is(.training-avatar, .profile-avatar).avatar-glasses::after { right: 38px; }
-    :is(.training-avatar, .profile-avatar).avatar-cap::before {
-      content: "";
-      position: absolute;
-      z-index: 2;
-      top: 16px;
-      left: 32px;
-      width: 48px;
-      height: 18px;
-      border-radius: 28px 28px 4px 4px;
-      background: #2b9bc3;
-      box-shadow: 14px 12px 0 -5px #2b9bc3;
-      transform: rotate(-4deg);
-    }
-    :is(.training-avatar, .profile-avatar).avatar-hair::before {
-      content: "";
-      position: absolute;
-      z-index: 2;
-      top: 15px;
-      left: 36px;
-      width: 45px;
-      height: 29px;
-      border-radius: 48% 58% 38% 18%;
-      background: #253e4d;
-      transform: rotate(-8deg);
-    }
-    :is(.training-avatar, .profile-avatar).cpu.avatar-robot-round span { border-radius: 50%; }
-    :is(.training-avatar, .profile-avatar).cpu.avatar-robot-round span::after { left: 17px; width: 30px; border-radius: 999px; }
-    :is(.training-avatar, .profile-avatar).cpu.avatar-robot-antenna::before {
-      content: "";
-      position: absolute;
-      top: 17px;
-      left: 54px;
-      width: 5px;
-      height: 18px;
-      border-radius: 999px;
-      background: #526d7d;
-    }
-    :is(.training-avatar, .profile-avatar).cpu.avatar-robot-antenna::after {
-      content: "";
-      position: absolute;
-      top: 12px;
-      left: 50px;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      background: #20a9dc;
-    }
-    :is(.training-avatar, .profile-avatar).cpu.avatar-robot-antenna span { top: 39px; height: 47px; border-radius: 18px 18px 9px 9px; }
     .training-player-heading > span { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .profile-dialog {
@@ -8468,17 +8379,47 @@
     .profile-avatar-option.selected { border-color: #159ed1; background: #eaf8fe; box-shadow: inset 0 0 0 2px rgba(21,158,209,.14); }
     .profile-avatar-option .avatar-scale-frame { width: 62px; height: 62px; }
     .profile-avatar-option .profile-avatar { transform: scale(.49); }
-    .profile-avatar-photo {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: inherit;
-      pointer-events: none;
-    }
     .profile-photo-tools { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-    .profile-photo-tools .profile-avatar { width: 38px; height: 38px; margin: 0; border-width: 2px; }
+    .profile-photo-gallery {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .profile-photo-slot { position: relative; min-width: 0; }
+    .profile-photo-option {
+      width: 100%;
+      min-height: 0;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      padding: 4px;
+    }
+    .profile-photo-option .profile-avatar {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      border-width: 2px;
+      margin: 0;
+      transform: none;
+    }
+    .profile-photo-remove {
+      position: absolute;
+      z-index: 1;
+      inset: -4px -4px auto auto;
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border: 1px solid #a5bdcc;
+      border-radius: 50%;
+      background: #f6fafc;
+      color: #304c60;
+      line-height: 1;
+      padding: 0;
+      cursor: pointer;
+    }
+    .profile-photo-remove:hover { background: #e4eef5; }
 
     .profile-favorite-panel {
       display: grid;
@@ -18077,6 +18018,8 @@
   <link rel="stylesheet" href="narabe-entry.css?v=0.49.0" />
   <link rel="stylesheet" href="gacha-ui.css?v=0.25.1-shop" />
   <link rel="stylesheet" href="triple-king.css?v=0.47.1-royal-arrival" />
+  <link rel="stylesheet" href="profile-avatar.css">
+  <script src="profile-avatar.js"></script>
 </head>
 <body>
   <div class="dungeon-interior-backdrop hidden" id="dungeonInteriorBackdrop" aria-hidden="true">
@@ -19296,8 +19239,8 @@
             <div class="profile-photo-tools">
               <button class="button secondary" id="profilePhotoButton" type="button">写真を選ぶ</button>
               <input id="profilePhotoInput" type="file" accept="image/*" hidden>
-              <span class="profile-avatar hidden" id="profilePhotoPreview" role="img" aria-label="選んだ写真"></span>
             </div>
+            <div class="profile-photo-gallery hidden" id="profilePhotoGallery" role="group" aria-label="保存した写真"></div>
             <p class="profile-error hidden" id="profilePhotoError" role="status"></p>
           </section>
         </div>
@@ -19580,19 +19523,10 @@
     const PLAYER_PROFILE_STORAGE_KEY = "chibattle-player-profile-v1";
     const PLAYER_PROFILE_USERNAME_MAX = 20;
     const PLAYER_PROFILE_PHOTO_SIZE = 96;
+    const PLAYER_PROFILE_PHOTO_SLOTS = 6;
     const PLAYER_PROFILE_PHOTO_CROP_SIZE = 240;
     const PLAYER_PROFILE_PHOTO_MAX_LENGTH = 50100;
     const PLAYER_PROFILE_PHOTO_PATTERN = /^data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABg[A-Za-z0-9+/]+={0,2}$/;
-    const PLAYER_PROFILE_AVATARS = Object.freeze([
-      Object.freeze({ id: "user", name: "スタンダード", classes: ["user"] }),
-      Object.freeze({ id: "cpu", name: "ロボット", classes: ["cpu"] }),
-      Object.freeze({ id: "smile", name: "スマイル", classes: ["user", "avatar-smile"] }),
-      Object.freeze({ id: "glasses", name: "メガネ", classes: ["user", "avatar-glasses"] }),
-      Object.freeze({ id: "cap", name: "キャップ", classes: ["user", "avatar-cap"] }),
-      Object.freeze({ id: "hair", name: "ヘアスタイル", classes: ["user", "avatar-hair"] }),
-      Object.freeze({ id: "robot_round", name: "ラウンドロボ", classes: ["cpu", "avatar-robot-round"] }),
-      Object.freeze({ id: "robot_antenna", name: "アンテナロボ", classes: ["cpu", "avatar-robot-antenna"] })
-    ]);
     const PLAYER_PROFILE_COMMENT_WORDS = Object.freeze([
       "U太", "裏U太", "遅刻", "出席", "欠席", "食堂", "デザイン", "教卓", "講義室", "学生",
       "教師", "カニ", "毛蟹", "ガンマ", "アルファ", "ベータ", "深淵", "パンパン", "カオス", "ドア前",
@@ -20717,7 +20651,9 @@
         summary: "早押しクイズ大会に開始演出を追加しました。",
         changes: [
           { category: "表示・操作改善", title: "早押しクイズ大会の開始演出", after: "開始時に円の中で5秒のカウントダウンが流れ、そのあと1問目を表示します。オンラインでは参加者全員に同じタイミングで表示されます。カードの能力値・効果はそのままです。" },
-          { category: "表示・操作改善", title: "早押しクイズ大会の挙手ボタン", after: "挙手ボタンを枠いっぱいに広げ、問題文などの文字が長押しやダブルクリックで選択されないようにしました。回答欄では入力した文字を選択できます。カードの能力値・効果はそのままです。" }
+          { category: "表示・操作改善", title: "早押しクイズ大会の挙手ボタン", after: "挙手ボタンを枠いっぱいに広げ、問題文などの文字が長押しやダブルクリックで選択されないようにしました。回答欄では入力した文字を選択できます。カードの能力値・効果はそのままです。" },
+          { category: "表示・操作改善", title: "クイズの振り返りと参加者アイコン", after: "早押しクイズ大会の結果画面に、出題順の問題・正解・正解者を表示します。早押しクイズ大会と全員一致結論パの参加者名にプロフィールアイコンが付きます。カードの能力値・効果はそのままです。" },
+          { category: "表示・操作改善", title: "プロフィール写真の保存", after: "プロフィール写真をこの端末に最大6枚保存できます。写真を選んでアイコンを切り替えられます。カードの能力値・効果はそのままです。" }
         ]
       },
       {
@@ -23213,15 +23149,27 @@
       const favoriteCardStyle = normalizeProfileCardStyle(favoriteCardId, source.favoriteCardStyle);
       const commentParts = normalizeProfileCommentParts(source.commentParts);
       const profile = { username, avatarId, favoriteCardId, favoriteCardStyle, commentParts };
-      if (includePhoto && typeof source.avatarPhoto === "string" && source.avatarPhoto.length <= PLAYER_PROFILE_PHOTO_MAX_LENGTH
-        && PLAYER_PROFILE_PHOTO_PATTERN.test(source.avatarPhoto)) profile.avatarPhoto = source.avatarPhoto;
+      if (includePhoto && isPlayerProfilePhoto(source.avatarPhoto)) profile.avatarPhoto = source.avatarPhoto;
+      return profile;
+    }
+
+    function isPlayerProfilePhoto(photo) {
+      return typeof photo === "string" && photo.length <= PLAYER_PROFILE_PHOTO_MAX_LENGTH
+        && PLAYER_PROFILE_PHOTO_PATTERN.test(photo);
+    }
+
+    function normalizeSavedPlayerProfile(value) {
+      const profile = normalizePlayerProfile(value);
+      const photos = Array.isArray(value?.avatarPhotos) ? value.avatarPhotos.filter(isPlayerProfilePhoto) : [];
+      if (profile.avatarPhoto && !photos.includes(profile.avatarPhoto)) photos.unshift(profile.avatarPhoto);
+      if (photos.length) profile.avatarPhotos = [...new Set(photos)].slice(0, PLAYER_PROFILE_PHOTO_SLOTS);
       return profile;
     }
 
     function loadPlayerProfile() {
       try {
         const source = JSON.parse(localStorage.getItem(PLAYER_PROFILE_STORAGE_KEY) || "null");
-        const profile = normalizePlayerProfile(source);
+        const profile = normalizeSavedPlayerProfile(source);
         if (profile.favoriteCardId && !Object.prototype.hasOwnProperty.call(source || {}, "favoriteCardStyle")) {
           profile.favoriteCardStyle = localCardStyleMode(profile.favoriteCardId);
         }
@@ -23235,7 +23183,7 @@
     }
 
     function savePlayerProfile(profile) {
-      const normalized = normalizePlayerProfile(profile);
+      const normalized = normalizeSavedPlayerProfile(profile);
       if (normalized.favoriteCardId && !availableCardStyleModes(normalized.favoriteCardId).includes(normalized.favoriteCardStyle)) {
         normalized.favoriteCardStyle = "normal";
       }
@@ -23862,7 +23810,7 @@
       profileAvatarGrid: document.getElementById("profileAvatarGrid"),
       profilePhotoButton: document.getElementById("profilePhotoButton"),
       profilePhotoInput: document.getElementById("profilePhotoInput"),
-      profilePhotoPreview: document.getElementById("profilePhotoPreview"),
+      profilePhotoGallery: document.getElementById("profilePhotoGallery"),
       profilePhotoError: document.getElementById("profilePhotoError"),
       profilePhotoDialog: document.getElementById("profilePhotoDialog"),
       profilePhotoStage: document.getElementById("profilePhotoStage"),
@@ -55961,30 +55909,6 @@
       renderHomeUpdateStatus();
     }
 
-    function playerProfileAvatarDefinition(avatarId) {
-      return PLAYER_PROFILE_AVATARS.find((avatar) => avatar.id === avatarId) || PLAYER_PROFILE_AVATARS[0];
-    }
-
-    function applyPlayerProfileAvatar(element, profile) {
-      if (!element) return;
-      const removableClasses = PLAYER_PROFILE_AVATARS.flatMap((avatar) => avatar.classes);
-      element.classList.remove(...new Set(removableClasses));
-      let photo = element.querySelector(".profile-avatar-photo");
-      if (profile.avatarPhoto) {
-        if (!photo) {
-          photo = document.createElement("img");
-          photo.className = "profile-avatar-photo";
-          photo.alt = "";
-          photo.draggable = false;
-          element.append(photo);
-        }
-        if (photo.getAttribute("src") !== profile.avatarPhoto) photo.src = profile.avatarPhoto;
-      } else {
-        photo?.remove();
-        element.classList.add(...playerProfileAvatarDefinition(profile.avatarId).classes);
-      }
-    }
-
     function playerProfileAvatarMarkup(avatarId) {
       const avatar = playerProfileAvatarDefinition(avatarId);
       return `<span class="avatar-scale-frame" aria-hidden="true"><span class="profile-avatar ${avatar.classes.join(" ")}"><span></span></span></span>`;
@@ -56070,6 +55994,7 @@
     function openPlayerProfile() {
       state.profileEditor.draft = {
         ...state.profile,
+        avatarPhotos: [...(state.profile.avatarPhotos || [])],
         commentParts: [...normalizeProfileCommentParts(state.profile.commentParts)]
       };
       state.profileEditor.cardSearch = "";
@@ -56215,9 +56140,66 @@
       context.arc(radius, radius, radius, 0, 2 * Math.PI);
       context.clip();
       drawPlayerProfilePhoto(context, radius);
-      editor.draft.avatarPhoto = canvas.toDataURL("image/png");
+      const photo = canvas.toDataURL("image/png");
+      const { draft } = editor;
+      if (!isPlayerProfilePhoto(photo)) {
+        closePlayerProfilePhoto();
+        setPlayerProfilePhotoError("この写真を保存できませんでした。");
+        return;
+      }
+      if (!draft.avatarPhotos.includes(photo)) {
+        if (draft.avatarPhotos.length >= PLAYER_PROFILE_PHOTO_SLOTS) return;
+        draft.avatarPhotos.push(photo);
+      }
+      draft.avatarPhoto = photo;
       closePlayerProfilePhoto();
       renderPlayerProfile();
+    }
+
+    function renderPlayerProfilePhotos(draft) {
+      const gallery = elements.profilePhotoGallery;
+      const photos = draft.avatarPhotos;
+      const full = photos.length >= PLAYER_PROFILE_PHOTO_SLOTS;
+      elements.profilePhotoButton.disabled = full;
+      elements.profilePhotoButton.title = full ? "写真を1枚外すと追加できます。" : "";
+      gallery.classList.toggle("hidden", photos.length === 0);
+      gallery.replaceChildren(...photos.map((photo, index) => {
+        const slot = document.createElement("div");
+        slot.className = "profile-photo-slot";
+        const selected = photo === draft.avatarPhoto;
+        const use = document.createElement("button");
+        use.type = "button";
+        use.className = "profile-avatar-option profile-photo-option" + (selected ? " selected" : "");
+        use.setAttribute("aria-label", `写真${index + 1}を使う`);
+        use.setAttribute("aria-pressed", String(selected));
+        const avatar = document.createElement("span");
+        avatar.className = "profile-avatar";
+        applyPlayerProfileAvatar(avatar, { avatarPhoto: photo });
+        use.append(avatar);
+        use.addEventListener("click", () => {
+          draft.avatarPhoto = photo;
+          renderPlayerProfile();
+          gallery.children[index]?.firstElementChild.focus();
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "profile-photo-remove";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", `写真${index + 1}を外す`);
+        remove.addEventListener("click", () => {
+          photos.splice(index, 1);
+          if (selected) {
+            delete draft.avatarPhoto;
+            const nextPhoto = photos[index] || photos.at(-1);
+            if (nextPhoto) draft.avatarPhoto = nextPhoto;
+          }
+          renderPlayerProfile();
+          const next = gallery.children[Math.min(index, photos.length - 1)]?.firstElementChild;
+          (next || elements.profilePhotoButton).focus();
+        });
+        slot.append(use, remove);
+        return slot;
+      }));
     }
 
     function openPlayerProfileCardPicker() {
@@ -56425,7 +56407,6 @@
 
     function renderPlayerProfile() {
       const profile = normalizePlayerProfile(state.profile);
-      state.profile = profile;
       if (elements.homeProfileName) elements.homeProfileName.textContent = profile.username;
       const commentText = playerProfileCommentText(profile.commentParts);
       if (elements.homeProfileComment) elements.homeProfileComment.textContent = commentText;
@@ -56450,8 +56431,7 @@
         elements.profileCommentPickerModal?.classList.add("hidden");
         return;
       }
-      elements.profilePhotoPreview.classList.toggle("hidden", !draft.avatarPhoto);
-      applyPlayerProfileAvatar(elements.profilePhotoPreview, draft);
+      renderPlayerProfilePhotos(draft);
       if (elements.profileUsernameInput && document.activeElement !== elements.profileUsernameInput) {
         elements.profileUsernameInput.value = draft.username;
       }
@@ -62611,6 +62591,6 @@
 <script src="hand-trash-animation.js?v=0.23.19-deck"></script>
 <script src="gacha-ui.js?v=0.39.0-feast"></script>
   <script src="four-mode.js"></script>
-  <script src="narabe-entry.js?v=0.49.0"></script>
+  <script src="narabe-entry.js?v=0.51.0-quiz-review"></script>
 </body>
 </html>

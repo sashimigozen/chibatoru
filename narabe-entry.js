@@ -25,7 +25,7 @@
     try { sessionStorage.setItem(isNarabe ? 'chibatoru-narabe-name' : 'chibatoru-minigame-name', playerName); } catch {}
     destination.searchParams.set('embedded', '1');
     if (!isNarabe) destination.searchParams.set('mode', mode);
-    destination.searchParams.set('v', isNarabe ? '0.32.0-room-3' : '0.49.0');
+    destination.searchParams.set('v', isNarabe ? '0.32.0-room-3' : '0.51.0-quiz-review');
     const customServer = isNarabe ? new URLSearchParams(location.search).get('ws') : getOnlineServerUrl();
     if (customServer) destination.searchParams.set('ws', customServer);
     launcher = button;

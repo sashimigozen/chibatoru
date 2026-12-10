@@ -96,7 +96,7 @@ test("円の枠を固定して写真を拡大・移動し、切り抜いた画�
   await dialog.screenshot({ path: testInfo.outputPath("profile-photo-crop.png") });
   await dialog.getByRole("button", { name: "この写真を使う" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator("#profilePhotoPreview img")).toBeVisible();
+  await expect(page.locator("#profilePhotoGallery [aria-pressed=true] img")).toBeVisible();
   await expect(page.locator("#homeProfileAvatar img")).toHaveCount(0);
   await page.locator("#profileForm button[type=submit]").click();
   await page.reload();
@@ -121,6 +121,56 @@ test("円の枠を固定して写真を拡大・移動し、切り抜いた画�
   await page.locator("#profileForm button[type=submit]").click();
   await expect(avatar).toHaveCount(0);
   await expect(page.locator("#homeProfileAvatar")).toHaveClass(/avatar-smile/);
+});
+
+test("旧プロフィールの写真を引き継いで右に6枚まで追加し、切り替えと取り外しを保存できる", async ({ page }, testInfo) => {
+  const photos = await page.evaluate(key => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 96;
+    const context = canvas.getContext("2d");
+    const images = ["#ab4b45", "#3b799d", "#72578d", "#d6a03a", "#368966", "#607281"].map(color => {
+      context.fillStyle = color;
+      context.fillRect(0, 0, 96, 96);
+      return canvas.toDataURL();
+    });
+    localStorage.setItem(key, JSON.stringify({ username: "写真テスト", avatarId: "smile", avatarPhoto: images[0] }));
+    return images;
+  }, storageKey);
+  await page.reload();
+  await page.locator("#homeProfileButton").click();
+  const gallery = page.locator("#profilePhotoGallery");
+  const choose = page.locator("#profilePhotoButton");
+  const tiles = gallery.locator(".profile-photo-option");
+  await expect(tiles).toHaveCount(1);
+  await expect(tiles.first().locator("img")).toHaveAttribute("src", photos[0]);
+  for (const [index, photo] of photos.slice(1).entries()) {
+    await page.locator("#profilePhotoInput").setInputFiles({
+      name: "photo.png", mimeType: "image/png", buffer: Buffer.from(photo.split(",")[1], "base64")
+    });
+    await page.locator("#profilePhotoApplyButton").click();
+    await expect(tiles).toHaveCount(index + 2);
+    await expect(tiles.last()).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(choose).toBeDisabled();
+  const bounds = await tiles.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().x));
+  expect(bounds).toEqual([...bounds].sort((left, right) => left - right));
+  await page.locator("#profileModal .profile-dialog").screenshot({ path: testInfo.outputPath("profile-photo-gallery.png") });
+  await tiles.first().click();
+  await page.locator("#profileForm button[type=submit]").click();
+  await page.reload();
+  await expect(page.locator("#homeProfileAvatar img")).toHaveAttribute("src", photos[0]);
+
+  await page.locator("#homeProfileButton").click();
+  await page.locator("[data-profile-avatar=smile]").click();
+  await expect(tiles).toHaveCount(6);
+  await gallery.getByRole("button", { name: "写真1を外す" }).click();
+  await expect(choose).toBeEnabled();
+  await page.locator("#profileForm button[type=submit]").click();
+  await page.reload();
+  await expect(page.locator("#homeProfileAvatar")).toHaveClass(/avatar-smile/);
+  await page.locator("#homeProfileButton").click();
+  await expect(tiles).toHaveCount(5);
+  await expect(tiles.first().locator("img")).not.toHaveAttribute("src", photos[0]);
 });
 
 test("ユーザー名を検証・整形して安全に保存し、再読み込み後も維持する", async ({ page }) => {

@@ -128,6 +128,75 @@ test("開始中に人数が足りなくなるとロビーへ戻り、CPU戦で�
   await expect(host.locator("#question")).toBeVisible({ timeout: 6500 });
   await expect(host.locator("#countdown")).toBeHidden();
   await expect(host.locator("#players")).toContainText("CPU 1");
+  await expect(host.locator("#players .profile-avatar.cpu")).toHaveCount(2);
+});
+
+test("参加者のアイコンと出題履歴を共有し、リザルトでのみ振り返りを表示する", async ({ page: host, browser }, testInfo) => {
+  test.setTimeout(48000);
+  const guest = await browser.newPage();
+  await host.setViewportSize({ width: 1440, height: 900 });
+  await host.addInitScript(() => {
+    localStorage.setItem("chibattle-player-profile-v1", JSON.stringify({ avatarId: "smile" }));
+    localStorage.setItem("chibatoru-mini-name", "ホスト学生");
+  });
+  await guest.addInitScript(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 96;
+    const paint = canvas.getContext("2d");
+    paint.fillStyle = "#2f8990";
+    paint.fillRect(0, 0, 96, 96);
+    localStorage.setItem("chibattle-player-profile-v1", JSON.stringify({ avatarId: "user", avatarPhoto: canvas.toDataURL() }));
+    localStorage.setItem("chibatoru-mini-name", "ゲスト学生");
+  });
+  const published = [];
+  host.on("websocket", socket => socket.on("framereceived", ({ payload }) => {
+    const message = JSON.parse(payload);
+    if (message.type === "state") published.push(message);
+  }));
+  await joinRoom(host, guest, "quiz");
+  await expect(host.locator("#players .avatar-smile")).toBeVisible();
+  await expect(host.locator("#players .profile-avatar-photo")).toBeVisible();
+  await expect(guest.locator("#players .profile-avatar-photo")).toBeVisible();
+  await host.locator("#start").click();
+  const expected = [];
+  for (let index = 0; index < 5; index++) {
+    await expect(host.locator("#count")).toHaveText((index + 1) + " / 5 問", { timeout: 7500 });
+    await expect(host.locator("#buzz")).toBeEnabled();
+    await expect(host.locator("#quizReview")).toBeHidden();
+    const prompt = await host.locator("#prompt").textContent();
+    const answer = quizQuestionList().find(question => question.prompt === prompt).answer;
+    expected.push({ prompt, answer });
+    if (index === 1) {
+      for (const player of [guest, host]) {
+        await player.locator("#buzz").click();
+        await player.locator("#quizAnswer").fill("不正解の回答");
+        await player.locator("#quizAnswerForm button").click();
+      }
+    } else {
+      const player = index === 0 ? guest : host;
+      await player.locator("#buzz").click();
+      if (index === 0) await expect(host.locator("#feedback .profile-avatar-photo")).toBeVisible();
+      await player.locator("#quizAnswer").fill(answer);
+      await player.locator("#quizAnswerForm button").click();
+    }
+    await expect(host.locator("#feedback")).toHaveText("正解　" + answer);
+  }
+  for (const player of [host, guest]) {
+    const list = player.locator("#quizReviewList");
+    await expect(list).toBeVisible({ timeout: 6500 });
+    await expect(list.locator("> li > div > p")).toHaveText(expected.map(question => question.prompt));
+    await expect(list.locator(".mini-review-answer > strong")).toHaveText(expected.map(question => question.answer));
+    await expect(list.locator("> li").nth(1)).toContainText("正解者なし");
+    await expect(list.locator("> li").first().locator(".profile-avatar-photo")).toBeVisible();
+    await expect(list.locator("> li").first().locator(".mini-identity")).toHaveText("ゲスト学生");
+  }
+  expect(published.filter(state => state.phase !== "done").every(state => !("quizReview" in state))).toBe(true);
+  expect(published.find(state => state.phase === "done").quizReview).toHaveLength(5);
+  await host.locator("#game").screenshot({ path: testInfo.outputPath("quiz-review.png") });
+  await host.locator("#start").click();
+  await expect(host.locator("#countdown")).toBeVisible();
+  await expect(host.locator("#quizReviewList > li")).toHaveCount(0);
+  await guest.close();
 });
 
 test("結論パの時間設定と手書き・文字の下書きが回答機会ごとに切り替わる", async ({ page: host, context }) => {

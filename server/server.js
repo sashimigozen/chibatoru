@@ -11,7 +11,7 @@ const CardFace = require("../card-face.js");
 const { renderTimeline } = require("./admin-log-timeline.js");
 const { createD1LogStore, createArchiveQueue } = require("./d1-log-store.js");
 const narabeRooms = require("./narabe-rooms.js").createNarabeRooms();
-const minigameRooms = require("./minigames/rooms.cjs").createMinigameRooms();
+const minigameRooms = require("./minigames/rooms.cjs").createMinigameRooms(normalizePlayerProfile);
 const { quizQuestionList, matchPromptList } = require("./minigames/questions.cjs");
 
 const PORT = Number(process.env.PORT || 8787);

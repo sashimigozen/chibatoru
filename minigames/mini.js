@@ -7,10 +7,14 @@ document.title = title + '｜チバトル';
 byId('questionList').href = miniPage('questions');
 configureMiniBack(byId('lobbyBack'));
 byId('questionList').textContent = mode === 'quiz' ? '問題一覧' : 'お題一覧';
+let localAvatar;
 try {
   const profileName = miniEmbedded ? sessionStorage.getItem('chibatoru-minigame-name') : '';
   byId('name').value = profileName || localStorage.getItem('chibatoru-mini-name') || byId('name').value;
+  const profile = JSON.parse(localStorage.getItem('chibattle-player-profile-v1') || 'null');
+  if (profile) localAvatar = { avatarId: profile.avatarId, avatarPhoto: profile.avatarPhoto };
 } catch {}
+const avatarPhotos = new Map();
 let state;
 let socket;
 let clock;
@@ -20,6 +24,7 @@ let clockKey;
 let clockSpan;
 let textEntry = false;
 const matchPhases = ['round', 'ready', 'reveal'];
+const joinActions = new Set(['create', 'solo', 'join']);
 const durationKeys = new Set(['seconds', 'buzzerSeconds']);
 const handwriting = createHandwriting(byId('inkCanvas'), hasInk => {
   byId('clearInk').disabled = !hasInk;
@@ -42,7 +47,8 @@ function send(action, extra = {}) {
   if (socket?.readyState !== WebSocket.OPEN) return status('接続が切れました');
   const name = byId('name').value.trim();
   try { localStorage.setItem('chibatoru-mini-name', name); } catch {}
-  socket.send(JSON.stringify({ action, mode, name, index: state?.index, ...extra }));
+  const avatar = joinActions.has(action) ? localAvatar : undefined;
+  socket.send(JSON.stringify({ action, mode, name, index: state?.index, avatar, ...extra }));
 }
 function setConnected(connected) {
   for (const id of ['create', 'solo', 'join']) byId(id).disabled = !connected;
@@ -52,6 +58,7 @@ function connect() {
   socket.addEventListener('open', () => { setConnected(true); status(''); send('watch'); });
   socket.addEventListener('close', () => {
     setConnected(false);
+    avatarPhotos.clear();
     state = undefined;
     render();
     status('再接続中…');
@@ -61,6 +68,11 @@ function connect() {
     const message = JSON.parse(event.data);
     if (message.type === 'error') return status(message.text);
     if (message.type === 'rooms') return renderDirectory(message.rooms);
+    if (message.type === 'avatarPhotos') {
+      for (const [id, photo] of message.photos) avatarPhotos.set(id, photo);
+      return;
+    }
+    if (message.type === 'left') avatarPhotos.clear();
     status('');
     state = message.type === 'state' ? message : undefined;
     render();
@@ -214,15 +226,33 @@ function syncAnswerInput() {
   byId('switchInput').textContent = textEntry ? '手書きに戻る' : '文字入力に切り替え';
   byId('answerForm').hidden = !visible || (handwritingMode && !textEntry);
 }
+function miniIdentity(player, text = player.name) {
+  const identity = document.createElement('span');
+  identity.className = 'mini-identity';
+  const frame = document.createElement('span');
+  frame.className = 'mini-avatar';
+  frame.setAttribute('aria-hidden', 'true');
+  const icon = document.createElement('span');
+  icon.className = 'profile-avatar';
+  icon.append(document.createElement('span'));
+  if (typeof applyPlayerProfileAvatar === 'function') {
+    applyPlayerProfileAvatar(icon, { avatarId: player.avatarId, avatarPhoto: avatarPhotos.get(player.id) });
+  } else {
+    icon.classList.add(player.avatarId === 'cpu' ? 'cpu' : 'user');
+  }
+  frame.append(icon);
+  const name = document.createElement('strong');
+  name.textContent = text;
+  identity.append(frame, name);
+  return identity;
+}
 function playerTile(player) {
   const node = document.createElement('li');
   node.className = 'mini-player';
   if (player.id === state.you) node.classList.add('is-you');
   const answering = player.id === state.active;
   if (answering) node.classList.add('is-answering');
-  const name = document.createElement('strong');
-  name.textContent = player.name;
-  node.append(name);
+  node.append(miniIdentity(player));
   const status = document.createElement('span');
   status.className = 'mini-player-status';
   if (state.phase === 'lobby') {
@@ -269,9 +299,44 @@ function answerTile(player) {
     answer.textContent = revealed ? player.answer || '未回答' : player.submitted ? '回答済み' : '未回答';
   }
   const name = document.createElement('figcaption');
-  name.textContent = player.name;
+  name.append(miniIdentity(player));
   node.append(answer, name);
   return node;
+}
+function renderQuizReview(questions = []) {
+  const section = byId('quizReview');
+  if (!section) return;
+  section.hidden = questions.length === 0;
+  byId('game').classList.toggle('is-quiz-finished', !section.hidden);
+  const list = byId('quizReviewList');
+  list.replaceChildren(...questions.map(({ prompt, answer, correctPlayer }, index) => {
+    const item = document.createElement('li');
+    const question = document.createElement('div');
+    const number = document.createElement('span');
+    number.className = 'mini-review-meta';
+    number.textContent = '第' + (index + 1) + '問';
+    const text = document.createElement('p');
+    text.textContent = prompt;
+    question.append(number, text);
+
+    const result = document.createElement('div');
+    result.className = 'mini-review-answer';
+    const label = document.createElement('span');
+    label.className = 'mini-review-meta';
+    label.textContent = '正解';
+    const correctAnswer = document.createElement('strong');
+    correctAnswer.textContent = answer;
+    result.append(label, correctAnswer);
+    if (correctPlayer) result.append(miniIdentity(correctPlayer));
+    else {
+      const noWinner = document.createElement('span');
+      noWinner.className = 'mini-review-meta';
+      noWinner.textContent = '正解者なし';
+      result.append(noWinner);
+    }
+    item.append(question, result);
+    return item;
+  }));
 }
 function updateTime(deadline) {
   const remaining = Math.max(0, deadline - Date.now());
@@ -329,6 +394,7 @@ function render() {
     ? [state.code, state.you, state.index, isAnswerer ? state.deadline : 'match'].join(':')
     : null;
   const newAnswerSession = changeAnswerSession(answerKey);
+  renderQuizReview(state?.phase === 'done' ? state.quizReview : undefined);
   if (!state) { byId('quizAnswerForm').hidden = true; return; }
   if (countingDown) {
     showCountdown(state.countdownRemaining);
@@ -383,8 +449,9 @@ function render() {
     if (state.phase === 'done') {
       const highest = Math.max(...state.players.map(player => player.score));
       const winners = state.players.filter(player => player.score === highest);
-      byId('summary').textContent = mode === 'match' ? state.matches + '回一致！'
-        : winners.length === 1 ? winners[0].name + 'の勝ち' : '同点';
+      const result = mode === 'match' ? state.matches + '回一致！'
+        : winners.length === 1 ? miniIdentity(winners[0], winners[0].name + 'の勝ち') : '同点';
+      byId('summary').replaceChildren(result);
     }
     return;
   }
@@ -395,7 +462,8 @@ function render() {
   byId('prompt').textContent = isAnswerer ? '' : prompt;
   byId('quizAnswerForm').hidden = !isAnswerer;
   if (isAnswerer && newAnswerSession) {
-    byId('quizAnswerName').textContent = state.players.find(player => player.id === you).name + 'さん、答えをどうぞ！';
+    const player = state.players.find(player => player.id === you);
+    byId('quizAnswerName').replaceChildren(miniIdentity(player, player.name + 'さん、答えをどうぞ！'));
     byId('quizAnswer').focus({ preventScroll: true });
   }
   const deadline = state.deadline;
@@ -417,9 +485,12 @@ function render() {
   syncAnswerInput();
   let feedback = '';
   if (phase === 'reveal' && mode === 'quiz') feedback = '正解　' + state.answer;
-  else if (mode === 'quiz' && active && active !== you) feedback = state.players.find(player => player.id === active).name + 'が回答中';
+  else if (mode === 'quiz' && active && active !== you) {
+    const player = state.players.find(player => player.id === active);
+    feedback = miniIdentity(player, player.name + 'が回答中');
+  }
   else if (mode === 'match' && phase === 'round' && byId('matchInput').hidden) feedback = '回答を送りました';
-  byId('feedback').textContent = feedback;
+  byId('feedback').replaceChildren(feedback);
   byId('feedback').hidden = !feedback;
   byId('roundControls').hidden = [byId('buzz'), byId('matchInput'), byId('feedback')].every(node => node.hidden);
 }
