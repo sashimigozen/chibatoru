@@ -370,7 +370,7 @@ const baseStats = shortIds.map(id => byId.get(id)).filter(card => card && !card.
 const cardIds = shortIds.map(id => byId.get(id)).filter(Boolean)
   .map(card => question('カードID', 'カードID「' + card.id + '」のカード名は？', card.name, card.id));
 
-function createQuizQuestions(pick, shuffle, random = Math.random) {
+function createQuizQuestions(shuffle) {
   const core = [cardIdentity, resolution, conditions, combinations, generated, ruleQuestions,
     vocabulary, effectOrder, cardChoices, combat, positioning, zonesAndDeck,
     nameGaps, oddTypes, classroomPuzzles, cardInteractions, willBudget, eligibility];
@@ -380,29 +380,7 @@ function createQuizQuestions(pick, shuffle, random = Math.random) {
   const all = [...core, ...supplemental, playful].flat();
 
   function quizRounds(count = 5) {
-    const selected = [];
-    const usedSubjects = new Set();
-    const usedAnswers = new Set();
-    const openingGroups = [];
-    if (random() < .2) openingGroups.push(playful);
-    if (random() < .45) openingGroups.push(pick(supplemental));
-    while (selected.length < count) {
-      const groups = shuffle(core);
-      if (!selected.length) groups.unshift(...openingGroups);
-      const start = selected.length;
-      for (const group of groups) {
-        const available = group.filter(item => !usedSubjects.has(item.subject));
-        if (!available.length) continue;
-        const fresh = available.filter(item => !usedAnswers.has(item.answer));
-        const item = pick(fresh.length ? fresh : available);
-        usedSubjects.add(item.subject);
-        usedAnswers.add(item.answer);
-        selected.push(item);
-        if (selected.length === count) break;
-      }
-      if (selected.length === start) break;
-    }
-    return shuffle(selected);
+    return shuffle(all).slice(0, count);
   }
 
   function quizQuestionList() {

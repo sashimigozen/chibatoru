@@ -12,7 +12,7 @@ const shuffle = values => {
 const pick = values => values[Math.floor(Math.random() * values.length)];
 
 const createQuizQuestions = require('./quiz-questions.cjs');
-const { quizRounds, quizQuestionList } = createQuizQuestions(pick, shuffle);
+const { quizRounds, quizQuestionList } = createQuizQuestions(shuffle);
 
 const kanjiDigits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 function isQuizAnswer(round, value) {

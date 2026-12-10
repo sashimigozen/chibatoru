@@ -329,24 +329,32 @@ test("早押しクイズに新しい形式が入り、問題が重複せず表�
     for (let i = 0; i < 20; i++) {
       const rounds = quizRounds(count);
       expect(rounds).toHaveLength(count);
-      expect(new Set(rounds.map(round => round.subject)).size).toBe(count);
-      expect(new Set(rounds.map(round => round.label)).size).toBe(count);
-      expect(rounds.filter(round => round.label === "おまけ問題").length).toBeLessThanOrEqual(1);
+      expect(new Set(rounds.map(round => round.prompt)).size).toBe(count);
       expect(rounds.every(round => isQuizAnswer(round, round.answer))).toBe(true);
     }
   }
-  const ordered = values => [...values];
-  const first = values => values[0];
-  for (const count of [5, 10, 15]) {
-    const withBonus = createQuizQuestions(first, ordered, () => 0.19).quizRounds(count);
-    const withoutBonus = createQuizQuestions(first, ordered, () => 0.2).quizRounds(count);
-    expect(withBonus.filter(round => round.label === "おまけ問題")).toHaveLength(1);
-    expect(withoutBonus.some(round => round.label === "おまけ問題")).toBe(false);
-    expect(isQuizAnswer(withBonus.find(round => round.label === "おまけ問題"), "三千字")).toBe(true);
-  }
+  const bonusLast = createQuizQuestions(values => [...values].reverse()).quizRounds(8);
+  expect(bonusLast.every(round => round.label === "おまけ問題")).toBe(true);
+  expect(isQuizAnswer(bonusLast.find(round => round.answer === "3000"), "三千字")).toBe(true);
   const maxDeck = questions.find(question => question.label === "デッキと手札" && question.answer === "60");
   const handLimit = questions.find(question => question.label === "デッキと手札" && question.answer === "12");
   expect(isQuizAnswer(maxDeck, "六十枚")).toBe(true);
   expect(isQuizAnswer(maxDeck, "四十枚")).toBe(false);
   expect(isQuizAnswer(handLimit, "十二枚")).toBe(true);
+});
+
+test("早押しクイズは全問題を同じ抽選に入れ、対戦ごとに引き直す", () => {
+  const questions = quizQuestionList();
+  const totals = new Map(questions.map(({ prompt }) => [prompt, 0]));
+  let offset = 0;
+  const draw = createQuizQuestions(bank => {
+    const start = offset++ % bank.length;
+    return [...bank.slice(start), ...bank.slice(0, start)];
+  }).quizRounds;
+
+  for (let game = 0; game < questions.length; game++) {
+    for (const { prompt } of draw(15)) totals.set(prompt, totals.get(prompt) + 1);
+  }
+  expect([...totals.values()]).toEqual(Array(1000).fill(15));
+  expect(draw(5).map(({ prompt }) => prompt)).toEqual(questions.slice(0, 5).map(({ prompt }) => prompt));
 });
