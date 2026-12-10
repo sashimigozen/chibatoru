@@ -549,16 +549,22 @@ body[data-mode="match"] .mini-round-controls { display: flex; flex-direction: co
   padding: 6px 16px;
 }
 
+body[data-mode="quiz"] #game[data-phase="lobby"] {
+  flex: 1 0 auto;
+  grid-template-rows: max-content 1fr;
+}
 .mini-content .mini-chat {
   display: grid;
   grid-column: 1 / -1;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 8px;
   min-width: 0;
   padding: 12px;
   border: 1px solid var(--line);
 }
 .mini-chat-log {
-  height: clamp(74px, 13vh, 144px);
+  min-height: clamp(74px, 13vh, 144px);
+  contain: size;
   overflow-y: auto;
   border-radius: 5px;
   padding: 4px 10px;
@@ -666,6 +672,7 @@ body[data-mode="match"] .mini-round-controls { display: flex; flex-direction: co
   .mini-game-topbar.is-playing h1 { grid-column: 1; }
   .mini-topbar .brand { display: none; }
   .mini-layout { grid-template-columns: minmax(0, 1fr); }
+  body[data-mode="quiz"] #game[data-phase="lobby"] { grid-template-rows: auto auto 1fr; }
   #game[data-phase="round"], #game[data-phase="ready"], #game[data-phase="reveal"] { grid-template-rows: auto; }
   .mini-directory .directory-room { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
   .mini-directory .directory-code { display: none; }

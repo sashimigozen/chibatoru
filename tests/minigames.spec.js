@@ -146,6 +146,16 @@ test("早押しロビーで入力したメッセージは同じ部屋に届き�
   const players = await host.locator("#roster").boundingBox();
   expect(chat.y).toBeGreaterThan(settings.y + settings.height);
   expect(chat.x + chat.width).toBeCloseTo(players.x + players.width, 0);
+  const history = host.locator("#chatLog");
+  const screen = host.locator(".computer-content");
+  const initialHistory = await history.boundingBox();
+  await host.setViewportSize({ width: 1280, height: 940 });
+  expect((await history.boundingBox()).height).toBeGreaterThan(initialHistory.height + 60);
+  const expandedChat = await host.locator("#lobbyChat").boundingBox();
+  const expandedScreen = await screen.boundingBox();
+  const bottomGap = expandedScreen.y + expandedScreen.height - expandedChat.y - expandedChat.height;
+  expect(bottomGap).toBeGreaterThan(0);
+  expect(bottomGap).toBeLessThan(25);
   await input.fill("<b>タイピングの練習</b>");
   await input.dispatchEvent("compositionstart");
   await input.press("Enter");
