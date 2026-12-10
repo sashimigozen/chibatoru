@@ -5,6 +5,11 @@ byId('title').textContent = title;
 document.body.dataset.mode = mode;
 document.title = title + '｜チバトル';
 byId('questionList').href = miniPage('questions');
+byId('lobbyBack').addEventListener('click', event => {
+  if (mode !== 'quiz' || state?.phase !== 'lobby') return;
+  event.preventDefault();
+  send('leave');
+});
 configureMiniBack(byId('lobbyBack'));
 byId('questionList').textContent = mode === 'quiz' ? '問題一覧' : 'お題一覧';
 let localAvatar;
@@ -16,6 +21,8 @@ try {
 } catch {}
 const avatarPhotos = new Map();
 let state;
+let chatRoom;
+let composingChat = false;
 let socket;
 let clock;
 let countdownFrame;
@@ -44,11 +51,15 @@ function status(message) {
   byId('status').hidden = !message;
 }
 function send(action, extra = {}) {
-  if (socket?.readyState !== WebSocket.OPEN) return status('接続が切れました');
+  if (socket?.readyState !== WebSocket.OPEN) {
+    status('接続が切れました');
+    return false;
+  }
   const name = byId('name').value.trim();
   try { localStorage.setItem('chibatoru-mini-name', name); } catch {}
   const avatar = joinActions.has(action) ? localAvatar : undefined;
   socket.send(JSON.stringify({ action, mode, name, index: state?.index, avatar, ...extra }));
+  return true;
 }
 function setConnected(connected) {
   for (const id of ['create', 'solo', 'join']) byId(id).disabled = !connected;
@@ -68,6 +79,21 @@ function connect() {
     const message = JSON.parse(event.data);
     if (message.type === 'error') return status(message.text);
     if (message.type === 'rooms') return renderDirectory(message.rooms);
+    if (message.type === 'chat') {
+      if (message.code === chatRoom) {
+        status('');
+        appendChat(message.messages);
+      }
+      return;
+    }
+    if (message.type === 'chatRateLimit') {
+      if (message.code === chatRoom) {
+        const input = byId('chatInput');
+        if (!input.value) input.value = message.draft;
+        status('少し待ってから送信してください');
+      }
+      return;
+    }
     if (message.type === 'avatarPhotos') {
       for (const [id, photo] of message.photos) avatarPhotos.set(id, photo);
       return;
@@ -77,6 +103,19 @@ function connect() {
     state = message.type === 'state' ? message : undefined;
     render();
   });
+}
+function appendChat(messages) {
+  const log = byId('chatLog');
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 12;
+  for (const { name, text, playerId } of messages) {
+    const row = document.createElement('p');
+    const speaker = document.createElement('strong');
+    speaker.textContent = name;
+    row.append(speaker, '　', text);
+    log.append(row);
+    if (log.childElementCount > 40) log.firstElementChild.remove();
+    if (atBottom || playerId === state?.you) log.scrollTop = log.scrollHeight;
+  }
 }
 function renderDirectory(rooms) {
   byId('roomListCount').textContent = rooms.length + 'ルーム';
@@ -383,7 +422,16 @@ function render() {
   byId('game').hidden = !state || countingDown;
   if (countdown) countdown.hidden = !countingDown;
   byId('lobbyBack').hidden = showBattleMenu;
-  byId('lobbyLeave').hidden = !inLobby;
+  byId('lobbyBack').textContent = mode === 'quiz' && inLobby ? '‹ 戻る' : '‹ バトル';
+  byId('lobbyLeave').hidden = !inLobby || mode === 'quiz';
+  byId('lobbyChat').hidden = !inLobby || mode !== 'quiz';
+  const nextChatRoom = mode === 'quiz' ? state?.code : undefined;
+  if (chatRoom !== nextChatRoom) {
+    chatRoom = nextChatRoom;
+    byId('chatLog').replaceChildren();
+    byId('chatInput').value = '';
+    composingChat = false;
+  }
   byId('menu').hidden = !showBattleMenu;
   byId('topbar').classList.toggle('is-playing', showBattleMenu);
   if (!showBattleMenu && !byId('menuPanel').inert) setMenuOpen(false);
@@ -500,6 +548,17 @@ window.addEventListener('resize', syncMenuScale);
 byId('menuButton').addEventListener('click', () => setMenuOpen(true));
 byId('menuClose').addEventListener('click', () => setMenuOpen(false, true));
 byId('lobbyLeave').addEventListener('click', () => send('leave'));
+byId('chatInput').addEventListener('compositionstart', () => { composingChat = true; });
+byId('chatInput').addEventListener('compositionend', () => { composingChat = false; });
+byId('chatForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = byId('chatInput');
+  const text = input.value.trim();
+  if (mode === 'quiz' && state?.phase === 'lobby' && !composingChat && text && send('chat', { text })) {
+    input.value = '';
+    input.focus({ preventScroll: true });
+  }
+});
 byId('leave').addEventListener('click', () => {
   setMenuOpen(false, true);
   send('leave');

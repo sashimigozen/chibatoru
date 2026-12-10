@@ -35,6 +35,7 @@ function miniQuestionsUrl() {
 function configureMiniBack(link) {
   if (!miniEmbedded) return;
   link.addEventListener('click', event => {
+    if (event.defaultPrevented) return;
     event.preventDefault();
     window.parent.postMessage({ type: 'chibatoru-minigame-close' }, location.origin);
   });

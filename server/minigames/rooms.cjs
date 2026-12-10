@@ -7,6 +7,8 @@ const { answerInk } = require('./ink.cjs');
 const QUIZ_COUNTDOWN = 5000;
 const QUIZ_REVEAL = 4500;
 const MAX_SEATS = 12;
+const CHAT_HISTORY_LIMIT = 40;
+const CHAT_MESSAGE_LIMIT = 200;
 const secondsBetween = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
 const durationKeys = new Set(['seconds', 'buzzerSeconds']);
 const settingChoices = {
@@ -272,7 +274,7 @@ function createMinigameRooms(normalizeProfile) {
           do { code = String(randomInt(100000, 1000000)); } while (rooms.has(code));
           room = { mode, code, solo: action === 'solo', seats: action === 'solo' ? 3 : 4,
             members: [], phase: 'lobby', index: -1,
-            settings: { ...defaultSettings[mode] }, timers: new Set(), attempted: new Set() };
+            settings: { ...defaultSettings[mode] }, timers: new Set(), attempted: new Set(), chat: [] };
           rooms.set(code, room);
         }
         ws.mode = mode;
@@ -280,10 +282,29 @@ function createMinigameRooms(normalizeProfile) {
         const member = addMember(room, name || 'チバトル学生', ws, normalizeProfile(message.avatar));
         shareAvatarPhotos(room, member);
         publishDirectory(mode);
-        return publish(room);
+        publish(room);
+        if (room.chat.length) send(ws, { type: 'chat', code: room.code, messages: room.chat });
+        return;
       }
       const { room, member } = ws;
       if (action === 'leave') { leave(ws); return send(ws, { type: 'left' }); }
+      if (action === 'chat') {
+        if (room.mode !== 'quiz' || room.phase !== 'lobby' || typeof message.text !== 'string') return;
+        const text = message.text.trim();
+        const now = Date.now();
+        if (!text || text.length > CHAT_MESSAGE_LIMIT) return;
+        if (now - (member.lastChatAt ?? 0) < 350) {
+          return send(ws, { type: 'chatRateLimit', code: room.code, draft: text });
+        }
+        member.lastChatAt = now;
+        const entry = { playerId: member.id, name: member.name, text };
+        room.chat.push(entry);
+        if (room.chat.length > CHAT_HISTORY_LIMIT) room.chat.shift();
+        for (const participant of room.members) {
+          if (participant.ws) send(participant.ws, { type: 'chat', code: room.code, messages: [entry] });
+        }
+        return;
+      }
       const isHost = room.members[0] === member;
       if (action === 'seats' && isHost && room.phase === 'lobby') {
         if ((message.delta === -1 || message.delta === 1)

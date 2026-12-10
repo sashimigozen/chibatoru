@@ -121,7 +121,7 @@ test("開始中に人数が足りなくなるとロビーへ戻り、CPU戦で�
   await expect(host.locator("#countdown")).toBeHidden();
   await expect(host.locator("#start")).toBeDisabled();
 
-  await host.locator("#lobbyLeave").click();
+  await host.locator("#lobbyBack").click();
   await host.locator("#solo").click();
   await host.locator("#start").click();
   await expect(host.locator("#countdownNumber")).toHaveText("5");
@@ -129,6 +129,50 @@ test("開始中に人数が足りなくなるとロビーへ戻り、CPU戦で�
   await expect(host.locator("#countdown")).toBeHidden();
   await expect(host.locator("#players")).toContainText("CPU 1");
   await expect(host.locator("#players .profile-avatar.cpu")).toHaveCount(2);
+});
+
+test("早押しロビーで入力したメッセージは同じ部屋に届き、左上の戻るで退室できる", async ({ page: host, context }, testInfo) => {
+  const guest = await context.newPage();
+  const outsider = await context.newPage();
+  await host.setViewportSize({ width: 1280, height: 800 });
+  await joinRoom(host, guest, "quiz");
+  await outsider.goto(host.url());
+  await outsider.locator("#solo").click();
+  const input = host.locator("#chatInput");
+  await expect(host.locator("#lobbyLeave")).toBeHidden();
+  await expect(host.locator("#lobbyBack")).toHaveText("‹ 戻る");
+  const chat = await host.locator("#lobbyChat").boundingBox();
+  const settings = await host.locator("#roomSettings").boundingBox();
+  const players = await host.locator("#roster").boundingBox();
+  expect(chat.y).toBeGreaterThan(settings.y + settings.height);
+  expect(chat.x + chat.width).toBeCloseTo(players.x + players.width, 0);
+  await input.fill("<b>タイピングの練習</b>");
+  await input.dispatchEvent("compositionstart");
+  await input.press("Enter");
+  await expect(guest.locator("#chatLog")).toBeEmpty();
+  await expect(input).toHaveValue("<b>タイピングの練習</b>");
+  await input.dispatchEvent("compositionend");
+  await input.press("Enter");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("");
+  await expect(guest.locator("#chatLog")).toContainText("<b>タイピングの練習</b>");
+  await expect(guest.locator("#chatLog b")).toHaveCount(0);
+  await expect(outsider.locator("#chatLog")).toBeEmpty();
+  await outsider.locator("#chatInput").fill("一人で練習");
+  await outsider.getByRole("button", { name: "送信", exact: true }).click();
+  await expect(outsider.locator("#chatLog")).toContainText("一人で練習");
+  await expect(host.locator("#chatLog")).not.toContainText("一人で練習");
+  await host.locator("#lobbyChat").screenshot({ path: testInfo.outputPath("quiz-lobby-chat.png") });
+  const code = await host.locator("#copy").textContent();
+  await guest.locator("#lobbyBack").click();
+  await expect(guest.locator("#entrance")).toBeVisible();
+  await expect(guest.locator("#chatLog")).toBeEmpty();
+  await guest.locator("#code").fill(code);
+  await guest.locator("#join").click();
+  await expect(guest.locator("#chatLog")).toContainText("タイピングの練習");
+  await host.locator("#start").click();
+  await expect(host.locator("#countdown")).toBeVisible();
+  await expect(host.locator("#lobbyChat")).toBeHidden();
 });
 
 test("参加者のアイコンと出題履歴を共有し、リザルトでのみ振り返りを表示する", async ({ page: host, browser }, testInfo) => {
@@ -257,7 +301,7 @@ test("早押しクイズに新しい形式が入り、問題が重複せず表�
   const response = await request.get(`http://127.0.0.1:${port}/minigames/quiz.json`);
   expect(response.ok()).toBe(true);
   const questions = await response.json();
-  expect(questions.length).toBeGreaterThanOrEqual(140);
+  expect(questions).toHaveLength(1000);
   for (const label of ["能力・用語を答える", "どっちが先？", "場面に合うカード", "攻撃と反撃", "席マスと移動", "デッキと手札"]) {
     expect(questions.filter(question => question.label === label).length).toBeGreaterThanOrEqual(7);
   }
@@ -265,7 +309,12 @@ test("早押しクイズに新しい形式が入り、問題が重複せず表�
     expect(questions.filter(question => question.label === label).length).toBeGreaterThanOrEqual(10);
   }
   expect(questions.filter(question => question.label === "おまけ問題")).toHaveLength(8);
-  expect(new Set(questions.map(question => question.prompt)).size).toBe(questions.length);
+  const normalize = text => text.normalize("NFKC").replace(/[\p{P}\p{Z}]/gu, "");
+  expect(new Set(questions.map(question => normalize(question.prompt))).size).toBe(questions.length);
+  expect(questions.every(question => isQuizAnswer(question, question.answer))).toBe(true);
+  const caps = questions.find(question => question.prompt.includes("万豚記カウントが7"));
+  expect(isQuizAnswer(caps, "１０ダメージ")).toBe(true);
+  expect(isQuizAnswer(caps, "１４ダメージ")).toBe(false);
   for (const count of [5, 10, 15]) {
     for (let i = 0; i < 20; i++) {
       const rounds = quizRounds(count);

@@ -1,4 +1,5 @@
 const { cards, kinds } = require('./prompt-cards.cjs');
+const { authoredGroups, effectClues } = require('./quiz-expansion.cjs');
 
 const byId = new Map(cards.map(card => [card.id, card]));
 const quote = name => '「' + name + '」';
@@ -373,6 +374,8 @@ function createQuizQuestions(pick, shuffle, random = Math.random) {
   const core = [cardIdentity, resolution, conditions, combinations, generated, ruleQuestions,
     vocabulary, effectOrder, cardChoices, combat, positioning, zonesAndDeck,
     nameGaps, oddTypes, classroomPuzzles, cardInteractions, willBudget, eligibility];
+  const existingEffectCards = new Set(cardIdentity.map(entry => entry.subject));
+  core.push(...authoredGroups(), ...effectClues(existingEffectCards));
   const supplemental = [baseStats, cardIds];
   const all = [...core, ...supplemental, playful].flat();
 
