@@ -4,6 +4,7 @@ const { randomInt } = require('node:crypto');
 const { isQuizAnswer, pick, quizRounds, matchRounds } = require('./questions.cjs');
 const { answerInk } = require('./ink.cjs');
 
+const QUIZ_COUNTDOWN = 5000;
 const QUIZ_REVEAL = 4500;
 const MAX_SEATS = 12;
 const secondsBetween = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
@@ -47,6 +48,7 @@ function createMinigameRooms() {
   }
   function publish(room) {
     const round = currentRound(room);
+    const countdownRemaining = room.phase === 'countdown' ? Math.max(0, room.deadline - Date.now()) : undefined;
     for (const member of room.members) {
       if (!member.ws) continue;
       const answering = room.mode === 'quiz' && room.active === member;
@@ -55,6 +57,7 @@ function createMinigameRooms() {
         isHost: member === room.members[0], you: member.id, index: room.index, total: room.rounds?.length ?? 5,
         prompt: answering ? undefined : round?.prompt, label: answering ? undefined : round?.label,
         deadline: room.active ? room.answerDeadline : room.deadline, settings: room.settings,
+        countdownRemaining,
         seats: room.seats, maxSeats: MAX_SEATS,
         settingChoices: room.phase === 'lobby' ? settingChoices[room.mode] : undefined,
         durationStep: room.phase === 'lobby' ? 1 : undefined,
@@ -198,7 +201,7 @@ function createMinigameRooms() {
       clearTimeout(room.answerTimer);
       room.timers.delete(room.answerTimer);
     }
-    if (['round', 'ready', 'reveal'].includes(room.phase) && room.members.length < 2) {
+    if (['countdown', 'round', 'ready', 'reveal'].includes(room.phase) && room.members.length < 2) {
       cancelTimers(room);
       room.phase = 'lobby';
       room.index = -1;
@@ -305,7 +308,14 @@ function createMinigameRooms() {
           : matchRounds(room.usedPrompts);
         room.index = -1;
         for (const p of room.members) p.score = 0;
-        next(room);
+        if (room.mode === 'quiz') {
+          room.phase = 'countdown';
+          room.deadline = Date.now() + QUIZ_COUNTDOWN;
+          later(room, QUIZ_COUNTDOWN, () => next(room));
+          publish(room);
+        } else {
+          next(room);
+        }
         return publishDirectory(room.mode);
       }
       if (message.index !== room.index) return;

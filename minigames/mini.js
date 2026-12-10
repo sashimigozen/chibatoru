@@ -14,6 +14,7 @@ try {
 let state;
 let socket;
 let clock;
+let countdownFrame;
 let answerSession = null;
 let clockKey;
 let clockSpan;
@@ -277,6 +278,19 @@ function updateTime(deadline) {
   byId('time').textContent = Math.ceil(remaining / 1000) + '秒';
   byId('bar').style.transform = 'scaleX(' + Math.min(1, remaining / clockSpan) + ')';
 }
+function showCountdown(remaining) {
+  const end = performance.now() + remaining;
+  const number = byId('countdownNumber');
+  const sweep = byId('countdownSweep');
+  function frame(now) {
+    const ms = Math.max(0, end - now);
+    const seconds = Math.max(1, Math.ceil(ms / 1000));
+    if (number.textContent !== String(seconds)) number.textContent = seconds;
+    sweep.style.setProperty('--mini-sweep-angle', ((seconds * 1000 - ms) * .36) + 'deg');
+    if (ms > 0) countdownFrame = requestAnimationFrame(frame);
+  }
+  frame(performance.now());
+}
 function syncMenuScale() {
   // Use the desktop battle's 1200 × 826 reference size for the shared control.
   const scale = window.innerWidth <= 760 ? 1
@@ -295,10 +309,14 @@ function setMenuOpen(open, returnFocus = false) {
 }
 function render() {
   clearInterval(clock);
+  cancelAnimationFrame(countdownFrame);
   const inLobby = state?.phase === 'lobby';
+  const countdown = byId('countdown');
+  const countingDown = Boolean(countdown) && state?.phase === 'countdown';
   const showBattleMenu = Boolean(state) && !inLobby;
   byId('entrance').hidden = !!state;
-  byId('game').hidden = !state;
+  byId('game').hidden = !state || countingDown;
+  if (countdown) countdown.hidden = !countingDown;
   byId('lobbyBack').hidden = showBattleMenu;
   byId('lobbyLeave').hidden = !inLobby;
   byId('menu').hidden = !showBattleMenu;
@@ -312,6 +330,10 @@ function render() {
     : null;
   const newAnswerSession = changeAnswerSession(answerKey);
   if (!state) { byId('quizAnswerForm').hidden = true; return; }
+  if (countingDown) {
+    showCountdown(state.countdownRemaining);
+    return;
+  }
   const revealed = mode === 'match' && state.phase === 'reveal';
   const showAnswerBoard = revealed || state.phase === 'ready';
   const inRound = matchPhases.includes(state.phase);
@@ -446,7 +468,7 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
     setMenuOpen(false, true);
   } else if (event.code === 'Space' && !event.repeat && event.target === document.body
-    && byId('menuPanel').inert && !byId('buzz').hidden && !byId('buzz').disabled) {
+    && state?.phase === 'round' && byId('menuPanel').inert && !byId('buzz').hidden && !byId('buzz').disabled) {
     event.preventDefault();
     send('buzz');
   }

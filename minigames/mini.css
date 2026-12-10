@@ -337,6 +337,60 @@ body[data-mode="quiz"] .mini-timer-track > div { background: #80c9f0; }
 body[data-mode="quiz"] #game[data-phase="round"] .mini-players-panel { margin-block: auto; }
 body[data-mode="quiz"] #game[data-phase="round"] .mini-controls { margin-top: 0; }
 
+.mini-countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #f4f8fb;
+  background:
+    linear-gradient(90deg, transparent calc(50% - .5px), #dae6ee40 0 calc(50% + .5px), transparent 0),
+    linear-gradient(transparent calc(50% - .5px), #dae6ee40 0 calc(50% + .5px), transparent 0),
+    radial-gradient(ellipse, #344958 0%, #243644 55%, #101c27 100%);
+}
+.mini-countdown-dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(142px, 44vmin, 366px);
+  aspect-ratio: 1;
+  border: 2px solid #d6e2eaad;
+  border-radius: 50%;
+  font-size: clamp(82px, 26vmin, 214px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.mini-countdown-dial::before {
+  position: absolute;
+  inset: 6%;
+  border: 1px solid #c3d4df9c;
+  border-radius: 50%;
+  content: "";
+}
+.mini-countdown-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: conic-gradient(#d6e7f334 0 var(--mini-sweep-angle, 0deg), transparent 0);
+}
+.mini-countdown-sweep::after {
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - .5px);
+  width: 1px;
+  background: linear-gradient(#e3edf4d9 50%, transparent 50%);
+  transform: rotate(var(--mini-sweep-angle, 0deg));
+  content: "";
+}
+#countdownNumber { position: relative; text-shadow: 0 2px 9px #0f1a2490; }
+@media (prefers-reduced-motion: reduce) {
+  .mini-countdown-sweep { display: none; }
+}
+
 body[data-mode="match"] .mini-question h2 { margin: 13px 0 5px; }
 body[data-mode="match"] .mini-round-controls { display: flex; flex-direction: column; justify-content: center; }
 .mini-match-input { display: flex; flex: 1; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; }

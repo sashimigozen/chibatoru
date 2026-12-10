@@ -65,6 +65,22 @@ test("早押しの制限時間が1秒刻みで同期され、時間切れの入�
   await host.locator("#roomSettings").screenshot({ path: testInfo.outputPath("quiz-settings.png") });
 
   await host.locator("#start").click();
+  for (const player of [host, guest]) {
+    await expect(player.locator("#countdown")).toBeVisible();
+    await expect(player.locator("#question")).toBeHidden();
+    await expect(player.locator("#buzz")).toBeHidden();
+  }
+  await host.keyboard.press("Space");
+  for (const number of ["5", "4", "3", "2", "1"]) {
+    await Promise.all([host, guest].map(player => expect(player.locator("#countdownNumber")).toHaveText(number)));
+    if (number === "3") await host.locator("#countdown").screenshot({ path: testInfo.outputPath("quiz-countdown.png") });
+  }
+  await Promise.all([host, guest].map(async player => {
+    await expect(player.locator("#countdown")).toBeHidden();
+    await expect(player.locator("#prompt")).not.toBeEmpty();
+    await expect(player.locator("#time")).toHaveText(/^(24|25)秒$/);
+    await expect(player.locator("#quizAnswerForm")).toBeHidden();
+  }));
   await host.locator("#buzz").click();
   const answer = host.locator("#quizAnswer");
   await answer.fill("書きかけ");
@@ -79,9 +95,30 @@ test("早押しの制限時間が1秒刻みで同期され、時間切れの入�
   await guest.locator("#quizAnswer").fill(correct);
   await guest.locator("#quizAnswerForm button").click();
   await expect(host.locator("#count")).toHaveText("2 / 5 問", { timeout: 6500 });
+  await expect(host.locator("#countdown")).toBeHidden();
   await host.locator("#buzz").click();
   await expect(answer).toBeVisible();
   await expect(answer).toHaveValue("");
+});
+
+test("開始中に人数が足りなくなるとロビーへ戻り、CPU戦でも開始演出が流れる", async ({ page: host, context }) => {
+  const guest = await context.newPage();
+  await joinRoom(host, guest, "quiz");
+  await host.locator("#start").click();
+  await expect(guest.locator("#countdown")).toBeVisible();
+  await guest.locator("#menuButton").click();
+  await guest.locator("#leave").click();
+  await expect(host.locator("#roomSettings")).toBeVisible();
+  await expect(host.locator("#countdown")).toBeHidden();
+  await expect(host.locator("#start")).toBeDisabled();
+
+  await host.locator("#lobbyLeave").click();
+  await host.locator("#solo").click();
+  await host.locator("#start").click();
+  await expect(host.locator("#countdownNumber")).toHaveText("5");
+  await expect(host.locator("#question")).toBeVisible({ timeout: 6500 });
+  await expect(host.locator("#countdown")).toBeHidden();
+  await expect(host.locator("#players")).toContainText("CPU 1");
 });
 
 test("結論パの時間設定と手書き・文字の下書きが回答機会ごとに切り替わる", async ({ page: host, context }) => {
@@ -98,6 +135,7 @@ test("結論パの時間設定と手書き・文字の下書きが回答機会�
   await enterSeconds(host, "seconds", "15");
   await expect(guest.locator("#duration-seconds")).toHaveValue("15");
   await host.locator("#start").click();
+  await expect(host.locator("#countdown")).toBeHidden();
   const canvas = host.locator("#inkCanvas");
   await canvas.click();
   await expect(host.locator("#sendInk")).toBeEnabled();
