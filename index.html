@@ -20714,10 +20714,7 @@
     const UPDATE_HISTORY = [
       {
         version: "ver.0.51.0", versioning: "semver", date: "2026年12月10日",
-        summary: "早押しクイズ大会の問題が218問になりました。",
-        changes: [
-          { category: "システム", title: "早押しクイズ大会の問題追加", after: "カード名の穴埋め、名前からタイプを見抜く問題、講義室パズル、カードの組み合わせ、戦意のやりくり、使える条件を見分ける問題を追加しました。カード名にちなんだおまけ問題も、ときどき1問だけ出題されます。カードの能力値・効果はそのままです。" }
-        ]
+        changes: []
       },
       {
         version: "ver.0.50.0", versioning: "semver", date: "2026年12月9日",
@@ -20726,7 +20723,6 @@
           { category: "システム", title: "プロフィール写真", after: "画像ファイルを選び、円の枠に合わせて位置と拡大率を調整できます。保存したアイコンはオンライン対戦の相手と観戦者にも表示されます。" },
           { category: "表示・操作改善", title: "プロフィール写真の調整", after: "円の枠を固定し、二本指の操作や上下左右・四隅のつまみのドラッグで写真を拡大・縮小できます。" },
           { category: "表示・操作改善", title: "ミニゲームの時間とお題", after: "早押しクイズ大会と全員一致結論パで、制限時間や回答時間を1秒刻みで設定できます。結論パのお題の本文から回答例を外しました。" },
-          { category: "システム", title: "早押しクイズ大会の出題追加", after: "能力・用語、処理順、場面に合うカード、攻撃と反撃、席マスと移動、デッキと手札の6形式を追加しました。1回の大会でもさまざまな形式が出ます。" },
           { category: "不具合修正", title: "ミニゲームの回答欄", after: "新しく回答するときに、前の回答欄に入力した途中の文字や手書きが残ることがある問題を修正しました。" },
           { category: "表示・操作改善", title: "3つジェスチャー", after: "カード名の「３」を半角の「3」に揃え、ジェスチャー学生のカード本文や対戦ログも同じ表記にしました。カードの能力値・効果はそのままです。" }
         ]
@@ -23050,7 +23046,7 @@
       return [...displayedSeries.values()];
     }
 
-    const DISPLAY_UPDATE_HISTORY = consolidateUpdateHistory(UPDATE_HISTORY);
+    const DISPLAY_UPDATE_HISTORY = consolidateUpdateHistory(UPDATE_HISTORY.filter(entry => entry.changes.length));
 
     const DECK_FILTER_TYPES = ["student", "teacher", "vampire", "item", "environment"];
 
@@ -55945,7 +55941,10 @@
     function loadReadUpdateVersions() {
       try {
         const parsed = JSON.parse(localStorage.getItem(UPDATE_READ_STORAGE_KEY) || "[]");
-        return new Set(Array.isArray(parsed) ? parsed : []);
+        const read = new Set(Array.isArray(parsed) ? parsed : []);
+        // Removing one announcement from 0.50.0 should not mark the remaining notices unread.
+        if (read.has("ver.0.50.0:106zkgr")) read.add("ver.0.50.0:gl8901");
+        return read;
       } catch {
         return new Set();
       }

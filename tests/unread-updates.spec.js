@@ -3,6 +3,21 @@ const { pathToFileURL } = require("node:url");
 const path = require("node:path");
 const gameUrl = pathToFileURL(path.join(__dirname, "..", "index.html")).href;
 
+test("クイズの出題追加をお知らせから外し、掲載済みのお知らせの既読状態を引き継ぐ", async ({ page }) => {
+  await page.goto(gameUrl);
+  await page.evaluate(() => {
+    const read = DISPLAY_UPDATE_HISTORY.filter(entry => entry.version !== "ver.0.50.0").map(updateReadId);
+    localStorage.setItem(UPDATE_READ_STORAGE_KEY, JSON.stringify([...read, "ver.0.50.0:106zkgr"]));
+    renderHomeUpdateStatus();
+  });
+  await expect(page.locator("#homeUpdatesDot")).toBeHidden();
+  await page.locator("#homeUpdatesButton").click();
+  const list = page.locator("#updateList");
+  await expect(list).not.toContainText(/ver\.0\.51\.0|早押しクイズ大会の(?:出題|問題)追加/);
+  await expect(list).toContainText("早押しクイズ大会と全員一致結論パを追加しました。");
+  await expect(page.locator(".update-entry.unread")).toHaveCount(0);
+});
+
 test("一覧を表示しても赤ポチを保ち、開いた項目だけ既読になって再読み込み後も保持する", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(gameUrl);
